@@ -1,0 +1,21 @@
+# Minecraft 1.20.1 / Forge 47.4.0 GL Call-Site Routing Table
+
+Scanned `forge-1.20.1-47.4.0_mapped_official_1.20.1.jar` using `scripts/scan_gl_callsites.py` for all references to `org/lwjgl/opengl/GL*` (`GL`, `GL11`, `GL13`, `GL15`, `GL20`, `GL30`, `GL32C`, etc.).
+
+**Result**: Exactly **8 caller classes** contain LWJGL OpenGL references.
+
+| Caller Class | GL Calls | MetalMC Route | Status |
+| :--- | :--- | :--- | :--- |
+| `com.mojang.blaze3d.platform.GlDebug` | `GL.getCapabilities()`, `GL11.glEnable(I)V` | `GlDebugMixin.metalmc$skipEnableDebugCallback` (safe no-op + `MetalStrictGuard` hook) | Routed (No-op) |
+| `com.mojang.blaze3d.platform.GlStateManager$BooleanState` | `GL11.glEnable(I)V`, `GL11.glDisable(I)V` | `GlStateManagerBooleanStateMixin.metalmc$skipBooleanState` (updates `enabled` field, cancels GL call) | Routed (No-op) |
+| `com.mojang.blaze3d.platform.Window` | `GL.createCapabilities()` | `WindowMixin` (`GLFW_NO_API`, skips `glfwMakeContextCurrent` & `GL.createCapabilities()`, creates Metal layer/device) | Routed (Metal impl) |
+| `com.mojang.blaze3d.systems.TimerQuery` | `GL32C.glGenQueries()`, `glBeginQuery()`, `glEndQuery()` | `TimerQueryMixin.getInstance()` returns `Optional.empty()` on Metal (never instantiates `TimerQuery`) | Routed (No-op) |
+| `com.mojang.blaze3d.systems.TimerQuery$FrameProfile` | `GL32C.glDeleteQueries()`, `glGetQueryObjecti()` | Never instantiated when `TimerQuery.getInstance()` is `Optional.empty()` | Routed (No-op) |
+| `com.mojang.blaze3d.systems.TimerQuery$TimerQueryLazyLoader` | `GL.getCapabilities()` | Never class-loaded when `TimerQuery.getInstance()` is `Optional.empty()` | Routed (No-op) |
+| `net.minecraftforge.client.loading.ForgeLoadingOverlay` | `GL30C.glTexParameterIi()`, `GL30C.glViewport()` | `ForgeLoadingOverlayMixin.metalmc$useVanillaLoadingOverlay` replaces with vanilla `LoadingOverlay` | Routed (Metal impl) |
+| `com.mojang.blaze3d.platform.GlStateManager` (State / Viewport / Clear) | `glViewport`, `glClearColor`, `glClearDepth`, `glClear`, `glDepthFunc`, `glDepthMask`, `glBlendFunc`, `glColorMask`, `glScissor`, `glPolygonMode`, `glPolygonOffset` | `GlStateManagerMixin` -> `MetalState` / `MetalNative` | Routed (Metal impl) |
+| `com.mojang.blaze3d.platform.GlStateManager` (Stencil / LogicOp) | `glClearStencil`, `glStencilFunc`, `glStencilMask`, `glStencilOp`, `glLogicOp` | `GlStateManagerMixin` (safe no-op) | Routed (No-op) |
+| `com.mojang.blaze3d.platform.GlStateManager` (Textures) | `glActiveTexture`, `glGenTextures`, `glDeleteTextures`, `glBindTexture`, `glTexParameteri/f`, `glGetTexLevelParameteri`, `glPixelStorei`, `glTexImage2D`, `glTexSubImage2D`, `glCopyTexSubImage2D`, `glGetTexImage` | `GlStateManagerMixin` -> `MetalTextureManager` / `MetalNative` (`glGetTexImage` no-op) | Routed (Metal impl / No-op) |
+| `com.mojang.blaze3d.platform.GlStateManager` (Shaders / Programs / Uniforms) | `glCreateShader`, `nglShaderSource`, `glCompileShader`, `glDeleteShader`, `glGetShaderi/InfoLog`, `glCreateProgram`, `glAttachShader`, `glLinkProgram`, `glDeleteProgram`, `glUseProgram`, `glGetProgrami/InfoLog`, `glBindAttribLocation`, `glGetAttribLocation`, `glGetUniformLocation`, `glUniform1/2/3/4*`, `glUniformMatrix2/3/4fv` | `GlStateManagerMixin` -> `MetalShaderManager` | Routed (Metal impl) |
+| `com.mojang.blaze3d.platform.GlStateManager` (Buffers / VAO / Draw) | `glGenBuffers`, `glBindBuffer` (`GL15`/`GL32C`), `glBufferData` (`GL15`/`GL32C`), `glDeleteBuffers`, `glMapBuffer`, `glUnmapBuffer`, `glGenVertexArrays`, `glBindVertexArray`, `glDeleteVertexArrays`, `glEnable/DisableVertexAttribArray`, `glVertexAttribPointer`, `glVertexAttribIPointer`, `glDrawElements`, `glDrawPixels` | `GlStateManagerMixin` -> `MetalBufferManager` / `MetalNative` (`glMapBuffer` returns null, `glDrawPixels` no-op) | Routed (Metal impl / No-op) |
+| `com.mojang.blaze3d.platform.GlStateManager` (FBO / Readback / Queries) | `glGenFramebuffers`, `glBindFramebuffer`, `glDeleteFramebuffers`, `glFramebufferTexture2D`, `glFramebufferRenderbuffer`, `glCheckFramebufferStatus`, `glBlitFramebuffer`, `glGenRenderbuffers`, `glBindRenderbuffer`, `glDeleteRenderbuffers`, `glRenderbufferStorage`, `glReadPixels`, `glGetError`, `glGetString`, `glGetInteger` | `GlStateManagerMixin` -> `MetalFramebufferManager` / `MetalNative` / Metal caps strings | Routed (Metal impl / Safe stub) |

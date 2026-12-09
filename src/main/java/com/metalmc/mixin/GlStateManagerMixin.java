@@ -1,0 +1,510 @@
+package com.metalmc.mixin;
+
+import com.metalmc.MetalMCMod;
+import com.metalmc.backend.MetalBackend;
+import com.metalmc.backend.MetalState;
+import com.metalmc.nativebridge.MetalNative;
+import com.mojang.blaze3d.platform.GlStateManager;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.util.List;
+
+@Mixin(GlStateManager.class)
+public final class GlStateManagerMixin {
+    @Unique private static int metalmc$readFboId = 0;
+
+    // --- Scissor ---
+    @Inject(method = "_disableScissorTest", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$disableScissor(CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        if (ctx != 0L) MetalNative.setScissorEnabled(ctx, false);
+        ci.cancel();
+    }
+
+    @Inject(method = "_enableScissorTest", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$enableScissor(CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        if (ctx != 0L) MetalNative.setScissorEnabled(ctx, true);
+        ci.cancel();
+    }
+
+    @Inject(method = "_scissorBox", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$scissorBox(int x, int y, int w, int h, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        if (ctx != 0L) MetalNative.setScissor(ctx, true, x, y, w, h);
+        ci.cancel();
+    }
+
+    // --- Depth ---
+    @Inject(method = "_disableDepthTest", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$disableDepth(CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setDepthTest(false); ci.cancel(); }
+    }
+
+    @Inject(method = "_enableDepthTest", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$enableDepth(CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setDepthTest(true); ci.cancel(); }
+    }
+
+    @Inject(method = "_depthFunc", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$depthFunc(int func, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setDepthFunc(func); ci.cancel(); }
+    }
+
+    @Inject(method = "_depthMask", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$depthMask(boolean flag, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setDepthWrite(flag); ci.cancel(); }
+    }
+
+    // --- Blend ---
+    @Inject(method = "_disableBlend", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$disableBlend(CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setBlendEnabled(false); ci.cancel(); }
+    }
+
+    @Inject(method = "_enableBlend", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$enableBlend(CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setBlendEnabled(true); ci.cancel(); }
+    }
+
+    @Inject(method = "_blendFunc", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$blendFunc(int src, int dst, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setBlendFunc(src, dst, src, dst); ci.cancel(); }
+    }
+
+    @Inject(method = "_blendFuncSeparate", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$blendFuncSep(int srcRgb, int dstRgb, int srcAlpha, int dstAlpha, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setBlendFunc(srcRgb, dstRgb, srcAlpha, dstAlpha); ci.cancel(); }
+    }
+
+    @Inject(method = "_blendEquation", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$blendEq(int mode, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setBlendOp(mode); ci.cancel(); }
+    }
+
+    // --- Cull / ColorMask / Misc State ---
+    @Inject(method = "_enableCull", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$enableCull(CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setCullEnabled(true); ci.cancel(); }
+    }
+
+    @Inject(method = "_disableCull", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$disableCull(CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setCullEnabled(false); ci.cancel(); }
+    }
+
+    @Inject(method = "_colorMask", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$colorMask(boolean r, boolean g, boolean b, boolean a, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setColorMask(r, g, b, a); ci.cancel(); }
+    }
+
+    @Inject(method = "_polygonMode", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$polyMode(int face, int mode, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_enablePolygonOffset", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$enablePolyOff(CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setPolygonOffsetEnabled(true); ci.cancel(); }
+    }
+
+    @Inject(method = "_disablePolygonOffset", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$disablePolyOff(CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setPolygonOffsetEnabled(false); ci.cancel(); }
+    }
+
+    @Inject(method = "_polygonOffset", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$polyOff(float factor, float units, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setPolygonOffset(factor, units); ci.cancel(); }
+    }
+
+    @Inject(method = "_enableColorLogicOp", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$enableLogicOp(CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_disableColorLogicOp", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$disableLogicOp(CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_logicOp", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$logicOp(int op, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_stencilFunc", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$stencilFunc(int func, int ref, int mask, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_stencilMask", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$stencilMask(int mask, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_stencilOp", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$stencilOp(int sfail, int dpfail, int dppass, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    // --- Viewport & Clear ---
+    @Inject(method = "_viewport", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$viewport(int x, int y, int w, int h, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        if (ctx != 0L) MetalNative.setViewport(ctx, x, y, w, h);
+        ci.cancel();
+    }
+
+    @Inject(method = "_clearColor", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$clearColor(float r, float g, float b, float a, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setClearColor(r, g, b, a); ci.cancel(); }
+    }
+
+    @Inject(method = "_clearDepth", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$clearDepth(double depth, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalState.setClearDepth(depth); ci.cancel(); }
+    }
+
+    @Inject(method = "_clearStencil", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$clearStencil(int s, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_clear", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$clear(int mask, boolean checkError, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        if (ctx != 0L) {
+            MetalNative.clearRenderTarget(ctx, MetalState.getBoundFboId(),
+                MetalState.getClearR(), MetalState.getClearG(), MetalState.getClearB(), MetalState.getClearA(), MetalState.getClearDepth(), mask);
+        }
+        ci.cancel();
+    }
+
+    // --- Textures ---
+    @Inject(method = "_activeTexture", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$activeTex(int texture, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        int unit = (texture >= 33984) ? (texture - 33984) : texture;
+        MetalState.setActiveTextureUnit(unit);
+        ci.cancel();
+    }
+
+    @Inject(method = "glActiveTexture", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$glActiveTex(int texture, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        int unit = (texture >= 33984) ? (texture - 33984) : texture;
+        MetalState.setActiveTextureUnit(unit);
+        ci.cancel();
+    }
+
+    @Inject(method = "_getActiveTexture", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getActiveTex(CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(33984 + MetalState.getActiveTextureUnit());
+    }
+
+    @Inject(method = "_genTexture", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$genTex(CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(MetalBackend.nextSyntheticTextureId());
+    }
+
+    @Inject(method = "_genTextures", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$genTexs(int[] textures, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        for (int i = 0; i < textures.length; i++) textures[i] = MetalBackend.nextSyntheticTextureId();
+        ci.cancel();
+    }
+
+    @Inject(method = "_deleteTexture", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$delTex(int tex, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        if (ctx != 0L && tex > 0) MetalNative.deleteTexture(ctx, tex);
+        ci.cancel();
+    }
+
+    @Inject(method = "_deleteTextures", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$delTexs(int[] textures, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        if (ctx != 0L) {
+            for (int t : textures) if (t > 0) MetalNative.deleteTexture(ctx, t);
+        }
+        ci.cancel();
+    }
+
+    @Inject(method = "_bindTexture", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$bindTex(int tex, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        MetalState.bindTexture(tex);
+        long ctx = MetalBackend.getContext();
+        if (ctx != 0L) MetalNative.bindTexture(ctx, MetalState.getActiveTextureUnit(), tex);
+        ci.cancel();
+    }
+
+    @Inject(method = "_texParameter(III)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$texParamI(int target, int pname, int param, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        int tex = MetalState.getBoundTexture(MetalState.getActiveTextureUnit());
+        if (ctx != 0L && tex > 0) {
+            MetalNative.setTextureParam(ctx, tex, pname, param);
+        }
+        ci.cancel();
+    }
+
+    @Inject(method = "_texParameter(IIF)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$texParamF(int target, int pname, float param, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
+    @Inject(method = "_getTexLevelParameter", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getTexLevelParam(int target, int level, int pname, CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(0);
+    }
+
+    @Inject(method = "_pixelStore", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$pixelStore(int pname, int param, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) { MetalBackend.setPixelStore(pname, param); ci.cancel(); }
+    }
+
+    @Inject(method = "_texImage2D", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$texImage2D(int target, int level, int internalFormat, int width, int height, int border, int format, int type, IntBuffer pixels, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        int texId = MetalState.getBoundTexture(MetalState.getActiveTextureUnit());
+        if (ctx != 0L && texId > 0) {
+            java.nio.Buffer uploadBuf = pixels;
+            if (pixels != null && !pixels.isDirect()) {
+                int rem = pixels.remaining();
+                java.nio.IntBuffer direct = java.nio.ByteBuffer.allocateDirect(rem * 4)
+                    .order(java.nio.ByteOrder.nativeOrder()).asIntBuffer();
+                int pos = pixels.position();
+                direct.put(pixels);
+                pixels.position(pos);
+                direct.flip();
+                uploadBuf = direct;
+            }
+            MetalNative.texImage2D(ctx, texId, level, width, height, format, uploadBuf);
+        }
+        ci.cancel();
+    }
+
+    @Inject(method = "_texSubImage2D", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$texSubImage2D(int target, int level, int xOffset, int yOffset, int width, int height, int format, int type, long pixels, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        int texId = MetalState.getBoundTexture(MetalState.getActiveTextureUnit());
+        if (ctx != 0L && texId > 0 && pixels != 0L) {
+            MetalNative.texSubImage2DPtr(
+                ctx, texId, level, xOffset, yOffset, width, height, format,
+                MetalBackend.getUnpackRowLength(), MetalBackend.getUnpackSkipPixels(), MetalBackend.getUnpackSkipRows(), pixels
+            );
+        }
+        ci.cancel();
+    }
+
+    @Inject(method = "_getTexImage", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getTexImage(int target, int level, int format, int type, long pixels, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_glCopyTexSubImage2D", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$copyTexSub(int t, int l, int x, int y, int rx, int ry, int w, int h, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        int texId = MetalState.getBoundTexture(MetalState.getActiveTextureUnit());
+        int fboId = MetalState.getBoundFboId();
+        if (ctx != 0L && texId > 0 && fboId > 0) {
+            MetalNative.copyTexSubImage2D(ctx, fboId, texId, l, x, y, rx, ry, w, h);
+        }
+        ci.cancel();
+    }
+
+    // --- Shaders & Programs ---
+    @Inject(method = "glCreateShader", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$createShader(int type, CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(MetalBackend.nextSyntheticShaderId());
+    }
+
+    @Inject(method = "glShaderSource", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$shaderSource(int shader, List<String> sources, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "glCompileShader", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$compileShader(int shader, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "glDeleteShader", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$delShader(int shader, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "glGetShaderi", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getShaderi(int shader, int pname, CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(1);
+    }
+
+    @Inject(method = "glGetShaderInfoLog", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getShaderLog(int shader, int maxLen, CallbackInfoReturnable<String> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue("");
+    }
+
+    @Inject(method = "glCreateProgram", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$createProgram(CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(MetalBackend.nextSyntheticShaderId());
+    }
+
+    @Inject(method = "glAttachShader", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$attachShader(int p, int s, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "glLinkProgram", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$linkProgram(int p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "glDeleteProgram", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$delProgram(int p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_glUseProgram", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$useProgram(int p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "glGetProgrami", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getProgrami(int p, int pname, CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(1);
+    }
+
+    @Inject(method = "glGetProgramInfoLog", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getProgramLog(int p, int maxLen, CallbackInfoReturnable<String> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue("");
+    }
+
+    @Inject(method = "_glGetUniformLocation", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getUniLoc(int p, CharSequence name, CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(0);
+    }
+
+    @Inject(method = "_glGetAttribLocation", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getAttrLoc(int p, CharSequence name, CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(0);
+    }
+
+    @Inject(method = "_glBindAttribLocation", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$bindAttrLoc(int p, int i, CharSequence n, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_glUniform1i", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$u1i(int l, int v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glUniform1(ILjava/nio/IntBuffer;)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$u1iv(int l, IntBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glUniform1(ILjava/nio/FloatBuffer;)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$u1fv(int l, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glUniform2(ILjava/nio/IntBuffer;)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$u2iv(int l, IntBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glUniform2(ILjava/nio/FloatBuffer;)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$u2fv(int l, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glUniform3(ILjava/nio/IntBuffer;)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$u3iv(int l, IntBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glUniform3(ILjava/nio/FloatBuffer;)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$u3fv(int l, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glUniform4(ILjava/nio/IntBuffer;)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$u4iv(int l, IntBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glUniform4(ILjava/nio/FloatBuffer;)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$u4fv(int l, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glUniformMatrix2", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$um2(int l, boolean t, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glUniformMatrix3", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$um3(int l, boolean t, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glUniformMatrix4", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$um4(int l, boolean t, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    // --- Buffers / VAOs / FBOs / Queries ---
+    @Inject(method = "_glGenBuffers", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$genBuf(CallbackInfoReturnable<Integer> cir) { if (MetalMCMod.isMacOS()) cir.setReturnValue(1); }
+    @Inject(method = "_glGenVertexArrays", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$genVao(CallbackInfoReturnable<Integer> cir) { if (MetalMCMod.isMacOS()) cir.setReturnValue(1); }
+    @Inject(method = "_glBindBuffer", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$bindBuf(int t, int b, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glBindVertexArray", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$bindVao(int a, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glBufferData(ILjava/nio/ByteBuffer;I)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$bufDataB(int t, ByteBuffer d, int u, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glBufferData(IJI)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$bufDataL(int t, long s, int u, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glMapBuffer", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$mapBuf(int t, int a, CallbackInfoReturnable<ByteBuffer> cir) { if (MetalMCMod.isMacOS()) cir.setReturnValue(null); }
+    @Inject(method = "_glUnmapBuffer", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$unmapBuf(int t, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glDeleteBuffers", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$delBuf(int b, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glDeleteVertexArrays", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$delVao(int a, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_glBindFramebuffer", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$bindFbo(int t, int fb, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        if (t == 36008) { // GL_READ_FRAMEBUFFER
+            metalmc$readFboId = fb;
+        } else {
+            if (t == 36160) metalmc$readFboId = fb; // GL_FRAMEBUFFER binds both
+            MetalState.setBoundFboId(fb);
+            long ctx = MetalBackend.getContext();
+            if (ctx != 0L) MetalNative.bindRenderTarget(ctx, fb);
+        }
+        ci.cancel();
+    }
+    @Inject(method = "getBoundFramebuffer", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getBoundFbo(CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(MetalState.getBoundFboId());
+    }
+    @Inject(method = "_glBlitFrameBuffer", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$blitFbo(int sx0, int sy0, int sx1, int sy1, int dx0, int dy0, int dx1, int dy1, int m, int f, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        long ctx = MetalBackend.getContext();
+        int dst = MetalState.getBoundFboId();
+        if (ctx != 0L && metalmc$readFboId > 0 && dst > 0) {
+            MetalNative.blitFramebuffer(ctx, metalmc$readFboId, dst, sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1, m, f == 9729);
+        }
+        ci.cancel();
+    }
+    @Inject(method = "_glBindRenderbuffer", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$bindRbo(int t, int r, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glDeleteRenderbuffers", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$delRbo(int r, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glDeleteFramebuffers", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$delFbo(int f, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "glGenFramebuffers", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$genFbo(CallbackInfoReturnable<Integer> cir) { if (MetalMCMod.isMacOS()) cir.setReturnValue(1); }
+    @Inject(method = "glGenRenderbuffers", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$genRbo(CallbackInfoReturnable<Integer> cir) { if (MetalMCMod.isMacOS()) cir.setReturnValue(1); }
+    @Inject(method = "_glRenderbufferStorage", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$rboStore(int t, int i, int w, int h, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glFramebufferRenderbuffer", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$fboRbo(int t, int a, int rt, int r, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "glCheckFramebufferStatus", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$checkFbo(int t, CallbackInfoReturnable<Integer> cir) { if (MetalMCMod.isMacOS()) cir.setReturnValue(36053); }
+    @Inject(method = "_glFramebufferTexture2D", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$fboTex2D(int t, int a, int tt, int tex, int lvl, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_vertexAttribPointer", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$vap(int i, int s, int t, boolean n, int st, long p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_vertexAttribIPointer", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$vaip(int i, int s, int t, int st, long p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_enableVertexAttribArray", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$evaa(int i, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_disableVertexAttribArray", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$dvaa(int i, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_drawElements", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$drawElem(int m, int c, int t, long i, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_glDrawPixels", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$drawPix(int w, int h, int f, int t, long p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_readPixels(IIIIIILjava/nio/ByteBuffer;)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$readPixB(int x, int y, int w, int h, int f, int t, ByteBuffer p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    @Inject(method = "_readPixels(IIIIIIJ)V", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$readPixL(int x, int y, int w, int h, int f, int t, long p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+
+    @Inject(method = "_getError", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getErr(CallbackInfoReturnable<Integer> cir) { if (MetalMCMod.isMacOS()) cir.setReturnValue(0); }
+    @Inject(method = "_getString", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getStr(int name, CallbackInfoReturnable<String> cir) {
+        if (!MetalMCMod.isMacOS()) return;
+        cir.setReturnValue(switch (name) {
+            case 7936 -> "Apple Inc.";
+            case 7937 -> "Apple Metal (Intel Iris Plus 640)";
+            case 7938 -> "Metal 2.4 (MetalMC 1.0.0)";
+            default -> "MetalMC";
+        });
+    }
+    @Inject(method = "_getInteger", at = @At("HEAD"), cancellable = true)
+    private static void metalmc$getInt(int pname, CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(pname == 3379 ? 16384 : 0);
+    }
+}
