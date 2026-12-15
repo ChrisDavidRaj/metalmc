@@ -1,7 +1,7 @@
 package com.metalmc.mixin;
 
 import com.metalmc.MetalMCMod;
-import com.metalmc.backend.MetalBackend;
+import com.metalmc.render.MRenderSystem;
 import net.minecraftforge.fml.loading.ImmediateWindowHandler;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
@@ -81,20 +81,31 @@ public abstract class WindowMixin {
     @Inject(method = "<init>", at = @At("RETURN"))
     private void metalmc$initMetal(CallbackInfo ci) {
         if (MetalMCMod.isMacOS()) {
-            MetalBackend.initializeForWindow(this.window, this.framebufferWidth, this.framebufferHeight);
+            MRenderSystem.initializeForWindow(this.window, this.framebufferWidth, this.framebufferHeight);
         }
     }
 
     @Inject(method = "onFramebufferResize", at = @At("RETURN"))
     private void metalmc$onResize(long win, int w, int h, CallbackInfo ci) {
         if (MetalMCMod.isMacOS() && win == this.window) {
-            MetalBackend.onResize(this.framebufferWidth, this.framebufferHeight);
+            MRenderSystem.onResize(this.framebufferWidth, this.framebufferHeight);
+        }
+    }
+
+    @Inject(method = "refreshFramebufferSize", at = @At("RETURN"))
+    private void metalmc$onRefreshSize(CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) {
+            MRenderSystem.onResize(this.framebufferWidth, this.framebufferHeight);
         }
     }
 
     @Inject(method = "updateVsync", at = @At("HEAD"), cancellable = true)
     private void metalmc$skipVsyncGlfw(boolean vsync, CallbackInfo ci) {
         if (MetalMCMod.isMacOS()) {
+            long ctx = MRenderSystem.ctx();
+            if (ctx != 0L) {
+                com.metalmc.nativebridge.MetalNative.setVsync(ctx, vsync);
+            }
             ci.cancel();
         }
     }
@@ -102,7 +113,7 @@ public abstract class WindowMixin {
     @Inject(method = "close", at = @At("HEAD"))
     private void metalmc$shutdownMetal(CallbackInfo ci) {
         if (MetalMCMod.isMacOS()) {
-            MetalBackend.shutdown();
+            MRenderSystem.shutdown();
         }
     }
 

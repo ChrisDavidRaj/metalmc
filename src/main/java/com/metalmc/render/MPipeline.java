@@ -1,0 +1,168 @@
+package com.metalmc.render;
+
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.renderer.ShaderInstance;
+
+/**
+ * Immutable Direct Metal pipeline handle resolved once per ShaderInstance.
+ */
+public final class MPipeline {
+    public interface Provider {
+        MPipeline metalmc$getPipeline();
+    }
+
+    public static MPipeline from(ShaderInstance shader, VertexFormat format) {
+        if (shader instanceof Provider p) {
+            MPipeline cached = p.metalmc$getPipeline();
+            if (cached != null) return cached;
+        }
+        MPipeline bound = MRenderSystem.boundPipeline();
+        if (bound != null && shader == null) return bound;
+        return resolve(shader != null ? shader.getName() : null, format);
+    }
+
+    private final int shaderProgramId;
+    private final String name;
+    private final float alphaCutoff;
+    private final boolean usesLightmap;
+    private final boolean usesOverlay;
+    private final boolean usesFog;
+    private final int shaderFlags;
+
+    public MPipeline(int shaderProgramId, String name, float alphaCutoff,
+                     boolean usesLightmap, boolean usesOverlay, boolean usesFog) {
+        this.shaderProgramId = shaderProgramId;
+        this.name = name;
+        this.alphaCutoff = alphaCutoff;
+        this.usesLightmap = usesLightmap;
+        this.usesOverlay = usesOverlay;
+        this.usesFog = usesFog;
+        int flags = 0;
+        if (usesFog) flags |= MShaderProgram.FLAG_FOG;
+        if (usesLightmap) flags |= MShaderProgram.FLAG_LIGHTMAP;
+        if (usesOverlay) flags |= MShaderProgram.FLAG_OVERLAY;
+        if (shaderProgramId == MShaderProgram.GLINT.id) flags |= MShaderProgram.FLAG_GLINT;
+        this.shaderFlags = flags;
+    }
+
+    public int shaderProgramId() { return shaderProgramId; }
+    public String name() { return name; }
+    public float alphaCutoff() { return alphaCutoff; }
+    public boolean usesLightmap() { return usesLightmap; }
+    public boolean usesOverlay() { return usesOverlay; }
+    public boolean usesFog() { return usesFog; }
+    public int shaderFlags() { return shaderFlags; }
+
+    public static MPipeline resolve(String name, VertexFormat format) {
+        MShaderProgram prog = MShaderProgram.POSITION_TEX_COLOR;
+        float cutoff = 0.0f;
+        boolean lightmap = false;
+        boolean overlay = false;
+        boolean fog = false;
+
+        if (format != null && !format.hasUV(0)) {
+            if (name != null && name.contains("lines")) {
+                prog = MShaderProgram.LINES;
+                fog = true;
+            } else if (name != null && name.contains("end_portal") || (name != null && name.contains("end_gateway"))) {
+                prog = MShaderProgram.END_PORTAL;
+            } else if (format.hasColor()) {
+                prog = MShaderProgram.POSITION_COLOR;
+                fog = name != null && !name.contains("gui") && !name.contains("see_through");
+            } else {
+                prog = (name != null && name.contains("water_mask"))
+                    ? MShaderProgram.POSITION_NO_FOG
+                    : MShaderProgram.POSITION;
+                fog = (prog == MShaderProgram.POSITION);
+            }
+        } else if (name != null) {
+            if (name.equals("position")) {
+                prog = MShaderProgram.POSITION;
+                fog = true;
+            } else if (name.equals("position_color") || name.startsWith("rendertype_gui")
+                    || name.equals("position_color_lightmap")) {
+                prog = MShaderProgram.POSITION_COLOR;
+                fog = !name.startsWith("rendertype_gui") && !name.equals("position_color");
+            } else if (name.equals("position_tex") || name.equals("blit_screen") || name.equals("position_tex_color_normal")) {
+                prog = MShaderProgram.POSITION_TEX;
+                fog = name.equals("position_tex_color_normal");
+            } else if (name.contains("end_portal") || name.contains("end_gateway")) {
+                prog = MShaderProgram.END_PORTAL;
+            } else if (name.contains("lines")) {
+                prog = MShaderProgram.LINES;
+                fog = true;
+            } else if (name.contains("clouds")) {
+                prog = MShaderProgram.CLOUDS;
+                cutoff = 0.1f;
+                fog = true;
+            } else if (name.contains("glint")) {
+                prog = MShaderProgram.GLINT;
+                cutoff = 0.1f;
+                fog = true;
+            } else if (name.equals("particle")) {
+                prog = MShaderProgram.PARTICLE;
+                cutoff = 0.1f;
+                lightmap = true;
+                fog = true;
+            } else if (name.contains("text_intensity")) {
+                prog = MShaderProgram.TEXT_INTENSITY;
+                cutoff = 0.1f;
+                lightmap = !name.contains("see_through");
+                fog = !name.contains("see_through");
+            } else if (name.contains("text")) {
+                prog = MShaderProgram.TEXT;
+                cutoff = 0.1f;
+                lightmap = true;
+                fog = !name.contains("see_through");
+            } else if (name.contains("eyes") || name.contains("beacon_beam") || name.contains("energy_swirl")
+                    || name.contains("leash") || name.contains("entity_alpha") || name.contains("crumbling")) {
+                prog = MShaderProgram.ENTITY_EMISSIVE;
+                lightmap = name.contains("leash") || name.contains("crumbling");
+                fog = !name.contains("eyes");
+                if (name.contains("entity_alpha") || name.contains("crumbling") || name.contains("energy_swirl")) {
+                    cutoff = 0.1f;
+                }
+            } else if (name.contains("entity") || name.contains("armor") || name.contains("outline")) {
+                prog = MShaderProgram.ENTITY_LIT;
+                lightmap = true;
+                overlay = true;
+                fog = true;
+                if (name.contains("cutout") || name.contains("translucent") || name.contains("no_cull")) {
+                    cutoff = 0.1f;
+                }
+            } else if (name.contains("solid") || name.contains("cutout") || name.contains("translucent") || name.contains("tripwire")) {
+                prog = MShaderProgram.TERRAIN;
+                lightmap = true;
+                fog = true;
+                if (name.contains("cutout_mipped")) cutoff = 0.5f;
+                else if (name.contains("cutout") || name.contains("tripwire")) cutoff = 0.1f;
+            } else {
+                prog = (format != null && !format.hasColor())
+                    ? MShaderProgram.POSITION_TEX
+                    : MShaderProgram.POSITION_TEX_COLOR;
+                fog = name.contains("lightmap");
+            }
+        } else if (format != null) {
+            if (format.hasPosition() && format.hasNormal()) {
+                prog = MShaderProgram.ENTITY_LIT;
+                lightmap = true;
+                overlay = true;
+                fog = true;
+            } else if (format.hasPosition() && format.hasUV(2)) {
+                prog = MShaderProgram.TERRAIN;
+                lightmap = true;
+                fog = true;
+            } else if (format.hasPosition() && format.hasUV(0) && format.hasColor()) {
+                prog = MShaderProgram.POSITION_TEX_COLOR;
+            } else if (format.hasPosition() && format.hasUV(0)) {
+                prog = MShaderProgram.POSITION_TEX;
+            } else if (format.hasPosition() && format.hasColor()) {
+                prog = MShaderProgram.POSITION_COLOR;
+            } else if (format.hasPosition()) {
+                prog = MShaderProgram.POSITION;
+                fog = true;
+            }
+        }
+        return new MPipeline(prog.id, name != null ? name : "unknown", cutoff, lightmap, overlay, fog);
+    }
+}

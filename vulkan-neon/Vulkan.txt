@@ -1,0 +1,1495 @@
+Compiled from "Vulkan.java"
+public class net.vulkanmod.vulkan.Vulkan {
+  private static final sun.misc.Unsafe UNSAFE;
+
+  private static final long POINTER_ADDRESS_OFFSET;
+
+  private static final long INSTANCE_CAPABILITIES_OFFSET;
+
+  private static final long GLFW_GET_REQUIRED_INSTANCE_EXTENSIONS;
+
+  private static final long GLFW_CREATE_WINDOW_SURFACE;
+
+  public static final boolean ENABLE_VALIDATION_LAYERS;
+
+  public static final boolean DYNAMIC_RENDERING;
+
+  private static volatile net.vulkanmod.vulkan.Vulkan$ShutdownState shutdownState;
+
+  public static final java.util.Set<java.lang.String> VALIDATION_LAYERS;
+
+  public static final java.util.Set<java.lang.String> REQUIRED_EXTENSION;
+
+  public static long window;
+
+  private static org.lwjgl.vulkan.VkInstance instance;
+
+  private static long debugMessenger;
+
+  private static long surface;
+
+  private static boolean compatibilityInstanceMode;
+
+  private static long commandPool;
+
+  private static org.lwjgl.vulkan.VkCommandBuffer immediateCmdBuffer;
+
+  private static long immediateFence;
+
+  private static long allocator;
+
+  private static net.vulkanmod.vulkan.memory.buffer.StagingBuffer[] stagingBuffers;
+
+  public static boolean use24BitsDepthFormat;
+
+  private static int DEFAULT_DEPTH_FORMAT;
+
+  public net.vulkanmod.vulkan.Vulkan();
+    Code:
+       0: aload_0
+       1: invokespecial #79                 // Method java/lang/Object."<init>":()V
+       4: return
+
+  private static java.util.Set<java.lang.String> getRequiredExtensionSet();
+    Code:
+       0: new           #86                 // class java/util/ArrayList
+       3: dup
+       4: ldc           #88                 // String VK_KHR_swapchain
+       6: invokestatic  #94                 // InterfaceMethod java/util/List.of:(Ljava/lang/Object;)Ljava/util/List;
+       9: invokespecial #97                 // Method java/util/ArrayList."<init>":(Ljava/util/Collection;)V
+      12: astore_0
+      13: new           #99                 // class java/util/HashSet
+      16: dup
+      17: aload_0
+      18: invokespecial #100                // Method java/util/HashSet."<init>":(Ljava/util/Collection;)V
+      21: areturn
+
+  private static int debugCallback(int, int, long, long);
+    Code:
+       0: lload_2
+       1: invokestatic  #111                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCallbackDataEXT.create:(J)Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCallbackDataEXT;
+       4: astore        6
+       6: iload_0
+       7: sipush        4096
+      10: iand
+      11: ifeq          29
+      14: aload         6
+      16: invokevirtual #115                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCallbackDataEXT.pMessageString:()Ljava/lang/String;
+      19: invokedynamic #127,  0            // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      24: astore        7
+      26: goto          36
+      29: aload         6
+      31: invokevirtual #115                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCallbackDataEXT.pMessageString:()Ljava/lang/String;
+      34: astore        7
+      36: aload         6
+      38: invokevirtual #132                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCallbackDataEXT.pMessageIdNameString:()Ljava/lang/String;
+      41: astore        8
+      43: iload_0
+      44: aload         8
+      46: aload         6
+      48: invokevirtual #115                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCallbackDataEXT.pMessageString:()Ljava/lang/String;
+      51: invokestatic  #138                // Method net/vulkanmod/dev/VulkanValidationProbe.record:(ILjava/lang/String;Ljava/lang/String;)V
+      54: getstatic     #144                // Field java/lang/System.err:Ljava/io/PrintStream;
+      57: aload         7
+      59: invokevirtual #150                // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      62: iconst_0
+      63: ireturn
+
+  private static int createDebugUtilsMessengerEXT(org.lwjgl.vulkan.VkInstance, org.lwjgl.vulkan.VkDebugUtilsMessengerCreateInfoEXT, org.lwjgl.vulkan.VkAllocationCallbacks, java.nio.LongBuffer);
+    Code:
+       0: aload_0
+       1: ldc           #163                // String vkCreateDebugUtilsMessengerEXT
+       3: invokestatic  #169                // Method org/lwjgl/vulkan/VK10.vkGetInstanceProcAddr:(Lorg/lwjgl/vulkan/VkInstance;Ljava/lang/CharSequence;)J
+       6: lconst_0
+       7: lcmp
+       8: ifeq          19
+      11: aload_0
+      12: aload_1
+      13: aload_2
+      14: aload_3
+      15: invokestatic  #173                // Method org/lwjgl/vulkan/EXTDebugUtils.vkCreateDebugUtilsMessengerEXT:(Lorg/lwjgl/vulkan/VkInstance;Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT;Lorg/lwjgl/vulkan/VkAllocationCallbacks;Ljava/nio/LongBuffer;)I
+      18: ireturn
+      19: bipush        -7
+      21: ireturn
+
+  private static void destroyDebugUtilsMessengerEXT(org.lwjgl.vulkan.VkInstance, long, org.lwjgl.vulkan.VkAllocationCallbacks);
+    Code:
+       0: aload_0
+       1: ldc           #183                // String vkDestroyDebugUtilsMessengerEXT
+       3: invokestatic  #169                // Method org/lwjgl/vulkan/VK10.vkGetInstanceProcAddr:(Lorg/lwjgl/vulkan/VkInstance;Ljava/lang/CharSequence;)J
+       6: lconst_0
+       7: lcmp
+       8: ifeq          17
+      11: aload_0
+      12: lload_1
+      13: aload_3
+      14: invokestatic  #185                // Method org/lwjgl/vulkan/EXTDebugUtils.vkDestroyDebugUtilsMessengerEXT:(Lorg/lwjgl/vulkan/VkInstance;JLorg/lwjgl/vulkan/VkAllocationCallbacks;)V
+      17: return
+
+  public static org.lwjgl.vulkan.VkDevice getVkDevice();
+    Code:
+       0: getstatic     #193                // Field net/vulkanmod/vulkan/device/DeviceManager.vkDevice:Lorg/lwjgl/vulkan/VkDevice;
+       3: areturn
+
+  public static long getAllocator();
+    Code:
+       0: getstatic     #197                // Field allocator:J
+       3: lreturn
+
+  public static boolean isCompatibilityInstanceMode();
+    Code:
+       0: getstatic     #201                // Field compatibilityInstanceMode:Z
+       3: ireturn
+
+  public static void initVulkan(long);
+    Code:
+       0: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+       3: ldc           #211                // String Vulkan init: createInstance
+       5: invokeinterface #216,  2          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;)V
+      10: invokestatic  #219                // Method createInstance:()V
+      13: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+      16: ldc           #221                // String Vulkan init: setupDebugMessenger
+      18: invokeinterface #216,  2          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;)V
+      23: invokestatic  #224                // Method setupDebugMessenger:()V
+      26: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+      29: ldc           #226                // String Vulkan init: createSurface
+      31: invokeinterface #216,  2          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;)V
+      36: lload_0
+      37: invokestatic  #229                // Method createSurface:(J)V
+      40: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+      43: ldc           #231                // String Vulkan init: discoverDeviceRequirements
+      45: invokeinterface #216,  2          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;)V
+      50: invokestatic  #235                // Method net/vulkanmod/internal/device/DeviceRequirementMetadataDiscovery.discover:()Lnet/vulkanmod/internal/device/DeviceRequirementMetadataDiscovery$DiscoveryReport;
+      53: pop
+      54: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+      57: ldc           #237                // String Vulkan init: initDeviceManager
+      59: invokeinterface #216,  2          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;)V
+      64: getstatic     #239                // Field instance:Lorg/lwjgl/vulkan/VkInstance;
+      67: invokestatic  #243                // Method net/vulkanmod/vulkan/device/DeviceManager.init:(Lorg/lwjgl/vulkan/VkInstance;)V
+      70: ldc           #245                // String vulkanmod.devDepthStencilFormatProbe
+      72: invokestatic  #251                // Method java/lang/Boolean.getBoolean:(Ljava/lang/String;)Z
+      75: ifeq          81
+      78: invokestatic  #256                // Method net/vulkanmod/dev/DepthStencilFormatProbe.run:()V
+      81: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+      84: ldc_w         #258                // String Vulkan init: createVma
+      87: invokeinterface #216,  2          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;)V
+      92: invokestatic  #261                // Method createVma:()V
+      95: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+      98: ldc_w         #263                // String Vulkan init: createMemoryTypes
+     101: invokeinterface #216,  2          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;)V
+     106: invokestatic  #268                // Method net/vulkanmod/vulkan/memory/MemoryTypes.createMemoryTypes:()V
+     109: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+     112: ldc_w         #270                // String Vulkan init: createCommandPool
+     115: invokeinterface #216,  2          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;)V
+     120: invokestatic  #273                // Method createCommandPool:()V
+     123: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+     126: ldc_w         #275                // String Vulkan init: setupDepthFormat
+     129: invokeinterface #216,  2          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;)V
+     134: invokestatic  #278                // Method setupDepthFormat:()V
+     137: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+     140: ldc_w         #280                // String Vulkan init: complete
+     143: invokeinterface #216,  2          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;)V
+     148: return
+
+  static void createStagingBuffers();
+    Code:
+       0: getstatic     #283                // Field stagingBuffers:[Lnet/vulkanmod/vulkan/memory/buffer/StagingBuffer;
+       3: ifnull        9
+       6: invokestatic  #286                // Method freeStagingBuffers:()V
+       9: invokestatic  #292                // Method net/vulkanmod/vulkan/Renderer.getFramesNum:()I
+      12: anewarray     #294                // class net/vulkanmod/vulkan/memory/buffer/StagingBuffer
+      15: putstatic     #283                // Field stagingBuffers:[Lnet/vulkanmod/vulkan/memory/buffer/StagingBuffer;
+      18: iconst_0
+      19: istore_0
+      20: iload_0
+      21: getstatic     #283                // Field stagingBuffers:[Lnet/vulkanmod/vulkan/memory/buffer/StagingBuffer;
+      24: arraylength
+      25: if_icmpge     46
+      28: getstatic     #283                // Field stagingBuffers:[Lnet/vulkanmod/vulkan/memory/buffer/StagingBuffer;
+      31: iload_0
+      32: new           #294                // class net/vulkanmod/vulkan/memory/buffer/StagingBuffer
+      35: dup
+      36: invokespecial #295                // Method net/vulkanmod/vulkan/memory/buffer/StagingBuffer."<init>":()V
+      39: aastore
+      40: iinc          0, 1
+      43: goto          20
+      46: return
+
+  static void setupDepthFormat();
+    Code:
+       0: getstatic     #298                // Field use24BitsDepthFormat:Z
+       3: invokestatic  #302                // Method net/vulkanmod/vulkan/device/DeviceManager.findDepthFormat:(Z)I
+       6: putstatic     #304                // Field DEFAULT_DEPTH_FORMAT:I
+       9: return
+
+  public static void waitIdle();
+    Code:
+       0: getstatic     #193                // Field net/vulkanmod/vulkan/device/DeviceManager.vkDevice:Lorg/lwjgl/vulkan/VkDevice;
+       3: invokestatic  #309                // Method org/lwjgl/vulkan/VK10.vkDeviceWaitIdle:(Lorg/lwjgl/vulkan/VkDevice;)I
+       6: pop
+       7: return
+
+  public static void cleanUp();
+    Code:
+       0: getstatic     #314                // Field shutdownState:Lnet/vulkanmod/vulkan/Vulkan$ShutdownState;
+       3: getstatic     #317                // Field net/vulkanmod/vulkan/Vulkan$ShutdownState.RUNNING:Lnet/vulkanmod/vulkan/Vulkan$ShutdownState;
+       6: if_acmpeq     10
+       9: return
+      10: getstatic     #320                // Field net/vulkanmod/vulkan/Vulkan$ShutdownState.SHUTTING_DOWN:Lnet/vulkanmod/vulkan/Vulkan$ShutdownState;
+      13: putstatic     #314                // Field shutdownState:Lnet/vulkanmod/vulkan/Vulkan$ShutdownState;
+      16: invokestatic  #325                // Method net/vulkanmod/compat/opengl/GlCompatRuntime.shutdown:()V
+      19: getstatic     #331                // Field net/vulkanmod/render/chunk/buffer/UploadManager.INSTANCE:Lnet/vulkanmod/render/chunk/buffer/UploadManager;
+      22: ifnull        32
+      25: getstatic     #331                // Field net/vulkanmod/render/chunk/buffer/UploadManager.INSTANCE:Lnet/vulkanmod/render/chunk/buffer/UploadManager;
+      28: invokevirtual #334                // Method net/vulkanmod/render/chunk/buffer/UploadManager.submitUploads:()Z
+      31: pop
+      32: getstatic     #193                // Field net/vulkanmod/vulkan/device/DeviceManager.vkDevice:Lorg/lwjgl/vulkan/VkDevice;
+      35: invokestatic  #309                // Method org/lwjgl/vulkan/VK10.vkDeviceWaitIdle:(Lorg/lwjgl/vulkan/VkDevice;)I
+      38: pop
+      39: getstatic     #339                // Field net/vulkanmod/vulkan/Synchronization.INSTANCE:Lnet/vulkanmod/vulkan/Synchronization;
+      42: invokevirtual #342                // Method net/vulkanmod/vulkan/Synchronization.waitFences:()V
+      45: invokestatic  #345                // Method net/vulkanmod/internal/gpu/RayTracingManager.shutdown:()V
+      48: getstatic     #350                // Field net/vulkanmod/internal/gpu/WorldCompositorManager.INSTANCE:Lnet/vulkanmod/internal/gpu/WorldCompositorManager;
+      51: invokevirtual #351                // Method net/vulkanmod/internal/gpu/WorldCompositorManager.shutdown:()V
+      54: invokestatic  #356                // Method net/vulkanmod/internal/overlay/OverlayManager.shutdownRuntime:()V
+      57: invokestatic  #359                // Method net/vulkanmod/internal/gpu/ManagedGpuResourceManager.shutdownRuntime:()V
+      60: invokestatic  #363                // Method net/vulkanmod/vulkan/Renderer.getInstance:()Lnet/vulkanmod/vulkan/Renderer;
+      63: invokevirtual #366                // Method net/vulkanmod/vulkan/Renderer.cleanUpResources:()V
+      66: invokestatic  #286                // Method freeStagingBuffers:()V
+      69: invokestatic  #371                // Method net/vulkanmod/vulkan/memory/MemoryManager.getInstance:()Lnet/vulkanmod/vulkan/memory/MemoryManager;
+      72: astore_0
+      73: aload_0
+      74: invokevirtual #374                // Method net/vulkanmod/vulkan/memory/MemoryManager.finalDrainAfterDeviceIdle:()V
+      77: invokestatic  #379                // Method net/vulkanmod/vulkan/framebuffer/RenderPass.cleanUpLeakedAfterDeviceIdle:()I
+      80: istore_1
+      81: iload_1
+      82: ifle          100
+      85: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+      88: ldc_w         #381                // String VULKANMOD_RENDERPASS_SHUTDOWN_RECOVERY destroyed={} after device idle
+      91: iload_1
+      92: invokestatic  #387                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      95: invokeinterface #391,  3          // InterfaceMethod org/apache/logging/log4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Object;)V
+     100: invokestatic  #394                // Method net/vulkanmod/vulkan/framebuffer/Framebuffer.cleanUpLeakedAfterDeviceIdle:()I
+     103: istore_2
+     104: iload_2
+     105: ifle          123
+     108: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+     111: ldc_w         #396                // String VULKANMOD_FRAMEBUFFER_SHUTDOWN_RECOVERY destroyed={} after device idle
+     114: iload_2
+     115: invokestatic  #387                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     118: invokeinterface #391,  3          // InterfaceMethod org/apache/logging/log4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Object;)V
+     123: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+     126: ldc_w         #398                // String VULKANMOD_FINAL_VMA_CENSUS buffers={} images={}
+     129: aload_0
+     130: invokevirtual #401                // Method net/vulkanmod/vulkan/memory/MemoryManager.liveBufferCount:()I
+     133: invokestatic  #387                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     136: aload_0
+     137: invokevirtual #404                // Method net/vulkanmod/vulkan/memory/MemoryManager.liveImageCount:()I
+     140: invokestatic  #387                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     143: invokeinterface #407,  4          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+     148: goto          156
+     151: astore_0
+     152: aload_0
+     153: invokevirtual #410                // Method java/lang/Exception.printStackTrace:()V
+     156: getstatic     #193                // Field net/vulkanmod/vulkan/device/DeviceManager.vkDevice:Lorg/lwjgl/vulkan/VkDevice;
+     159: getstatic     #412                // Field commandPool:J
+     162: aconst_null
+     163: invokestatic  #416                // Method org/lwjgl/vulkan/VK10.vkDestroyCommandPool:(Lorg/lwjgl/vulkan/VkDevice;JLorg/lwjgl/vulkan/VkAllocationCallbacks;)V
+     166: getstatic     #193                // Field net/vulkanmod/vulkan/device/DeviceManager.vkDevice:Lorg/lwjgl/vulkan/VkDevice;
+     169: getstatic     #418                // Field immediateFence:J
+     172: aconst_null
+     173: invokestatic  #421                // Method org/lwjgl/vulkan/VK10.vkDestroyFence:(Lorg/lwjgl/vulkan/VkDevice;JLorg/lwjgl/vulkan/VkAllocationCallbacks;)V
+     176: invokestatic  #426                // Method net/vulkanmod/vulkan/shader/Pipeline.destroyPipelineCache:()V
+     179: getstatic     #197                // Field allocator:J
+     182: invokestatic  #431                // Method org/lwjgl/util/vma/Vma.vmaDestroyAllocator:(J)V
+     185: invokestatic  #435                // Method net/vulkanmod/vulkan/texture/SamplerManager.cleanUp:()V
+     188: invokestatic  #438                // Method net/vulkanmod/vulkan/device/DeviceManager.destroy:()V
+     191: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+     194: ldc_w         #440                // String VULKANMOD_VALIDATION_FINAL {}
+     197: invokestatic  #443                // Method net/vulkanmod/dev/VulkanValidationProbe.summary:()Ljava/lang/String;
+     200: invokeinterface #445,  3          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;)V
+     205: getstatic     #239                // Field instance:Lorg/lwjgl/vulkan/VkInstance;
+     208: getstatic     #447                // Field debugMessenger:J
+     211: aconst_null
+     212: invokestatic  #449                // Method destroyDebugUtilsMessengerEXT:(Lorg/lwjgl/vulkan/VkInstance;JLorg/lwjgl/vulkan/VkAllocationCallbacks;)V
+     215: getstatic     #239                // Field instance:Lorg/lwjgl/vulkan/VkInstance;
+     218: getstatic     #451                // Field surface:J
+     221: aconst_null
+     222: invokestatic  #456                // Method org/lwjgl/vulkan/KHRSurface.vkDestroySurfaceKHR:(Lorg/lwjgl/vulkan/VkInstance;JLorg/lwjgl/vulkan/VkAllocationCallbacks;)V
+     225: getstatic     #239                // Field instance:Lorg/lwjgl/vulkan/VkInstance;
+     228: aconst_null
+     229: invokestatic  #460                // Method org/lwjgl/vulkan/VK10.vkDestroyInstance:(Lorg/lwjgl/vulkan/VkInstance;Lorg/lwjgl/vulkan/VkAllocationCallbacks;)V
+     232: getstatic     #463                // Field net/vulkanmod/vulkan/Vulkan$ShutdownState.DESTROYED:Lnet/vulkanmod/vulkan/Vulkan$ShutdownState;
+     235: putstatic     #314                // Field shutdownState:Lnet/vulkanmod/vulkan/Vulkan$ShutdownState;
+     238: return
+    Exception table:
+       from    to  target type
+          69   148   151   Class java/lang/Exception
+
+  public static boolean isShuttingDown();
+    Code:
+       0: getstatic     #314                // Field shutdownState:Lnet/vulkanmod/vulkan/Vulkan$ShutdownState;
+       3: getstatic     #317                // Field net/vulkanmod/vulkan/Vulkan$ShutdownState.RUNNING:Lnet/vulkanmod/vulkan/Vulkan$ShutdownState;
+       6: if_acmpeq     13
+       9: iconst_1
+      10: goto          14
+      13: iconst_0
+      14: ireturn
+
+  public static net.vulkanmod.vulkan.Vulkan$ShutdownState shutdownState();
+    Code:
+       0: getstatic     #314                // Field shutdownState:Lnet/vulkanmod/vulkan/Vulkan$ShutdownState;
+       3: areturn
+
+  private static void freeStagingBuffers();
+    Code:
+       0: getstatic     #283                // Field stagingBuffers:[Lnet/vulkanmod/vulkan/memory/buffer/StagingBuffer;
+       3: invokestatic  #477                // Method java/util/Arrays.stream:([Ljava/lang/Object;)Ljava/util/stream/Stream;
+       6: invokedynamic #498,  0            // InvokeDynamic #1:accept:()Ljava/util/function/Consumer;
+      11: invokeinterface #504,  2          // InterfaceMethod java/util/stream/Stream.forEach:(Ljava/util/function/Consumer;)V
+      16: return
+
+  private static void createInstance();
+    Code:
+       0: getstatic     #510                // Field ENABLE_VALIDATION_LAYERS:Z
+       3: ifeq          40
+       6: invokestatic  #513                // Method checkValidationLayerSupport:()Z
+       9: ifne          23
+      12: new           #515                // class java/lang/RuntimeException
+      15: dup
+      16: ldc_w         #517                // String Validation requested but VK_LAYER_KHRONOS_validation is unavailable
+      19: invokespecial #519                // Method java/lang/RuntimeException."<init>":(Ljava/lang/String;)V
+      22: athrow
+      23: invokestatic  #522                // Method checkDebugUtilsExtensionSupport:()Z
+      26: ifne          40
+      29: new           #515                // class java/lang/RuntimeException
+      32: dup
+      33: ldc_w         #524                // String Validation requested but VK_EXT_debug_utils is unavailable
+      36: invokespecial #519                // Method java/lang/RuntimeException."<init>":(Ljava/lang/String;)V
+      39: athrow
+      40: invokestatic  #530                // Method org/lwjgl/system/MemoryStack.stackPush:()Lorg/lwjgl/system/MemoryStack;
+      43: astore_0
+      44: aload_0
+      45: invokestatic  #536                // Method org/lwjgl/vulkan/VkApplicationInfo.calloc:(Lorg/lwjgl/system/MemoryStack;)Lorg/lwjgl/vulkan/VkApplicationInfo;
+      48: astore_1
+      49: aload_1
+      50: iconst_0
+      51: invokevirtual #540                // Method org/lwjgl/vulkan/VkApplicationInfo.sType:(I)Lorg/lwjgl/vulkan/VkApplicationInfo;
+      54: pop
+      55: aload_1
+      56: aload_0
+      57: ldc_w         #542                // String VulkanMod
+      60: invokevirtual #546                // Method org/lwjgl/system/MemoryStack.UTF8Safe:(Ljava/lang/CharSequence;)Ljava/nio/ByteBuffer;
+      63: invokevirtual #550                // Method org/lwjgl/vulkan/VkApplicationInfo.pApplicationName:(Ljava/nio/ByteBuffer;)Lorg/lwjgl/vulkan/VkApplicationInfo;
+      66: pop
+      67: aload_1
+      68: iconst_1
+      69: iconst_0
+      70: iconst_0
+      71: invokestatic  #554                // Method org/lwjgl/vulkan/VK10.VK_MAKE_VERSION:(III)I
+      74: invokevirtual #557                // Method org/lwjgl/vulkan/VkApplicationInfo.applicationVersion:(I)Lorg/lwjgl/vulkan/VkApplicationInfo;
+      77: pop
+      78: aload_1
+      79: aload_0
+      80: ldc_w         #559                // String VulkanMod Engine
+      83: invokevirtual #546                // Method org/lwjgl/system/MemoryStack.UTF8Safe:(Ljava/lang/CharSequence;)Ljava/nio/ByteBuffer;
+      86: invokevirtual #562                // Method org/lwjgl/vulkan/VkApplicationInfo.pEngineName:(Ljava/nio/ByteBuffer;)Lorg/lwjgl/vulkan/VkApplicationInfo;
+      89: pop
+      90: aload_1
+      91: iconst_1
+      92: iconst_0
+      93: iconst_0
+      94: invokestatic  #554                // Method org/lwjgl/vulkan/VK10.VK_MAKE_VERSION:(III)I
+      97: invokevirtual #565                // Method org/lwjgl/vulkan/VkApplicationInfo.engineVersion:(I)Lorg/lwjgl/vulkan/VkApplicationInfo;
+     100: pop
+     101: aload_1
+     102: getstatic     #570                // Field org/lwjgl/vulkan/VK12.VK_API_VERSION_1_2:I
+     105: invokevirtual #573                // Method org/lwjgl/vulkan/VkApplicationInfo.apiVersion:(I)Lorg/lwjgl/vulkan/VkApplicationInfo;
+     108: pop
+     109: aload_0
+     110: invokestatic  #578                // Method org/lwjgl/vulkan/VkInstanceCreateInfo.calloc:(Lorg/lwjgl/system/MemoryStack;)Lorg/lwjgl/vulkan/VkInstanceCreateInfo;
+     113: astore_2
+     114: aload_2
+     115: iconst_1
+     116: invokevirtual #581                // Method org/lwjgl/vulkan/VkInstanceCreateInfo.sType:(I)Lorg/lwjgl/vulkan/VkInstanceCreateInfo;
+     119: pop
+     120: aload_2
+     121: aload_1
+     122: invokevirtual #585                // Method org/lwjgl/vulkan/VkInstanceCreateInfo.pApplicationInfo:(Lorg/lwjgl/vulkan/VkApplicationInfo;)Lorg/lwjgl/vulkan/VkInstanceCreateInfo;
+     125: pop
+     126: aload_2
+     127: invokestatic  #589                // Method getRequiredInstanceExtensions:()Lorg/lwjgl/PointerBuffer;
+     130: invokevirtual #593                // Method org/lwjgl/vulkan/VkInstanceCreateInfo.ppEnabledExtensionNames:(Lorg/lwjgl/PointerBuffer;)Lorg/lwjgl/vulkan/VkInstanceCreateInfo;
+     133: pop
+     134: getstatic     #510                // Field ENABLE_VALIDATION_LAYERS:Z
+     137: ifeq          169
+     140: aload_2
+     141: getstatic     #595                // Field VALIDATION_LAYERS:Ljava/util/Set;
+     144: invokestatic  #601                // Method net/vulkanmod/vulkan/util/VUtil.asPointerBuffer:(Ljava/util/Collection;)Lorg/lwjgl/PointerBuffer;
+     147: invokevirtual #604                // Method org/lwjgl/vulkan/VkInstanceCreateInfo.ppEnabledLayerNames:(Lorg/lwjgl/PointerBuffer;)Lorg/lwjgl/vulkan/VkInstanceCreateInfo;
+     150: pop
+     151: aload_0
+     152: invokestatic  #609                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT.calloc:(Lorg/lwjgl/system/MemoryStack;)Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT;
+     155: astore_3
+     156: aload_3
+     157: invokestatic  #613                // Method populateDebugMessengerCreateInfo:(Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT;)V
+     160: aload_2
+     161: aload_3
+     162: invokevirtual #616                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT.address:()J
+     165: invokevirtual #620                // Method org/lwjgl/vulkan/VkInstanceCreateInfo.pNext:(J)Lorg/lwjgl/vulkan/VkInstanceCreateInfo;
+     168: pop
+     169: aload_0
+     170: iconst_1
+     171: invokevirtual #624                // Method org/lwjgl/system/MemoryStack.mallocPointer:(I)Lorg/lwjgl/PointerBuffer;
+     174: astore_3
+     175: aload_2
+     176: aconst_null
+     177: aload_3
+     178: invokestatic  #628                // Method org/lwjgl/vulkan/VK10.vkCreateInstance:(Lorg/lwjgl/vulkan/VkInstanceCreateInfo;Lorg/lwjgl/vulkan/VkAllocationCallbacks;Lorg/lwjgl/PointerBuffer;)I
+     181: istore        4
+     183: iload         4
+     185: ldc_w         #630                // String Failed to create instance
+     188: invokestatic  #634                // Method checkResult:(ILjava/lang/String;)V
+     191: new           #636                // class org/lwjgl/vulkan/VkInstance
+     194: dup
+     195: aload_3
+     196: iconst_0
+     197: invokevirtual #642                // Method org/lwjgl/PointerBuffer.get:(I)J
+     200: aload_2
+     201: invokespecial #645                // Method org/lwjgl/vulkan/VkInstance."<init>":(JLorg/lwjgl/vulkan/VkInstanceCreateInfo;)V
+     204: putstatic     #239                // Field instance:Lorg/lwjgl/vulkan/VkInstance;
+     207: iconst_0
+     208: putstatic     #201                // Field compatibilityInstanceMode:Z
+     211: goto          257
+     214: astore        5
+     216: aload         5
+     218: invokestatic  #649                // Method isInstanceCapabilityStackOverflow:(Ljava/lang/OutOfMemoryError;)Z
+     221: ifeq          254
+     224: aload_3
+     225: iconst_0
+     226: invokevirtual #642                // Method org/lwjgl/PointerBuffer.get:(I)J
+     229: aload_2
+     230: invokestatic  #653                // Method createInstanceWithDeferredDeviceExtensionDiscovery:(JLorg/lwjgl/vulkan/VkInstanceCreateInfo;)Lorg/lwjgl/vulkan/VkInstance;
+     233: putstatic     #239                // Field instance:Lorg/lwjgl/vulkan/VkInstance;
+     236: iconst_0
+     237: putstatic     #201                // Field compatibilityInstanceMode:Z
+     240: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+     243: ldc_w         #655                // String Using deferred Vulkan instance capability discovery after LWJGL device-extension stack exhaustion
+     246: invokeinterface #657,  2          // InterfaceMethod org/apache/logging/log4j/Logger.warn:(Ljava/lang/String;)V
+     251: goto          257
+     254: aload         5
+     256: athrow
+     257: aload_0
+     258: ifnull        288
+     261: aload_0
+     262: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+     265: goto          288
+     268: astore_1
+     269: aload_0
+     270: ifnull        286
+     273: aload_0
+     274: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+     277: goto          286
+     280: astore_2
+     281: aload_1
+     282: aload_2
+     283: invokevirtual #664                // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     286: aload_1
+     287: athrow
+     288: return
+    Exception table:
+       from    to  target type
+         191   211   214   Class java/lang/OutOfMemoryError
+          44   257   268   Class java/lang/Throwable
+         273   277   280   Class java/lang/Throwable
+
+  private static org.lwjgl.vulkan.VkInstance createInstanceWithDeferredDeviceExtensionDiscovery(long, org.lwjgl.vulkan.VkInstanceCreateInfo);
+    Code:
+       0: lload_0
+       1: aload_2
+       2: invokestatic  #681                // Method createInstanceCapabilitiesWithoutDeviceExtensionEnumeration:(JLorg/lwjgl/vulkan/VkInstanceCreateInfo;)Lorg/lwjgl/vulkan/VKCapabilitiesInstance;
+       5: astore_3
+       6: getstatic     #683                // Field UNSAFE:Lsun/misc/Unsafe;
+       9: ldc_w         #636                // class org/lwjgl/vulkan/VkInstance
+      12: invokevirtual #689                // Method sun/misc/Unsafe.allocateInstance:(Ljava/lang/Class;)Ljava/lang/Object;
+      15: checkcast     #636                // class org/lwjgl/vulkan/VkInstance
+      18: astore        4
+      20: getstatic     #683                // Field UNSAFE:Lsun/misc/Unsafe;
+      23: aload         4
+      25: getstatic     #691                // Field POINTER_ADDRESS_OFFSET:J
+      28: lload_0
+      29: invokevirtual #695                // Method sun/misc/Unsafe.putLong:(Ljava/lang/Object;JJ)V
+      32: getstatic     #683                // Field UNSAFE:Lsun/misc/Unsafe;
+      35: aload         4
+      37: getstatic     #697                // Field INSTANCE_CAPABILITIES_OFFSET:J
+      40: aload_3
+      41: invokevirtual #701                // Method sun/misc/Unsafe.putObject:(Ljava/lang/Object;JLjava/lang/Object;)V
+      44: aload         4
+      46: areturn
+      47: astore_3
+      48: new           #515                // class java/lang/RuntimeException
+      51: dup
+      52: invokestatic  #704                // Method buildInstanceLayerErrorMessage:()Ljava/lang/String;
+      55: aload_3
+      56: invokespecial #707                // Method java/lang/RuntimeException."<init>":(Ljava/lang/String;Ljava/lang/Throwable;)V
+      59: athrow
+    Exception table:
+       from    to  target type
+           0    46    47   Class java/lang/ReflectiveOperationException
+
+  private static org.lwjgl.vulkan.VKCapabilitiesInstance createInstanceCapabilitiesWithoutDeviceExtensionEnumeration(long, org.lwjgl.vulkan.VkInstanceCreateInfo) throws java.lang.ReflectiveOperationException;
+    Code:
+       0: ldc_w         #714                // class org/lwjgl/vulkan/VKCapabilitiesInstance
+       3: iconst_4
+       4: anewarray     #716                // class java/lang/Class
+       7: dup
+       8: iconst_0
+       9: ldc_w         #718                // class org/lwjgl/system/FunctionProvider
+      12: aastore
+      13: dup
+      14: iconst_1
+      15: getstatic     #722                // Field java/lang/Integer.TYPE:Ljava/lang/Class;
+      18: aastore
+      19: dup
+      20: iconst_2
+      21: ldc_w         #724                // class java/util/Set
+      24: aastore
+      25: dup
+      26: iconst_3
+      27: ldc_w         #724                // class java/util/Set
+      30: aastore
+      31: invokevirtual #728                // Method java/lang/Class.getDeclaredConstructor:([Ljava/lang/Class;)Ljava/lang/reflect/Constructor;
+      34: astore_3
+      35: aload_3
+      36: iconst_1
+      37: invokevirtual #734                // Method java/lang/reflect/Constructor.setAccessible:(Z)V
+      40: aload_3
+      41: iconst_4
+      42: anewarray     #4                  // class java/lang/Object
+      45: dup
+      46: iconst_0
+      47: lload_0
+      48: invokestatic  #738                // Method createInstanceFunctionProvider:(J)Lorg/lwjgl/system/FunctionProvider;
+      51: aastore
+      52: dup
+      53: iconst_1
+      54: aload_2
+      55: invokestatic  #742                // Method getRequestedApiVersion:(Lorg/lwjgl/vulkan/VkInstanceCreateInfo;)I
+      58: invokestatic  #387                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      61: aastore
+      62: dup
+      63: iconst_2
+      64: aload_2
+      65: invokestatic  #746                // Method getEnabledInstanceExtensions:(Lorg/lwjgl/vulkan/VkInstanceCreateInfo;)Ljava/util/Set;
+      68: aastore
+      69: dup
+      70: iconst_3
+      71: invokestatic  #748                // InterfaceMethod java/util/Set.of:()Ljava/util/Set;
+      74: aastore
+      75: invokevirtual #752                // Method java/lang/reflect/Constructor.newInstance:([Ljava/lang/Object;)Ljava/lang/Object;
+      78: checkcast     #714                // class org/lwjgl/vulkan/VKCapabilitiesInstance
+      81: areturn
+
+  static boolean isInstanceCapabilityStackOverflow(java.lang.OutOfMemoryError);
+    Code:
+       0: aload_0
+       1: invokevirtual #758                // Method java/lang/OutOfMemoryError.getMessage:()Ljava/lang/String;
+       4: astore_1
+       5: aload_1
+       6: ifnull        29
+       9: aload_1
+      10: getstatic     #764                // Field java/util/Locale.ROOT:Ljava/util/Locale;
+      13: invokevirtual #768                // Method java/lang/String.toLowerCase:(Ljava/util/Locale;)Ljava/lang/String;
+      16: ldc_w         #769                // String stack
+      19: invokevirtual #773                // Method java/lang/String.contains:(Ljava/lang/CharSequence;)Z
+      22: ifeq          29
+      25: iconst_1
+      26: goto          30
+      29: iconst_0
+      30: ireturn
+
+  private static java.lang.String buildInstanceLayerErrorMessage();
+    Code:
+       0: ldc_w         #776                // String Failed to initialize Vulkan instance capabilities. The mod will try its compatibility path while preserving the normal Vulkan capability contract. If the compatibility path also fails, the injected graphics environment is incompatible with this Vulkan runtime.
+       3: areturn
+
+  private static org.lwjgl.system.FunctionProvider createInstanceFunctionProvider(long);
+    Code:
+       0: lload_0
+       1: invokedynamic #786,  0            // InvokeDynamic #2:getFunctionAddress:(J)Lorg/lwjgl/system/FunctionProvider;
+       6: areturn
+
+  private static int getRequestedApiVersion(org.lwjgl.vulkan.VkInstanceCreateInfo);
+    Code:
+       0: aload_0
+       1: invokevirtual #789                // Method org/lwjgl/vulkan/VkInstanceCreateInfo.pApplicationInfo:()Lorg/lwjgl/vulkan/VkApplicationInfo;
+       4: astore_1
+       5: aload_1
+       6: ifnull        23
+       9: aload_1
+      10: invokevirtual #791                // Method org/lwjgl/vulkan/VkApplicationInfo.apiVersion:()I
+      13: ifeq          23
+      16: aload_1
+      17: invokevirtual #791                // Method org/lwjgl/vulkan/VkApplicationInfo.apiVersion:()I
+      20: goto          26
+      23: getstatic     #794                // Field org/lwjgl/vulkan/VK10.VK_API_VERSION_1_0:I
+      26: ireturn
+
+  private static java.util.Set<java.lang.String> getEnabledInstanceExtensions(org.lwjgl.vulkan.VkInstanceCreateInfo);
+    Code:
+       0: new           #99                 // class java/util/HashSet
+       3: dup
+       4: invokespecial #796                // Method java/util/HashSet."<init>":()V
+       7: astore_1
+       8: aload_0
+       9: invokestatic  #742                // Method getRequestedApiVersion:(Lorg/lwjgl/vulkan/VkInstanceCreateInfo;)I
+      12: istore_2
+      13: aload_1
+      14: ldc_w         #798                // String Vulkan10
+      17: invokeinterface #802,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      22: pop
+      23: iload_2
+      24: invokestatic  #806                // Method org/lwjgl/vulkan/VK10.VK_API_VERSION_MAJOR:(I)I
+      27: iconst_1
+      28: if_icmpgt     47
+      31: iload_2
+      32: invokestatic  #806                // Method org/lwjgl/vulkan/VK10.VK_API_VERSION_MAJOR:(I)I
+      35: iconst_1
+      36: if_icmpne     57
+      39: iload_2
+      40: invokestatic  #809                // Method org/lwjgl/vulkan/VK10.VK_API_VERSION_MINOR:(I)I
+      43: iconst_1
+      44: if_icmplt     57
+      47: aload_1
+      48: ldc_w         #811                // String Vulkan11
+      51: invokeinterface #802,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      56: pop
+      57: iload_2
+      58: invokestatic  #806                // Method org/lwjgl/vulkan/VK10.VK_API_VERSION_MAJOR:(I)I
+      61: iconst_1
+      62: if_icmpgt     81
+      65: iload_2
+      66: invokestatic  #806                // Method org/lwjgl/vulkan/VK10.VK_API_VERSION_MAJOR:(I)I
+      69: iconst_1
+      70: if_icmpne     91
+      73: iload_2
+      74: invokestatic  #809                // Method org/lwjgl/vulkan/VK10.VK_API_VERSION_MINOR:(I)I
+      77: iconst_2
+      78: if_icmplt     91
+      81: aload_1
+      82: ldc_w         #813                // String Vulkan12
+      85: invokeinterface #802,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      90: pop
+      91: iload_2
+      92: invokestatic  #806                // Method org/lwjgl/vulkan/VK10.VK_API_VERSION_MAJOR:(I)I
+      95: iconst_1
+      96: if_icmpgt     115
+      99: iload_2
+     100: invokestatic  #806                // Method org/lwjgl/vulkan/VK10.VK_API_VERSION_MAJOR:(I)I
+     103: iconst_1
+     104: if_icmpne     125
+     107: iload_2
+     108: invokestatic  #809                // Method org/lwjgl/vulkan/VK10.VK_API_VERSION_MINOR:(I)I
+     111: iconst_3
+     112: if_icmplt     125
+     115: aload_1
+     116: ldc_w         #815                // String Vulkan13
+     119: invokeinterface #802,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     124: pop
+     125: aload_0
+     126: invokevirtual #817                // Method org/lwjgl/vulkan/VkInstanceCreateInfo.ppEnabledExtensionNames:()Lorg/lwjgl/PointerBuffer;
+     129: astore_3
+     130: aload_3
+     131: ifnull        171
+     134: aload_3
+     135: invokevirtual #820                // Method org/lwjgl/PointerBuffer.position:()I
+     138: istore        4
+     140: iload         4
+     142: aload_3
+     143: invokevirtual #823                // Method org/lwjgl/PointerBuffer.limit:()I
+     146: if_icmpge     171
+     149: aload_1
+     150: aload_3
+     151: iload         4
+     153: invokevirtual #642                // Method org/lwjgl/PointerBuffer.get:(I)J
+     156: invokestatic  #829                // Method org/lwjgl/system/MemoryUtil.memUTF8:(J)Ljava/lang/String;
+     159: invokeinterface #802,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     164: pop
+     165: iinc          4, 1
+     168: goto          140
+     171: aload_1
+     172: areturn
+
+  private static sun.misc.Unsafe getUnsafe();
+    Code:
+       0: ldc_w         #685                // class sun/misc/Unsafe
+       3: ldc_w         #834                // String theUnsafe
+       6: invokevirtual #838                // Method java/lang/Class.getDeclaredField:(Ljava/lang/String;)Ljava/lang/reflect/Field;
+       9: astore_0
+      10: aload_0
+      11: iconst_1
+      12: invokevirtual #841                // Method java/lang/reflect/Field.setAccessible:(Z)V
+      15: aload_0
+      16: aconst_null
+      17: invokevirtual #844                // Method java/lang/reflect/Field.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      20: checkcast     #685                // class sun/misc/Unsafe
+      23: areturn
+      24: astore_0
+      25: new           #846                // class java/lang/ExceptionInInitializerError
+      28: dup
+      29: aload_0
+      30: invokespecial #848                // Method java/lang/ExceptionInInitializerError."<init>":(Ljava/lang/Throwable;)V
+      33: athrow
+    Exception table:
+       from    to  target type
+           0    23    24   Class java/lang/ReflectiveOperationException
+
+  private static long fieldOffset(java.lang.Class<?>, java.lang.String);
+    Code:
+       0: getstatic     #683                // Field UNSAFE:Lsun/misc/Unsafe;
+       3: aload_0
+       4: aload_1
+       5: invokevirtual #838                // Method java/lang/Class.getDeclaredField:(Ljava/lang/String;)Ljava/lang/reflect/Field;
+       8: invokevirtual #859                // Method sun/misc/Unsafe.objectFieldOffset:(Ljava/lang/reflect/Field;)J
+      11: lreturn
+      12: astore_2
+      13: new           #846                // class java/lang/ExceptionInInitializerError
+      16: dup
+      17: aload_2
+      18: invokespecial #848                // Method java/lang/ExceptionInInitializerError."<init>":(Ljava/lang/Throwable;)V
+      21: athrow
+    Exception table:
+       from    to  target type
+           0    11    12   Class java/lang/NoSuchFieldException
+
+  private static long fieldOffset(java.lang.String, java.lang.String);
+    Code:
+       0: aload_0
+       1: invokestatic  #870                // Method java/lang/Class.forName:(Ljava/lang/String;)Ljava/lang/Class;
+       4: aload_1
+       5: invokestatic  #872                // Method fieldOffset:(Ljava/lang/Class;Ljava/lang/String;)J
+       8: lreturn
+       9: astore_2
+      10: new           #846                // class java/lang/ExceptionInInitializerError
+      13: dup
+      14: aload_2
+      15: invokespecial #848                // Method java/lang/ExceptionInInitializerError."<init>":(Ljava/lang/Throwable;)V
+      18: athrow
+    Exception table:
+       from    to  target type
+           0     8     9   Class java/lang/ClassNotFoundException
+
+  static boolean checkValidationLayerSupport();
+    Code:
+       0: invokestatic  #530                // Method org/lwjgl/system/MemoryStack.stackPush:()Lorg/lwjgl/system/MemoryStack;
+       3: astore_0
+       4: aload_0
+       5: iconst_0
+       6: invokevirtual #878                // Method org/lwjgl/system/MemoryStack.ints:(I)Ljava/nio/IntBuffer;
+       9: astore_1
+      10: aload_1
+      11: aconst_null
+      12: invokestatic  #882                // Method org/lwjgl/vulkan/VK10.vkEnumerateInstanceLayerProperties:(Ljava/nio/IntBuffer;Lorg/lwjgl/vulkan/VkLayerProperties$Buffer;)I
+      15: pop
+      16: aload_1
+      17: iconst_0
+      18: invokevirtual #886                // Method java/nio/IntBuffer.get:(I)I
+      21: aload_0
+      22: invokestatic  #890                // Method org/lwjgl/vulkan/VkLayerProperties.malloc:(ILorg/lwjgl/system/MemoryStack;)Lorg/lwjgl/vulkan/VkLayerProperties$Buffer;
+      25: astore_2
+      26: aload_1
+      27: aload_2
+      28: invokestatic  #882                // Method org/lwjgl/vulkan/VK10.vkEnumerateInstanceLayerProperties:(Ljava/nio/IntBuffer;Lorg/lwjgl/vulkan/VkLayerProperties$Buffer;)I
+      31: pop
+      32: aload_2
+      33: invokevirtual #893                // Method org/lwjgl/vulkan/VkLayerProperties$Buffer.stream:()Ljava/util/stream/Stream;
+      36: invokedynamic #904,  0            // InvokeDynamic #3:apply:()Ljava/util/function/Function;
+      41: invokeinterface #908,  2          // InterfaceMethod java/util/stream/Stream.map:(Ljava/util/function/Function;)Ljava/util/stream/Stream;
+      46: invokestatic  #914                // Method java/util/stream/Collectors.toSet:()Ljava/util/stream/Collector;
+      49: invokeinterface #918,  2          // InterfaceMethod java/util/stream/Stream.collect:(Ljava/util/stream/Collector;)Ljava/lang/Object;
+      54: checkcast     #724                // class java/util/Set
+      57: astore_3
+      58: aload_3
+      59: getstatic     #595                // Field VALIDATION_LAYERS:Ljava/util/Set;
+      62: invokeinterface #922,  2          // InterfaceMethod java/util/Set.containsAll:(Ljava/util/Collection;)Z
+      67: istore        4
+      69: aload_0
+      70: ifnull        77
+      73: aload_0
+      74: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+      77: iload         4
+      79: ireturn
+      80: astore_1
+      81: aload_0
+      82: ifnull        98
+      85: aload_0
+      86: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+      89: goto          98
+      92: astore_2
+      93: aload_1
+      94: aload_2
+      95: invokevirtual #664                // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+      98: aload_1
+      99: athrow
+    Exception table:
+       from    to  target type
+           4    69    80   Class java/lang/Throwable
+          85    89    92   Class java/lang/Throwable
+
+  static boolean checkDebugUtilsExtensionSupport();
+    Code:
+       0: invokestatic  #530                // Method org/lwjgl/system/MemoryStack.stackPush:()Lorg/lwjgl/system/MemoryStack;
+       3: astore_0
+       4: aload_0
+       5: iconst_0
+       6: invokevirtual #878                // Method org/lwjgl/system/MemoryStack.ints:(I)Ljava/nio/IntBuffer;
+       9: astore_1
+      10: aconst_null
+      11: checkcast     #929                // class java/nio/ByteBuffer
+      14: aload_1
+      15: aconst_null
+      16: invokestatic  #933                // Method org/lwjgl/vulkan/VK10.vkEnumerateInstanceExtensionProperties:(Ljava/nio/ByteBuffer;Ljava/nio/IntBuffer;Lorg/lwjgl/vulkan/VkExtensionProperties$Buffer;)I
+      19: istore_2
+      20: iload_2
+      21: ifeq          36
+      24: iconst_0
+      25: istore_3
+      26: aload_0
+      27: ifnull        34
+      30: aload_0
+      31: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+      34: iload_3
+      35: ireturn
+      36: aload_1
+      37: iconst_0
+      38: invokevirtual #886                // Method java/nio/IntBuffer.get:(I)I
+      41: aload_0
+      42: invokestatic  #936                // Method org/lwjgl/vulkan/VkExtensionProperties.malloc:(ILorg/lwjgl/system/MemoryStack;)Lorg/lwjgl/vulkan/VkExtensionProperties$Buffer;
+      45: astore_3
+      46: aconst_null
+      47: checkcast     #929                // class java/nio/ByteBuffer
+      50: aload_1
+      51: aload_3
+      52: invokestatic  #933                // Method org/lwjgl/vulkan/VK10.vkEnumerateInstanceExtensionProperties:(Ljava/nio/ByteBuffer;Ljava/nio/IntBuffer;Lorg/lwjgl/vulkan/VkExtensionProperties$Buffer;)I
+      55: istore        4
+      57: iload         4
+      59: ifeq          76
+      62: iconst_0
+      63: istore        5
+      65: aload_0
+      66: ifnull        73
+      69: aload_0
+      70: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+      73: iload         5
+      75: ireturn
+      76: aload_3
+      77: invokevirtual #940                // Method org/lwjgl/vulkan/VkExtensionProperties$Buffer.iterator:()Ljava/util/Iterator;
+      80: astore        5
+      82: aload         5
+      84: invokeinterface #945,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      89: ifeq          135
+      92: aload         5
+      94: invokeinterface #949,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      99: checkcast     #22                 // class org/lwjgl/vulkan/VkExtensionProperties
+     102: astore        6
+     104: ldc_w         #951                // String VK_EXT_debug_utils
+     107: aload         6
+     109: invokevirtual #954                // Method org/lwjgl/vulkan/VkExtensionProperties.extensionNameString:()Ljava/lang/String;
+     112: invokevirtual #957                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     115: ifeq          132
+     118: iconst_1
+     119: istore        7
+     121: aload_0
+     122: ifnull        129
+     125: aload_0
+     126: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+     129: iload         7
+     131: ireturn
+     132: goto          82
+     135: iconst_0
+     136: istore        5
+     138: aload_0
+     139: ifnull        146
+     142: aload_0
+     143: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+     146: iload         5
+     148: ireturn
+     149: astore_1
+     150: aload_0
+     151: ifnull        167
+     154: aload_0
+     155: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+     158: goto          167
+     161: astore_2
+     162: aload_1
+     163: aload_2
+     164: invokevirtual #664                // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     167: aload_1
+     168: athrow
+    Exception table:
+       from    to  target type
+           4    26   149   Class java/lang/Throwable
+          36    65   149   Class java/lang/Throwable
+          76   121   149   Class java/lang/Throwable
+         132   138   149   Class java/lang/Throwable
+         154   158   161   Class java/lang/Throwable
+
+  private static void populateDebugMessengerCreateInfo(org.lwjgl.vulkan.VkDebugUtilsMessengerCreateInfoEXT);
+    Code:
+       0: aload_0
+       1: ldc_w         #965                // int 1000128004
+       4: invokevirtual #968                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT.sType:(I)Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT;
+       7: pop
+       8: aload_0
+       9: sipush        4352
+      12: invokevirtual #970                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT.messageSeverity:(I)Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT;
+      15: pop
+      16: aload_0
+      17: bipush        7
+      19: invokevirtual #972                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT.messageType:(I)Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT;
+      22: pop
+      23: aload_0
+      24: invokedynamic #980,  0            // InvokeDynamic #4:invoke:()Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCallbackEXTI;
+      29: invokevirtual #984                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT.pfnUserCallback:(Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCallbackEXTI;)Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT;
+      32: pop
+      33: return
+
+  private static void setupDebugMessenger();
+    Code:
+       0: getstatic     #510                // Field ENABLE_VALIDATION_LAYERS:Z
+       3: ifne          7
+       6: return
+       7: invokestatic  #530                // Method org/lwjgl/system/MemoryStack.stackPush:()Lorg/lwjgl/system/MemoryStack;
+      10: astore_0
+      11: aload_0
+      12: invokestatic  #609                // Method org/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT.calloc:(Lorg/lwjgl/system/MemoryStack;)Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT;
+      15: astore_1
+      16: aload_1
+      17: invokestatic  #613                // Method populateDebugMessengerCreateInfo:(Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT;)V
+      20: aload_0
+      21: lconst_0
+      22: invokevirtual #988                // Method org/lwjgl/system/MemoryStack.longs:(J)Ljava/nio/LongBuffer;
+      25: astore_2
+      26: getstatic     #239                // Field instance:Lorg/lwjgl/vulkan/VkInstance;
+      29: aload_1
+      30: aconst_null
+      31: aload_2
+      32: invokestatic  #990                // Method createDebugUtilsMessengerEXT:(Lorg/lwjgl/vulkan/VkInstance;Lorg/lwjgl/vulkan/VkDebugUtilsMessengerCreateInfoEXT;Lorg/lwjgl/vulkan/VkAllocationCallbacks;Ljava/nio/LongBuffer;)I
+      35: ldc_w         #992                // String Failed to set up debug messenger
+      38: invokestatic  #634                // Method checkResult:(ILjava/lang/String;)V
+      41: aload_2
+      42: iconst_0
+      43: invokevirtual #995                // Method java/nio/LongBuffer.get:(I)J
+      46: putstatic     #447                // Field debugMessenger:J
+      49: aload_0
+      50: ifnull        80
+      53: aload_0
+      54: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+      57: goto          80
+      60: astore_1
+      61: aload_0
+      62: ifnull        78
+      65: aload_0
+      66: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+      69: goto          78
+      72: astore_2
+      73: aload_1
+      74: aload_2
+      75: invokevirtual #664                // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+      78: aload_1
+      79: athrow
+      80: return
+    Exception table:
+       from    to  target type
+          11    49    60   Class java/lang/Throwable
+          65    69    72   Class java/lang/Throwable
+
+  public static void setDebugLabel(org.lwjgl.system.MemoryStack, int, long, java.lang.String);
+    Code:
+       0: getstatic     #510                // Field ENABLE_VALIDATION_LAYERS:Z
+       3: ifeq          52
+       6: aload_0
+       7: invokestatic  #1002               // Method org/lwjgl/vulkan/VkDebugUtilsObjectNameInfoEXT.calloc:(Lorg/lwjgl/system/MemoryStack;)Lorg/lwjgl/vulkan/VkDebugUtilsObjectNameInfoEXT;
+      10: astore        5
+      12: aload         5
+      14: invokevirtual #1006               // Method org/lwjgl/vulkan/VkDebugUtilsObjectNameInfoEXT.sType$Default:()Lorg/lwjgl/vulkan/VkDebugUtilsObjectNameInfoEXT;
+      17: pop
+      18: aload         5
+      20: iload_1
+      21: invokevirtual #1010               // Method org/lwjgl/vulkan/VkDebugUtilsObjectNameInfoEXT.objectType:(I)Lorg/lwjgl/vulkan/VkDebugUtilsObjectNameInfoEXT;
+      24: pop
+      25: aload         5
+      27: lload_2
+      28: invokevirtual #1014               // Method org/lwjgl/vulkan/VkDebugUtilsObjectNameInfoEXT.objectHandle:(J)Lorg/lwjgl/vulkan/VkDebugUtilsObjectNameInfoEXT;
+      31: pop
+      32: aload         5
+      34: aload         4
+      36: invokestatic  #1017               // Method org/lwjgl/system/MemoryStack.stackUTF8:(Ljava/lang/CharSequence;)Ljava/nio/ByteBuffer;
+      39: invokevirtual #1021               // Method org/lwjgl/vulkan/VkDebugUtilsObjectNameInfoEXT.pObjectName:(Ljava/nio/ByteBuffer;)Lorg/lwjgl/vulkan/VkDebugUtilsObjectNameInfoEXT;
+      42: pop
+      43: invokestatic  #1023               // Method getVkDevice:()Lorg/lwjgl/vulkan/VkDevice;
+      46: aload         5
+      48: invokestatic  #1027               // Method org/lwjgl/vulkan/EXTDebugUtils.vkSetDebugUtilsObjectNameEXT:(Lorg/lwjgl/vulkan/VkDevice;Lorg/lwjgl/vulkan/VkDebugUtilsObjectNameInfoEXT;)I
+      51: pop
+      52: return
+
+  private static void createSurface(long);
+    Code:
+       0: lload_0
+       1: putstatic     #1032               // Field window:J
+       4: invokestatic  #530                // Method org/lwjgl/system/MemoryStack.stackPush:()Lorg/lwjgl/system/MemoryStack;
+       7: astore_2
+       8: aload_2
+       9: lconst_0
+      10: invokevirtual #988                // Method org/lwjgl/system/MemoryStack.longs:(J)Ljava/nio/LongBuffer;
+      13: astore_3
+      14: invokestatic  #1037               // Method org/lwjgl/system/Platform.get:()Lorg/lwjgl/system/Platform;
+      17: getstatic     #1041               // Field org/lwjgl/system/Platform.WINDOWS:Lorg/lwjgl/system/Platform;
+      20: if_acmpne     71
+      23: aload_2
+      24: invokestatic  #1046               // Method org/lwjgl/vulkan/VkWin32SurfaceCreateInfoKHR.calloc:(Lorg/lwjgl/system/MemoryStack;)Lorg/lwjgl/vulkan/VkWin32SurfaceCreateInfoKHR;
+      27: astore        5
+      29: aload         5
+      31: invokevirtual #1049               // Method org/lwjgl/vulkan/VkWin32SurfaceCreateInfoKHR.sType$Default:()Lorg/lwjgl/vulkan/VkWin32SurfaceCreateInfoKHR;
+      34: pop
+      35: aload         5
+      37: getstatic     #1032               // Field window:J
+      40: invokestatic  #1055               // Method org/lwjgl/glfw/GLFWNativeWin32.glfwGetWin32Window:(J)J
+      43: invokevirtual #1059               // Method org/lwjgl/vulkan/VkWin32SurfaceCreateInfoKHR.hwnd:(J)Lorg/lwjgl/vulkan/VkWin32SurfaceCreateInfoKHR;
+      46: pop
+      47: aload         5
+      49: getstatic     #1064               // Field org/lwjgl/system/windows/WindowsLibrary.HINSTANCE:J
+      52: invokevirtual #1067               // Method org/lwjgl/vulkan/VkWin32SurfaceCreateInfoKHR.hinstance:(J)Lorg/lwjgl/vulkan/VkWin32SurfaceCreateInfoKHR;
+      55: pop
+      56: getstatic     #239                // Field instance:Lorg/lwjgl/vulkan/VkInstance;
+      59: aload         5
+      61: aconst_null
+      62: aload_3
+      63: invokestatic  #1073               // Method org/lwjgl/vulkan/KHRWin32Surface.vkCreateWin32SurfaceKHR:(Lorg/lwjgl/vulkan/VkInstance;Lorg/lwjgl/vulkan/VkWin32SurfaceCreateInfoKHR;Lorg/lwjgl/vulkan/VkAllocationCallbacks;Ljava/nio/LongBuffer;)I
+      66: istore        4
+      68: goto          90
+      71: getstatic     #239                // Field instance:Lorg/lwjgl/vulkan/VkInstance;
+      74: invokevirtual #1074               // Method org/lwjgl/vulkan/VkInstance.address:()J
+      77: getstatic     #1032               // Field window:J
+      80: lconst_0
+      81: aload_3
+      82: invokestatic  #1078               // Method org/lwjgl/system/MemoryUtil.memAddress:(Ljava/nio/LongBuffer;)J
+      85: invokestatic  #1082               // Method glfwCreateWindowSurfaceRaw:(JJJJ)I
+      88: istore        4
+      90: iload         4
+      92: ldc_w         #1084               // String Failed to create window surface
+      95: invokestatic  #634                // Method checkResult:(ILjava/lang/String;)V
+      98: aload_3
+      99: iconst_0
+     100: invokevirtual #995                // Method java/nio/LongBuffer.get:(I)J
+     103: putstatic     #451                // Field surface:J
+     106: aload_2
+     107: ifnull        139
+     110: aload_2
+     111: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+     114: goto          139
+     117: astore_3
+     118: aload_2
+     119: ifnull        137
+     122: aload_2
+     123: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+     126: goto          137
+     129: astore        4
+     131: aload_3
+     132: aload         4
+     134: invokevirtual #664                // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     137: aload_3
+     138: athrow
+     139: return
+    Exception table:
+       from    to  target type
+           8   106   117   Class java/lang/Throwable
+         122   126   129   Class java/lang/Throwable
+
+  private static void createVma();
+    Code:
+       0: invokestatic  #530                // Method org/lwjgl/system/MemoryStack.stackPush:()Lorg/lwjgl/system/MemoryStack;
+       3: astore_0
+       4: aload_0
+       5: invokestatic  #1091               // Method org/lwjgl/util/vma/VmaVulkanFunctions.calloc:(Lorg/lwjgl/system/MemoryStack;)Lorg/lwjgl/util/vma/VmaVulkanFunctions;
+       8: astore_1
+       9: aload_1
+      10: getstatic     #239                // Field instance:Lorg/lwjgl/vulkan/VkInstance;
+      13: getstatic     #193                // Field net/vulkanmod/vulkan/device/DeviceManager.vkDevice:Lorg/lwjgl/vulkan/VkDevice;
+      16: invokevirtual #1095               // Method org/lwjgl/util/vma/VmaVulkanFunctions.set:(Lorg/lwjgl/vulkan/VkInstance;Lorg/lwjgl/vulkan/VkDevice;)Lorg/lwjgl/util/vma/VmaVulkanFunctions;
+      19: pop
+      20: aload_0
+      21: invokestatic  #1100               // Method org/lwjgl/util/vma/VmaAllocatorCreateInfo.calloc:(Lorg/lwjgl/system/MemoryStack;)Lorg/lwjgl/util/vma/VmaAllocatorCreateInfo;
+      24: astore_2
+      25: aload_2
+      26: getstatic     #1104               // Field net/vulkanmod/vulkan/device/DeviceManager.physicalDevice:Lorg/lwjgl/vulkan/VkPhysicalDevice;
+      29: invokevirtual #1107               // Method org/lwjgl/util/vma/VmaAllocatorCreateInfo.physicalDevice:(Lorg/lwjgl/vulkan/VkPhysicalDevice;)Lorg/lwjgl/util/vma/VmaAllocatorCreateInfo;
+      32: pop
+      33: aload_2
+      34: getstatic     #193                // Field net/vulkanmod/vulkan/device/DeviceManager.vkDevice:Lorg/lwjgl/vulkan/VkDevice;
+      37: invokevirtual #1111               // Method org/lwjgl/util/vma/VmaAllocatorCreateInfo.device:(Lorg/lwjgl/vulkan/VkDevice;)Lorg/lwjgl/util/vma/VmaAllocatorCreateInfo;
+      40: pop
+      41: aload_2
+      42: aload_1
+      43: invokevirtual #1115               // Method org/lwjgl/util/vma/VmaAllocatorCreateInfo.pVulkanFunctions:(Lorg/lwjgl/util/vma/VmaVulkanFunctions;)Lorg/lwjgl/util/vma/VmaAllocatorCreateInfo;
+      46: pop
+      47: aload_2
+      48: getstatic     #239                // Field instance:Lorg/lwjgl/vulkan/VkInstance;
+      51: invokevirtual #1118               // Method org/lwjgl/util/vma/VmaAllocatorCreateInfo.instance:(Lorg/lwjgl/vulkan/VkInstance;)Lorg/lwjgl/util/vma/VmaAllocatorCreateInfo;
+      54: pop
+      55: aload_2
+      56: getstatic     #570                // Field org/lwjgl/vulkan/VK12.VK_API_VERSION_1_2:I
+      59: invokevirtual #1122               // Method org/lwjgl/util/vma/VmaAllocatorCreateInfo.vulkanApiVersion:(I)Lorg/lwjgl/util/vma/VmaAllocatorCreateInfo;
+      62: pop
+      63: getstatic     #1127               // Field net/vulkanmod/internal/device/DeviceRequirementRegistry.INSTANCE:Lnet/vulkanmod/internal/device/DeviceRequirementRegistry;
+      66: invokevirtual #1131               // Method net/vulkanmod/internal/device/DeviceRequirementRegistry.snapshot:()Lnet/vulkanmod/api/device/DeviceCapabilitySnapshot;
+      69: astore_3
+      70: aload_3
+      71: invokestatic  #1137               // Method net/vulkanmod/vulkan/VmaAllocatorConfiguration.flagsFor:(Lnet/vulkanmod/api/device/DeviceCapabilitySnapshot;)I
+      74: istore        4
+      76: aload_2
+      77: iload         4
+      79: invokevirtual #1140               // Method org/lwjgl/util/vma/VmaAllocatorCreateInfo.flags:(I)Lorg/lwjgl/util/vma/VmaAllocatorCreateInfo;
+      82: pop
+      83: getstatic     #209                // Field net/vulkanmod/Initializer.LOGGER:Lorg/apache/logging/log4j/Logger;
+      86: ldc_w         #1142               // String VMA allocator buffer-device-address flag enabled={} phase={} state={}
+      89: iload         4
+      91: ifeq          98
+      94: iconst_1
+      95: goto          99
+      98: iconst_0
+      99: invokestatic  #1145               // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+     102: aload_3
+     103: invokevirtual #1149               // Method net/vulkanmod/api/device/DeviceCapabilitySnapshot.phase:()Lnet/vulkanmod/api/device/DeviceCapabilitySnapshot$Phase;
+     106: aload_3
+     107: getstatic     #1155               // Field net/vulkanmod/api/device/DeviceCapability.BUFFER_DEVICE_ADDRESS:Lnet/vulkanmod/api/device/DeviceCapability;
+     110: invokevirtual #1159               // Method net/vulkanmod/api/device/DeviceCapabilitySnapshot.state:(Lnet/vulkanmod/api/device/DeviceCapability;)Lnet/vulkanmod/api/device/DeviceCapabilityState;
+     113: invokeinterface #1162,  5         // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
+     118: aload_0
+     119: lconst_0
+     120: invokevirtual #1166               // Method org/lwjgl/system/MemoryStack.pointers:(J)Lorg/lwjgl/PointerBuffer;
+     123: astore        5
+     125: aload_2
+     126: aload         5
+     128: invokestatic  #1170               // Method org/lwjgl/util/vma/Vma.vmaCreateAllocator:(Lorg/lwjgl/util/vma/VmaAllocatorCreateInfo;Lorg/lwjgl/PointerBuffer;)I
+     131: ldc_w         #1172               // String Failed to create Allocator
+     134: invokestatic  #634                // Method checkResult:(ILjava/lang/String;)V
+     137: aload         5
+     139: iconst_0
+     140: invokevirtual #642                // Method org/lwjgl/PointerBuffer.get:(I)J
+     143: putstatic     #197                // Field allocator:J
+     146: aload_0
+     147: ifnull        177
+     150: aload_0
+     151: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+     154: goto          177
+     157: astore_1
+     158: aload_0
+     159: ifnull        175
+     162: aload_0
+     163: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+     166: goto          175
+     169: astore_2
+     170: aload_1
+     171: aload_2
+     172: invokevirtual #664                // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     175: aload_1
+     176: athrow
+     177: return
+    Exception table:
+       from    to  target type
+           4   146   157   Class java/lang/Throwable
+         162   166   169   Class java/lang/Throwable
+
+  private static void createCommandPool();
+    Code:
+       0: invokestatic  #530                // Method org/lwjgl/system/MemoryStack.stackPush:()Lorg/lwjgl/system/MemoryStack;
+       3: astore_0
+       4: invokestatic  #1184               // Method net/vulkanmod/vulkan/queue/Queue.getQueueFamilies:()Lnet/vulkanmod/vulkan/queue/Queue$QueueFamilyIndices;
+       7: astore_1
+       8: aload_0
+       9: invokestatic  #1189               // Method org/lwjgl/vulkan/VkCommandPoolCreateInfo.calloc:(Lorg/lwjgl/system/MemoryStack;)Lorg/lwjgl/vulkan/VkCommandPoolCreateInfo;
+      12: astore_2
+      13: aload_2
+      14: bipush        39
+      16: invokevirtual #1192               // Method org/lwjgl/vulkan/VkCommandPoolCreateInfo.sType:(I)Lorg/lwjgl/vulkan/VkCommandPoolCreateInfo;
+      19: pop
+      20: aload_2
+      21: aload_1
+      22: getfield      #1195               // Field net/vulkanmod/vulkan/queue/Queue$QueueFamilyIndices.graphicsFamily:I
+      25: invokevirtual #1198               // Method org/lwjgl/vulkan/VkCommandPoolCreateInfo.queueFamilyIndex:(I)Lorg/lwjgl/vulkan/VkCommandPoolCreateInfo;
+      28: pop
+      29: aload_2
+      30: iconst_2
+      31: invokevirtual #1200               // Method org/lwjgl/vulkan/VkCommandPoolCreateInfo.flags:(I)Lorg/lwjgl/vulkan/VkCommandPoolCreateInfo;
+      34: pop
+      35: aload_0
+      36: iconst_1
+      37: invokevirtual #1204               // Method org/lwjgl/system/MemoryStack.mallocLong:(I)Ljava/nio/LongBuffer;
+      40: astore_3
+      41: getstatic     #193                // Field net/vulkanmod/vulkan/device/DeviceManager.vkDevice:Lorg/lwjgl/vulkan/VkDevice;
+      44: aload_2
+      45: aconst_null
+      46: aload_3
+      47: invokestatic  #1208               // Method org/lwjgl/vulkan/VK10.vkCreateCommandPool:(Lorg/lwjgl/vulkan/VkDevice;Lorg/lwjgl/vulkan/VkCommandPoolCreateInfo;Lorg/lwjgl/vulkan/VkAllocationCallbacks;Ljava/nio/LongBuffer;)I
+      50: ldc_w         #1210               // String Failed to create command pool
+      53: invokestatic  #634                // Method checkResult:(ILjava/lang/String;)V
+      56: aload_3
+      57: iconst_0
+      58: invokevirtual #995                // Method java/nio/LongBuffer.get:(I)J
+      61: putstatic     #412                // Field commandPool:J
+      64: aload_0
+      65: ifnull        95
+      68: aload_0
+      69: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+      72: goto          95
+      75: astore_1
+      76: aload_0
+      77: ifnull        93
+      80: aload_0
+      81: invokevirtual #660                // Method org/lwjgl/system/MemoryStack.close:()V
+      84: goto          93
+      87: astore_2
+      88: aload_1
+      89: aload_2
+      90: invokevirtual #664                // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+      93: aload_1
+      94: athrow
+      95: return
+    Exception table:
+       from    to  target type
+           4    64    75   Class java/lang/Throwable
+          80    84    87   Class java/lang/Throwable
+
+  private static org.lwjgl.PointerBuffer getRequiredInstanceExtensions();
+    Code:
+       0: invokestatic  #1218               // Method glfwGetRequiredInstanceExtensionsRaw:()Lorg/lwjgl/PointerBuffer;
+       3: astore_0
+       4: getstatic     #510                // Field ENABLE_VALIDATION_LAYERS:Z
+       7: ifeq          51
+      10: invokestatic  #1221               // Method org/lwjgl/system/MemoryStack.stackGet:()Lorg/lwjgl/system/MemoryStack;
+      13: astore_1
+      14: aload_1
+      15: aload_0
+      16: invokevirtual #1224               // Method org/lwjgl/PointerBuffer.capacity:()I
+      19: iconst_1
+      20: iadd
+      21: invokevirtual #624                // Method org/lwjgl/system/MemoryStack.mallocPointer:(I)Lorg/lwjgl/PointerBuffer;
+      24: astore_2
+      25: aload_2
+      26: aload_0
+      27: invokevirtual #1228               // Method org/lwjgl/PointerBuffer.put:(Lorg/lwjgl/system/CustomBuffer;)Lorg/lwjgl/system/CustomBuffer;
+      30: pop
+      31: aload_2
+      32: aload_1
+      33: ldc_w         #951                // String VK_EXT_debug_utils
+      36: invokevirtual #1231               // Method org/lwjgl/system/MemoryStack.UTF8:(Ljava/lang/CharSequence;)Ljava/nio/ByteBuffer;
+      39: invokevirtual #1234               // Method org/lwjgl/PointerBuffer.put:(Ljava/nio/ByteBuffer;)Lorg/lwjgl/PointerBuffer;
+      42: pop
+      43: aload_2
+      44: invokevirtual #1238               // Method org/lwjgl/PointerBuffer.rewind:()Lorg/lwjgl/system/CustomBuffer;
+      47: checkcast     #638                // class org/lwjgl/PointerBuffer
+      50: areturn
+      51: aload_0
+      52: areturn
+
+  private static org.lwjgl.PointerBuffer glfwGetRequiredInstanceExtensionsRaw();
+    Code:
+       0: invokestatic  #1221               // Method org/lwjgl/system/MemoryStack.stackGet:()Lorg/lwjgl/system/MemoryStack;
+       3: astore_0
+       4: aload_0
+       5: invokevirtual #1242               // Method org/lwjgl/system/MemoryStack.getPointer:()I
+       8: istore_1
+       9: aload_0
+      10: iconst_1
+      11: invokevirtual #1245               // Method org/lwjgl/system/MemoryStack.callocInt:(I)Ljava/nio/IntBuffer;
+      14: astore_2
+      15: aload_2
+      16: invokestatic  #1248               // Method org/lwjgl/system/MemoryUtil.memAddress:(Ljava/nio/IntBuffer;)J
+      19: getstatic     #1250               // Field GLFW_GET_REQUIRED_INSTANCE_EXTENSIONS:J
+      22: invokestatic  #1256               // Method org/lwjgl/system/JNI.invokePP:(JJ)J
+      25: lstore_3
+      26: lload_3
+      27: aload_2
+      28: iconst_0
+      29: invokevirtual #886                // Method java/nio/IntBuffer.get:(I)I
+      32: invokestatic  #1260               // Method org/lwjgl/system/MemoryUtil.memPointerBufferSafe:(JI)Lorg/lwjgl/PointerBuffer;
+      35: astore        5
+      37: aload_0
+      38: iload_1
+      39: invokevirtual #1264               // Method org/lwjgl/system/MemoryStack.setPointer:(I)V
+      42: aload         5
+      44: areturn
+
+  private static int glfwCreateWindowSurfaceRaw(long, long, long, long);
+    Code:
+       0: lload_0
+       1: lload_2
+       2: lload         4
+       4: lload         6
+       6: getstatic     #1268               // Field GLFW_CREATE_WINDOW_SURFACE:J
+       9: invokestatic  #1272               // Method org/lwjgl/system/JNI.invokePPPPI:(JJJJJ)I
+      12: ireturn
+
+  private static long glfwFunctionAddress(java.lang.String);
+    Code:
+       0: invokestatic  #1281               // Method org/lwjgl/glfw/GLFW.getLibrary:()Lorg/lwjgl/system/SharedLibrary;
+       3: aload_0
+       4: invokeinterface #1286,  2         // InterfaceMethod org/lwjgl/system/SharedLibrary.getFunctionAddress:(Ljava/lang/CharSequence;)J
+       9: lstore_1
+      10: lload_1
+      11: lconst_0
+      12: lcmp
+      13: ifne          30
+      16: new           #1288               // class java/lang/IllegalStateException
+      19: dup
+      20: aload_0
+      21: invokedynamic #1291,  0           // InvokeDynamic #5:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      26: invokespecial #1292               // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      29: athrow
+      30: lload_1
+      31: lreturn
+
+  public static void checkResult(int, java.lang.String);
+    Code:
+       0: iload_0
+       1: ifeq          77
+       4: iload_0
+       5: ldc_w         #1294               // int -1000000001
+       8: if_icmpne     48
+      11: ldc_w         #1296               // String The native window is already in use by another graphics API or injected overlay/capture hook. The normal Vulkan path cannot claim a window already owned by another graphics API or hook.
+      14: astore_2
+      15: new           #515                // class java/lang/RuntimeException
+      18: dup
+      19: ldc_w         #1298               // String %s: %s. %s
+      22: iconst_3
+      23: anewarray     #4                  // class java/lang/Object
+      26: dup
+      27: iconst_0
+      28: aload_1
+      29: aastore
+      30: dup
+      31: iconst_1
+      32: iload_0
+      33: invokestatic  #1304               // Method net/vulkanmod/vulkan/util/VkResult.decode:(I)Ljava/lang/String;
+      36: aastore
+      37: dup
+      38: iconst_2
+      39: aload_2
+      40: aastore
+      41: invokestatic  #1308               // Method java/lang/String.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+      44: invokespecial #519                // Method java/lang/RuntimeException."<init>":(Ljava/lang/String;)V
+      47: athrow
+      48: new           #515                // class java/lang/RuntimeException
+      51: dup
+      52: ldc_w         #1310               // String %s: %s
+      55: iconst_2
+      56: anewarray     #4                  // class java/lang/Object
+      59: dup
+      60: iconst_0
+      61: aload_1
+      62: aastore
+      63: dup
+      64: iconst_1
+      65: iload_0
+      66: invokestatic  #1304               // Method net/vulkanmod/vulkan/util/VkResult.decode:(I)Ljava/lang/String;
+      69: aastore
+      70: invokestatic  #1308               // Method java/lang/String.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+      73: invokespecial #519                // Method java/lang/RuntimeException."<init>":(Ljava/lang/String;)V
+      76: athrow
+      77: return
+
+  public static void setVsync(boolean);
+    Code:
+       0: invokestatic  #363                // Method net/vulkanmod/vulkan/Renderer.getInstance:()Lnet/vulkanmod/vulkan/Renderer;
+       3: invokevirtual #1317               // Method net/vulkanmod/vulkan/Renderer.getSwapChain:()Lnet/vulkanmod/vulkan/framebuffer/SwapChain;
+       6: astore_1
+       7: aload_1
+       8: invokevirtual #1322               // Method net/vulkanmod/vulkan/framebuffer/SwapChain.isVsync:()Z
+      11: iload_0
+      12: if_icmpeq     23
+      15: invokestatic  #1325               // Method net/vulkanmod/vulkan/Renderer.scheduleSwapChainUpdate:()V
+      18: aload_1
+      19: iload_0
+      20: invokevirtual #1327               // Method net/vulkanmod/vulkan/framebuffer/SwapChain.setVsync:(Z)V
+      23: return
+
+  public static int getDefaultDepthFormat();
+    Code:
+       0: getstatic     #304                // Field DEFAULT_DEPTH_FORMAT:I
+       3: ireturn
+
+  public static long getSurface();
+    Code:
+       0: getstatic     #451                // Field surface:J
+       3: lreturn
+
+  public static long getCommandPool();
+    Code:
+       0: getstatic     #412                // Field commandPool:J
+       3: lreturn
+
+  public static net.vulkanmod.vulkan.memory.buffer.StagingBuffer getStagingBuffer();
+    Code:
+       0: getstatic     #283                // Field stagingBuffers:[Lnet/vulkanmod/vulkan/memory/buffer/StagingBuffer;
+       3: invokestatic  #1338               // Method net/vulkanmod/vulkan/Renderer.getCurrentFrame:()I
+       6: aaload
+       7: areturn
+
+  public static net.vulkanmod.vulkan.device.Device getDevice();
+    Code:
+       0: getstatic     #1343               // Field net/vulkanmod/vulkan/device/DeviceManager.device:Lnet/vulkanmod/vulkan/device/Device;
+       3: areturn
+
+  private static long lambda$createInstanceFunctionProvider$0(long, java.nio.ByteBuffer);
+    Code:
+       0: lload_0
+       1: aload_2
+       2: invokestatic  #1345               // Method org/lwjgl/system/MemoryUtil.memAddress:(Ljava/nio/ByteBuffer;)J
+       5: invokestatic  #1348               // Method org/lwjgl/vulkan/VK10.nvkGetInstanceProcAddr:(JJ)J
+       8: lreturn
+
+  static {};
+    Code:
+       0: invokestatic  #1352               // Method getUnsafe:()Lsun/misc/Unsafe;
+       3: putstatic     #683                // Field UNSAFE:Lsun/misc/Unsafe;
+       6: ldc           #34                 // class org/lwjgl/system/Pointer$Default
+       8: ldc_w         #1353               // String address
+      11: invokestatic  #872                // Method fieldOffset:(Ljava/lang/Class;Ljava/lang/String;)J
+      14: putstatic     #691                // Field POINTER_ADDRESS_OFFSET:J
+      17: ldc_w         #1355               // String org.lwjgl.vulkan.DispatchableHandleInstance
+      20: ldc_w         #1356               // String capabilities
+      23: invokestatic  #1358               // Method fieldOffset:(Ljava/lang/String;Ljava/lang/String;)J
+      26: putstatic     #697                // Field INSTANCE_CAPABILITIES_OFFSET:J
+      29: ldc_w         #1360               // String glfwGetRequiredInstanceExtensions
+      32: invokestatic  #1362               // Method glfwFunctionAddress:(Ljava/lang/String;)J
+      35: putstatic     #1250               // Field GLFW_GET_REQUIRED_INSTANCE_EXTENSIONS:J
+      38: ldc_w         #1364               // String glfwCreateWindowSurface
+      41: invokestatic  #1362               // Method glfwFunctionAddress:(Ljava/lang/String;)J
+      44: putstatic     #1268               // Field GLFW_CREATE_WINDOW_SURFACE:J
+      47: ldc_w         #1366               // String vulkanmod.validation
+      50: invokestatic  #251                // Method java/lang/Boolean.getBoolean:(Ljava/lang/String;)Z
+      53: putstatic     #510                // Field ENABLE_VALIDATION_LAYERS:Z
+      56: getstatic     #317                // Field net/vulkanmod/vulkan/Vulkan$ShutdownState.RUNNING:Lnet/vulkanmod/vulkan/Vulkan$ShutdownState;
+      59: putstatic     #314                // Field shutdownState:Lnet/vulkanmod/vulkan/Vulkan$ShutdownState;
+      62: getstatic     #510                // Field ENABLE_VALIDATION_LAYERS:Z
+      65: ifeq          93
+      68: new           #99                 // class java/util/HashSet
+      71: dup
+      72: invokespecial #796                // Method java/util/HashSet."<init>":()V
+      75: putstatic     #595                // Field VALIDATION_LAYERS:Ljava/util/Set;
+      78: getstatic     #595                // Field VALIDATION_LAYERS:Ljava/util/Set;
+      81: ldc_w         #1368               // String VK_LAYER_KHRONOS_validation
+      84: invokeinterface #802,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      89: pop
+      90: goto          97
+      93: aconst_null
+      94: putstatic     #595                // Field VALIDATION_LAYERS:Ljava/util/Set;
+      97: invokestatic  #1370               // Method getRequiredExtensionSet:()Ljava/util/Set;
+     100: putstatic     #1372               // Field REQUIRED_EXTENSION:Ljava/util/Set;
+     103: iconst_1
+     104: putstatic     #298                // Field use24BitsDepthFormat:Z
+     107: iconst_0
+     108: putstatic     #304                // Field DEFAULT_DEPTH_FORMAT:I
+     111: return
+}

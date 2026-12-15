@@ -1,7 +1,6 @@
 package com.metalmc.mixin;
 
 import com.metalmc.MetalMCMod;
-import com.metalmc.backend.MetalBackend;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -23,7 +22,7 @@ public final class BufferUploaderMixin {
     private static void metalmc$drawWithShader(BufferBuilder.RenderedBuffer rendered, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
         try {
-            MetalBackend.drawRenderedBuffer(rendered, RenderSystem.getShader());
+            com.metalmc.render.MDrawer.draw(rendered, RenderSystem.getShader());
         } finally {
             rendered.release();
         }
@@ -34,7 +33,7 @@ public final class BufferUploaderMixin {
     private static void metalmc$draw(BufferBuilder.RenderedBuffer rendered, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
         try {
-            MetalBackend.drawRenderedBuffer(rendered, RenderSystem.getShader());
+            com.metalmc.render.MDrawer.draw(rendered, RenderSystem.getShader());
         } finally {
             rendered.release();
         }

@@ -1,0 +1,1153 @@
+Compiled from "VRenderSystem.java"
+public abstract class net.vulkanmod.vulkan.VRenderSystem {
+  private static final float DEFAULT_DEPTH_VALUE;
+
+  private static long window;
+
+  private static final net.vulkanmod.compat.opengl.GlCompatState COMPAT_STATE;
+
+  public static boolean depthTest;
+
+  public static boolean depthMask;
+
+  public static int depthFun;
+
+  public static int topology;
+
+  public static int polygonMode;
+
+  public static boolean canSetLineWidth;
+
+  public static int colorMask;
+
+  public static boolean cull;
+
+  public static boolean logicOp;
+
+  public static int logicOpFun;
+
+  public static float clearDepthValue;
+
+  public static java.nio.FloatBuffer clearColor;
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer modelViewMatrix;
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer projectionMatrix;
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer TextureMatrix;
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer MVP;
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer modelOffset;
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer lightDirection0;
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer lightDirection1;
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer shaderColor;
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer shaderFogColor;
+
+  public static net.vulkanmod.compat.minecraft.client.renderer.fog.FogData fogData;
+
+  public static float worldDarken;
+
+  public static boolean guiRenderPass;
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer screenSize;
+
+  public static float alphaCutout;
+
+  private static boolean depthBiasEnabled;
+
+  private static float depthBiasConstant;
+
+  private static float depthBiasSlope;
+
+  public net.vulkanmod.vulkan.VRenderSystem();
+    Code:
+       0: aload_0
+       1: invokespecial #58                 // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static void initRenderer();
+    Code:
+       0: getstatic     #63                 // Field window:J
+       3: invokestatic  #69                 // Method net/vulkanmod/vulkan/Vulkan.initVulkan:(J)V
+       6: fconst_1
+       7: fconst_1
+       8: fconst_1
+       9: fconst_1
+      10: invokestatic  #73                 // Method setShaderColor:(FFFF)V
+      13: return
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer getScreenSize();
+    Code:
+       0: invokestatic  #78                 // Method updateScreenSize:()V
+       3: getstatic     #80                 // Field screenSize:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       6: areturn
+
+  public static void updateScreenSize();
+    Code:
+       0: invokestatic  #86                 // Method net/minecraft/client/Minecraft.m_91087_:()Lnet/minecraft/client/Minecraft;
+       3: invokevirtual #90                 // Method net/minecraft/client/Minecraft.m_91268_:()Lcom/mojang/blaze3d/platform/Window;
+       6: astore_0
+       7: getstatic     #80                 // Field screenSize:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+      10: iconst_0
+      11: aload_0
+      12: invokevirtual #96                 // Method com/mojang/blaze3d/platform/Window.m_85441_:()I
+      15: i2f
+      16: invokevirtual #102                // Method net/vulkanmod/vulkan/util/MappedBuffer.putFloat:(IF)V
+      19: getstatic     #80                 // Field screenSize:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+      22: iconst_4
+      23: aload_0
+      24: invokevirtual #105                // Method com/mojang/blaze3d/platform/Window.m_85442_:()I
+      27: i2f
+      28: invokevirtual #102                // Method net/vulkanmod/vulkan/util/MappedBuffer.putFloat:(IF)V
+      31: return
+
+  public static void setWindow(long);
+    Code:
+       0: lload_0
+       1: putstatic     #63                 // Field window:J
+       4: return
+
+  public static long windowHandle();
+    Code:
+       0: getstatic     #63                 // Field window:J
+       3: lreturn
+
+  public static java.nio.ByteBuffer getModelOffset();
+    Code:
+       0: getstatic     #113                // Field modelOffset:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       3: getfield      #117                // Field net/vulkanmod/vulkan/util/MappedBuffer.buffer:Ljava/nio/ByteBuffer;
+       6: areturn
+
+  public static int maxSupportedTextureSize();
+    Code:
+       0: getstatic     #124                // Field net/vulkanmod/vulkan/device/DeviceManager.deviceProperties:Lorg/lwjgl/vulkan/VkPhysicalDeviceProperties;
+       3: invokevirtual #130                // Method org/lwjgl/vulkan/VkPhysicalDeviceProperties.limits:()Lorg/lwjgl/vulkan/VkPhysicalDeviceLimits;
+       6: invokevirtual #135                // Method org/lwjgl/vulkan/VkPhysicalDeviceLimits.maxImageDimension2D:()I
+       9: ireturn
+
+  public static void applyMVP(org.joml.Matrix4f, org.joml.Matrix4f);
+    Code:
+       0: aload_0
+       1: invokestatic  #141                // Method applyModelViewMatrix:(Lorg/joml/Matrix4f;)V
+       4: aload_1
+       5: invokestatic  #144                // Method applyProjectionMatrix:(Lorg/joml/Matrix4f;)V
+       8: invokestatic  #147                // Method calculateMVP:()V
+      11: return
+
+  public static void applyModelViewMatrix(org.joml.Matrix4f);
+    Code:
+       0: aload_0
+       1: getstatic     #152                // Field modelViewMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       4: getfield      #117                // Field net/vulkanmod/vulkan/util/MappedBuffer.buffer:Ljava/nio/ByteBuffer;
+       7: invokevirtual #158                // Method java/nio/ByteBuffer.asFloatBuffer:()Ljava/nio/FloatBuffer;
+      10: invokevirtual #164                // Method org/joml/Matrix4f.get:(Ljava/nio/FloatBuffer;)Ljava/nio/FloatBuffer;
+      13: pop
+      14: return
+
+  public static void applyProjectionMatrix(org.joml.Matrix4f);
+    Code:
+       0: aload_0
+       1: getstatic     #167                // Field projectionMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       4: getfield      #117                // Field net/vulkanmod/vulkan/util/MappedBuffer.buffer:Ljava/nio/ByteBuffer;
+       7: invokevirtual #158                // Method java/nio/ByteBuffer.asFloatBuffer:()Ljava/nio/FloatBuffer;
+      10: invokevirtual #164                // Method org/joml/Matrix4f.get:(Ljava/nio/FloatBuffer;)Ljava/nio/FloatBuffer;
+      13: pop
+      14: return
+
+  public static void applyProjectionMatrix(net.vulkanmod.compat.blaze3d.buffers.GpuBufferSlice);
+    Code:
+       0: aload_0
+       1: invokevirtual #173                // Method net/vulkanmod/compat/blaze3d/buffers/GpuBufferSlice.buffer:()Lnet/vulkanmod/compat/blaze3d/buffers/GpuBuffer;
+       4: checkcast     #175                // class net/vulkanmod/render/engine/VkGpuBuffer
+       7: invokevirtual #179                // Method net/vulkanmod/render/engine/VkGpuBuffer.getBuffer:()Lnet/vulkanmod/vulkan/memory/buffer/Buffer;
+      10: invokevirtual #184                // Method net/vulkanmod/vulkan/memory/buffer/Buffer.getDataPtr:()J
+      13: lstore_1
+      14: lload_1
+      15: aload_0
+      16: invokevirtual #187                // Method net/vulkanmod/compat/blaze3d/buffers/GpuBufferSlice.offset:()I
+      19: i2l
+      20: ladd
+      21: aload_0
+      22: invokevirtual #190                // Method net/vulkanmod/compat/blaze3d/buffers/GpuBufferSlice.length:()I
+      25: invokestatic  #196                // Method org/lwjgl/system/MemoryUtil.memByteBuffer:(JI)Ljava/nio/ByteBuffer;
+      28: astore_3
+      29: new           #160                // class org/joml/Matrix4f
+      32: dup
+      33: invokespecial #197                // Method org/joml/Matrix4f."<init>":()V
+      36: aload_3
+      37: invokevirtual #201                // Method org/joml/Matrix4f.set:(Ljava/nio/ByteBuffer;)Lorg/joml/Matrix4f;
+      40: astore        4
+      42: aload         4
+      44: getstatic     #167                // Field projectionMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+      47: getfield      #117                // Field net/vulkanmod/vulkan/util/MappedBuffer.buffer:Ljava/nio/ByteBuffer;
+      50: invokevirtual #158                // Method java/nio/ByteBuffer.asFloatBuffer:()Ljava/nio/FloatBuffer;
+      53: invokevirtual #164                // Method org/joml/Matrix4f.get:(Ljava/nio/FloatBuffer;)Ljava/nio/FloatBuffer;
+      56: pop
+      57: return
+
+  public static void calculateMVP();
+    Code:
+       0: new           #160                // class org/joml/Matrix4f
+       3: dup
+       4: getstatic     #152                // Field modelViewMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       7: getfield      #117                // Field net/vulkanmod/vulkan/util/MappedBuffer.buffer:Ljava/nio/ByteBuffer;
+      10: invokevirtual #158                // Method java/nio/ByteBuffer.asFloatBuffer:()Ljava/nio/FloatBuffer;
+      13: invokespecial #209                // Method org/joml/Matrix4f."<init>":(Ljava/nio/FloatBuffer;)V
+      16: astore_0
+      17: new           #160                // class org/joml/Matrix4f
+      20: dup
+      21: getstatic     #167                // Field projectionMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+      24: getfield      #117                // Field net/vulkanmod/vulkan/util/MappedBuffer.buffer:Ljava/nio/ByteBuffer;
+      27: invokevirtual #158                // Method java/nio/ByteBuffer.asFloatBuffer:()Ljava/nio/FloatBuffer;
+      30: invokespecial #209                // Method org/joml/Matrix4f."<init>":(Ljava/nio/FloatBuffer;)V
+      33: astore_1
+      34: aload_1
+      35: aload_0
+      36: invokevirtual #213                // Method org/joml/Matrix4f.mul:(Lorg/joml/Matrix4fc;)Lorg/joml/Matrix4f;
+      39: getstatic     #215                // Field MVP:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+      42: getfield      #117                // Field net/vulkanmod/vulkan/util/MappedBuffer.buffer:Ljava/nio/ByteBuffer;
+      45: invokevirtual #218                // Method org/joml/Matrix4f.get:(Ljava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;
+      48: pop
+      49: return
+
+  public static void setTextureMatrix(org.joml.Matrix4f);
+    Code:
+       0: aload_0
+       1: getstatic     #221                // Field TextureMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       4: getfield      #117                // Field net/vulkanmod/vulkan/util/MappedBuffer.buffer:Ljava/nio/ByteBuffer;
+       7: invokevirtual #158                // Method java/nio/ByteBuffer.asFloatBuffer:()Ljava/nio/FloatBuffer;
+      10: invokevirtual #164                // Method org/joml/Matrix4f.get:(Ljava/nio/FloatBuffer;)Ljava/nio/FloatBuffer;
+      13: pop
+      14: return
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer getTextureMatrix();
+    Code:
+       0: getstatic     #221                // Field TextureMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       3: areturn
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer getModelViewMatrix();
+    Code:
+       0: getstatic     #152                // Field modelViewMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       3: areturn
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer getProjectionMatrix();
+    Code:
+       0: getstatic     #167                // Field projectionMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       3: areturn
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer getMVP();
+    Code:
+       0: getstatic     #215                // Field MVP:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       3: areturn
+
+  public static void setModelOffset(float, float, float);
+    Code:
+       0: getstatic     #113                // Field modelOffset:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       3: getfield      #229                // Field net/vulkanmod/vulkan/util/MappedBuffer.ptr:J
+       6: lstore_3
+       7: getstatic     #235                // Field net/vulkanmod/vulkan/util/VUtil.UNSAFE:Lsun/misc/Unsafe;
+      10: lload_3
+      11: fload_0
+      12: invokevirtual #240                // Method sun/misc/Unsafe.putFloat:(JF)V
+      15: getstatic     #235                // Field net/vulkanmod/vulkan/util/VUtil.UNSAFE:Lsun/misc/Unsafe;
+      18: lload_3
+      19: ldc2_w        #241                // long 4l
+      22: ladd
+      23: fload_1
+      24: invokevirtual #240                // Method sun/misc/Unsafe.putFloat:(JF)V
+      27: getstatic     #235                // Field net/vulkanmod/vulkan/util/VUtil.UNSAFE:Lsun/misc/Unsafe;
+      30: lload_3
+      31: ldc2_w        #243                // long 8l
+      34: ladd
+      35: fload_2
+      36: invokevirtual #240                // Method sun/misc/Unsafe.putFloat:(JF)V
+      39: return
+
+  public static void setShaderLights(org.joml.Vector3f, org.joml.Vector3f);
+    Code:
+       0: getstatic     #251                // Field lightDirection0:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       3: aload_0
+       4: invokestatic  #255                // Method setVec3:(Lnet/vulkanmod/vulkan/util/MappedBuffer;Lorg/joml/Vector3f;)V
+       7: getstatic     #257                // Field lightDirection1:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+      10: aload_1
+      11: invokestatic  #255                // Method setVec3:(Lnet/vulkanmod/vulkan/util/MappedBuffer;Lorg/joml/Vector3f;)V
+      14: return
+
+  private static void setVec3(net.vulkanmod.vulkan.util.MappedBuffer, org.joml.Vector3f);
+    Code:
+       0: aload_0
+       1: getfield      #229                // Field net/vulkanmod/vulkan/util/MappedBuffer.ptr:J
+       4: lstore_2
+       5: getstatic     #235                // Field net/vulkanmod/vulkan/util/VUtil.UNSAFE:Lsun/misc/Unsafe;
+       8: lload_2
+       9: aload_1
+      10: invokevirtual #265                // Method org/joml/Vector3f.x:()F
+      13: invokevirtual #240                // Method sun/misc/Unsafe.putFloat:(JF)V
+      16: getstatic     #235                // Field net/vulkanmod/vulkan/util/VUtil.UNSAFE:Lsun/misc/Unsafe;
+      19: lload_2
+      20: ldc2_w        #241                // long 4l
+      23: ladd
+      24: aload_1
+      25: invokevirtual #267                // Method org/joml/Vector3f.y:()F
+      28: invokevirtual #240                // Method sun/misc/Unsafe.putFloat:(JF)V
+      31: getstatic     #235                // Field net/vulkanmod/vulkan/util/VUtil.UNSAFE:Lsun/misc/Unsafe;
+      34: lload_2
+      35: ldc2_w        #243                // long 8l
+      38: ladd
+      39: aload_1
+      40: invokevirtual #269                // Method org/joml/Vector3f.z:()F
+      43: invokevirtual #240                // Method sun/misc/Unsafe.putFloat:(JF)V
+      46: return
+
+  public static void setShaderColor(float, float, float, float);
+    Code:
+       0: getstatic     #272                // Field shaderColor:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       3: fload_0
+       4: fload_1
+       5: fload_2
+       6: fload_3
+       7: invokestatic  #278                // Method net/vulkanmod/vulkan/util/ColorUtil.setRGBA_Buffer:(Lnet/vulkanmod/vulkan/util/MappedBuffer;FFFF)V
+      10: return
+
+  public static void setShaderFogColor(float, float, float, float);
+    Code:
+       0: getstatic     #285                // Field shaderFogColor:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       3: fload_0
+       4: fload_1
+       5: fload_2
+       6: fload_3
+       7: invokestatic  #278                // Method net/vulkanmod/vulkan/util/ColorUtil.setRGBA_Buffer:(Lnet/vulkanmod/vulkan/util/MappedBuffer;FFFF)V
+      10: return
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer getShaderColor();
+    Code:
+       0: getstatic     #272                // Field shaderColor:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       3: areturn
+
+  public static net.vulkanmod.vulkan.util.MappedBuffer getShaderFogColor();
+    Code:
+       0: getstatic     #285                // Field shaderFogColor:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+       3: areturn
+
+  public static net.vulkanmod.compat.minecraft.client.renderer.fog.FogData getFogData();
+    Code:
+       0: getstatic     #291                // Field fogData:Lnet/vulkanmod/compat/minecraft/client/renderer/fog/FogData;
+       3: areturn
+
+  public static float getWorldDarken();
+    Code:
+       0: getstatic     #294                // Field worldDarken:F
+       3: freturn
+
+  public static void setWorldDarken(float);
+    Code:
+       0: fload_0
+       1: putstatic     #294                // Field worldDarken:F
+       4: return
+
+  public static boolean isGuiRenderPass();
+    Code:
+       0: getstatic     #300                // Field guiRenderPass:Z
+       3: ireturn
+
+  public static void setGuiRenderPass(boolean);
+    Code:
+       0: iload_0
+       1: putstatic     #300                // Field guiRenderPass:Z
+       4: return
+
+  public static void prepareGuiPipelineState();
+    Code:
+       0: invokestatic  #306                // Method prepareGuiDrawPipelineState:()V
+       3: fconst_1
+       4: fconst_1
+       5: fconst_1
+       6: fconst_1
+       7: invokestatic  #73                 // Method setShaderColor:(FFFF)V
+      10: return
+
+  public static void prepareGuiDrawPipelineState();
+    Code:
+       0: invokestatic  #309                // Method disableDepthTest:()V
+       3: iconst_0
+       4: invokestatic  #311                // Method depthMask:(Z)V
+       7: sipush        515
+      10: invokestatic  #315                // Method depthFunc:(I)V
+      13: iconst_1
+      14: iconst_1
+      15: iconst_1
+      16: iconst_1
+      17: invokestatic  #318                // Method colorMask:(ZZZZ)V
+      20: invokestatic  #321                // Method enableBlend:()V
+      23: sipush        770
+      26: sipush        771
+      29: iconst_1
+      30: sipush        771
+      33: invokestatic  #325                // Method blendFuncSeparate:(IIII)V
+      36: ldc_w         #326                // int 32774
+      39: invokestatic  #329                // Method blendOp:(I)V
+      42: invokestatic  #332                // Method disableCull:()V
+      45: invokestatic  #335                // Method disableColorLogicOp:()V
+      48: invokestatic  #340                // Method net/vulkanmod/vulkan/Renderer.resetViewport:()V
+      51: invokestatic  #343                // Method net/vulkanmod/vulkan/Renderer.resetScissor:()V
+      54: return
+
+  public static void setClearColor(float, float, float, float);
+    Code:
+       0: getstatic     #346                // Field clearColor:Ljava/nio/FloatBuffer;
+       3: fload_0
+       4: fload_1
+       5: fload_2
+       6: fload_3
+       7: invokestatic  #349                // Method net/vulkanmod/vulkan/util/ColorUtil.setRGBA_Buffer:(Ljava/nio/FloatBuffer;FFFF)V
+      10: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+      13: fload_0
+      14: fload_1
+      15: fload_2
+      16: fload_3
+      17: invokevirtual #355                // Method net/vulkanmod/compat/opengl/GlCompatState.setClearColor:(FFFF)V
+      20: return
+
+  public static void clear(int);
+    Code:
+       0: sipush        17664
+       3: istore_1
+       4: iload_0
+       5: iload_1
+       6: iconst_m1
+       7: ixor
+       8: iand
+       9: ifne          16
+      12: iload_0
+      13: ifne          29
+      16: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+      19: invokevirtual #360                // Method net/vulkanmod/compat/opengl/GlCompatState.errors:()Lnet/vulkanmod/compat/opengl/GlCompatErrors;
+      22: sipush        1281
+      25: invokevirtual #365                // Method net/vulkanmod/compat/opengl/GlCompatErrors.record:(I)V
+      28: return
+      29: invokestatic  #369                // Method net/vulkanmod/vulkan/Renderer.getInstance:()Lnet/vulkanmod/vulkan/Renderer;
+      32: astore_2
+      33: aload_2
+      34: ifnonnull     38
+      37: return
+      38: aload_2
+      39: invokevirtual #373                // Method net/vulkanmod/vulkan/Renderer.getBoundFramebuffer:()Lnet/vulkanmod/vulkan/framebuffer/Framebuffer;
+      42: aload_2
+      43: invokevirtual #377                // Method net/vulkanmod/vulkan/Renderer.getSwapChain:()Lnet/vulkanmod/vulkan/framebuffer/SwapChain;
+      46: if_acmpne     50
+      49: return
+      50: iload_0
+      51: invokestatic  #380                // Method net/vulkanmod/vulkan/Renderer.clearAttachments:(I)V
+      54: return
+
+  public static void clearDepth(double);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: dload_0
+       4: invokevirtual #390                // Method net/vulkanmod/compat/opengl/GlCompatState.setClearDepth:(D)Z
+       7: ifeq          15
+      10: dload_0
+      11: d2f
+      12: putstatic     #392                // Field clearDepthValue:F
+      15: return
+
+  public static net.vulkanmod.compat.opengl.GlCompatState getCompatState();
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: areturn
+
+  public static boolean enableCapability(int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: invokevirtual #401                // Method net/vulkanmod/compat/opengl/GlCompatState.enable:(I)Z
+       7: ifne          12
+      10: iconst_0
+      11: ireturn
+      12: iload_0
+      13: lookupswitch  { // 7
+                  2884: 95
+                  2929: 86
+                  2960: 92
+                  3042: 80
+                  3058: 110
+                  3089: 101
+                 32823: 104
+               default: 116
+          }
+      80: invokestatic  #404                // Method enableBlendBackend:()V
+      83: goto          118
+      86: invokestatic  #407                // Method enableDepthBackend:()V
+      89: goto          118
+      92: goto          118
+      95: invokestatic  #410                // Method enableCullBackend:()V
+      98: goto          118
+     101: goto          118
+     104: invokestatic  #413                // Method enablePolygonOffsetBackend:()V
+     107: goto          118
+     110: invokestatic  #416                // Method enableColorLogicOpBackend:()V
+     113: goto          118
+     116: iconst_0
+     117: ireturn
+     118: iconst_1
+     119: ireturn
+
+  public static boolean disableCapability(int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: invokevirtual #421                // Method net/vulkanmod/compat/opengl/GlCompatState.disable:(I)Z
+       7: ifne          12
+      10: iconst_0
+      11: ireturn
+      12: iload_0
+      13: lookupswitch  { // 7
+                  2884: 95
+                  2929: 86
+                  2960: 92
+                  3042: 80
+                  3058: 110
+                  3089: 101
+                 32823: 104
+               default: 116
+          }
+      80: invokestatic  #424                // Method disableBlendBackend:()V
+      83: goto          118
+      86: invokestatic  #427                // Method disableDepthBackend:()V
+      89: goto          118
+      92: goto          118
+      95: invokestatic  #430                // Method disableCullBackend:()V
+      98: goto          118
+     101: goto          118
+     104: invokestatic  #433                // Method disablePolygonOffsetBackend:()V
+     107: goto          118
+     110: invokestatic  #436                // Method disableColorLogicOpBackend:()V
+     113: goto          118
+     116: iconst_0
+     117: ireturn
+     118: iconst_1
+     119: ireturn
+
+  public static void disableDepthTest();
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: sipush        2929
+       6: invokevirtual #421                // Method net/vulkanmod/compat/opengl/GlCompatState.disable:(I)Z
+       9: pop
+      10: invokestatic  #427                // Method disableDepthBackend:()V
+      13: return
+
+  public static void depthMask(boolean);
+    Code:
+       0: iload_0
+       1: putstatic     #438                // Field depthMask:Z
+       4: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       7: iload_0
+       8: invokevirtual #441                // Method net/vulkanmod/compat/opengl/GlCompatState.setDepthMask:(Z)V
+      11: return
+
+  public static void setPrimitiveTopologyGL(int);
+    Code:
+       0: iload_0
+       1: tableswitch   { // 1 to 6
+                     1: 40
+                     2: 48
+                     3: 40
+                     4: 44
+                     5: 44
+                     6: 44
+               default: 48
+          }
+      40: iconst_1
+      41: goto          73
+      44: iconst_3
+      45: goto          73
+      48: new           #445                // class java/lang/RuntimeException
+      51: dup
+      52: ldc_w         #447                // String Unknown GL primitive topology: %s
+      55: iconst_1
+      56: anewarray     #4                  // class java/lang/Object
+      59: dup
+      60: iconst_0
+      61: iload_0
+      62: invokestatic  #453                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      65: aastore
+      66: invokestatic  #459                // Method java/lang/String.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+      69: invokespecial #462                // Method java/lang/RuntimeException."<init>":(Ljava/lang/String;)V
+      72: athrow
+      73: putstatic     #464                // Field topology:I
+      76: return
+
+  public static void restorePrimitiveTopology(int);
+    Code:
+       0: iload_0
+       1: putstatic     #464                // Field topology:I
+       4: return
+
+  public static void setPolygonModeGL(int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: invokevirtual #470                // Method net/vulkanmod/compat/opengl/GlCompatState.setPolygonMode:(I)Z
+       7: ifne          11
+      10: return
+      11: iload_0
+      12: tableswitch   { // 6912 to 6914
+                  6912: 40
+                  6913: 44
+                  6914: 48
+               default: 52
+          }
+      40: iconst_2
+      41: goto          77
+      44: iconst_1
+      45: goto          77
+      48: iconst_0
+      49: goto          77
+      52: new           #445                // class java/lang/RuntimeException
+      55: dup
+      56: ldc_w         #472                // String Unknown GL polygon mode: %s
+      59: iconst_1
+      60: anewarray     #4                  // class java/lang/Object
+      63: dup
+      64: iconst_0
+      65: iload_0
+      66: invokestatic  #453                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      69: aastore
+      70: invokestatic  #459                // Method java/lang/String.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+      73: invokespecial #462                // Method java/lang/RuntimeException."<init>":(Ljava/lang/String;)V
+      76: athrow
+      77: putstatic     #474                // Field polygonMode:I
+      80: return
+
+  public static void setLineWidth(float);
+    Code:
+       0: getstatic     #477                // Field canSetLineWidth:Z
+       3: ifeq          10
+       6: fload_0
+       7: invokestatic  #479                // Method net/vulkanmod/vulkan/Renderer.setLineWidth:(F)V
+      10: return
+
+  public static void colorMask(boolean, boolean, boolean, boolean);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: invokestatic  #484                // Method net/vulkanmod/vulkan/shader/PipelineState$ColorMask.getColorMask:(ZZZZ)I
+       7: putstatic     #486                // Field colorMask:I
+      10: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+      13: iload_0
+      14: iload_1
+      15: iload_2
+      16: iload_3
+      17: invokevirtual #489                // Method net/vulkanmod/compat/opengl/GlCompatState.setColorMask:(ZZZZ)V
+      20: return
+
+  public static int getColorMask();
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: invokevirtual #495                // Method net/vulkanmod/compat/opengl/GlCompatState.colorMaskRed:()Z
+       6: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       9: invokevirtual #498                // Method net/vulkanmod/compat/opengl/GlCompatState.colorMaskGreen:()Z
+      12: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+      15: invokevirtual #501                // Method net/vulkanmod/compat/opengl/GlCompatState.colorMaskBlue:()Z
+      18: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+      21: invokevirtual #504                // Method net/vulkanmod/compat/opengl/GlCompatState.colorMaskAlpha:()Z
+      24: invokestatic  #484                // Method net/vulkanmod/vulkan/shader/PipelineState$ColorMask.getColorMask:(ZZZZ)I
+      27: ireturn
+
+  public static void enableDepthTest();
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: sipush        2929
+       6: invokevirtual #401                // Method net/vulkanmod/compat/opengl/GlCompatState.enable:(I)Z
+       9: pop
+      10: invokestatic  #407                // Method enableDepthBackend:()V
+      13: return
+
+  public static void enableCull();
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: sipush        2884
+       6: invokevirtual #401                // Method net/vulkanmod/compat/opengl/GlCompatState.enable:(I)Z
+       9: pop
+      10: invokestatic  #410                // Method enableCullBackend:()V
+      13: return
+
+  public static void disableCull();
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: sipush        2884
+       6: invokevirtual #421                // Method net/vulkanmod/compat/opengl/GlCompatState.disable:(I)Z
+       9: pop
+      10: invokestatic  #430                // Method disableCullBackend:()V
+      13: return
+
+  public static void depthFunc(int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: invokevirtual #509                // Method net/vulkanmod/compat/opengl/GlCompatState.setDepthFunc:(I)Z
+       7: ifeq          14
+      10: iload_0
+      11: putstatic     #511                // Field depthFun:I
+      14: return
+
+  public static void enableBlend();
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: sipush        3042
+       6: invokevirtual #401                // Method net/vulkanmod/compat/opengl/GlCompatState.enable:(I)Z
+       9: pop
+      10: invokestatic  #404                // Method enableBlendBackend:()V
+      13: return
+
+  public static void disableBlend();
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: sipush        3042
+       6: invokevirtual #421                // Method net/vulkanmod/compat/opengl/GlCompatState.disable:(I)Z
+       9: pop
+      10: invokestatic  #424                // Method disableBlendBackend:()V
+      13: return
+
+  public static void blendFunc(int, int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: iload_1
+       5: invokevirtual #518                // Method net/vulkanmod/compat/opengl/GlCompatState.setBlendFunc:(II)Z
+       8: ifeq          19
+      11: getstatic     #522                // Field net/vulkanmod/vulkan/shader/PipelineState.blendInfo:Lnet/vulkanmod/vulkan/shader/PipelineState$BlendInfo;
+      14: iload_0
+      15: iload_1
+      16: invokevirtual #525                // Method net/vulkanmod/vulkan/shader/PipelineState$BlendInfo.setBlendFunction:(II)V
+      19: return
+
+  public static void blendFuncSeparate(int, int, int, int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: iload_1
+       5: iload_2
+       6: iload_3
+       7: invokevirtual #531                // Method net/vulkanmod/compat/opengl/GlCompatState.setBlendFuncSeparate:(IIII)Z
+      10: ifeq          23
+      13: getstatic     #522                // Field net/vulkanmod/vulkan/shader/PipelineState.blendInfo:Lnet/vulkanmod/vulkan/shader/PipelineState$BlendInfo;
+      16: iload_0
+      17: iload_1
+      18: iload_2
+      19: iload_3
+      20: invokevirtual #533                // Method net/vulkanmod/vulkan/shader/PipelineState$BlendInfo.setBlendFuncSeparate:(IIII)V
+      23: return
+
+  public static void blendOp(int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: iload_0
+       5: invokevirtual #540                // Method net/vulkanmod/compat/opengl/GlCompatState.setBlendEquation:(II)Z
+       8: ifeq          18
+      11: getstatic     #522                // Field net/vulkanmod/vulkan/shader/PipelineState.blendInfo:Lnet/vulkanmod/vulkan/shader/PipelineState$BlendInfo;
+      14: iload_0
+      15: invokevirtual #543                // Method net/vulkanmod/vulkan/shader/PipelineState$BlendInfo.setBlendOp:(I)V
+      18: return
+
+  public static void blendOpSeparate(int, int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: iload_1
+       5: invokevirtual #540                // Method net/vulkanmod/compat/opengl/GlCompatState.setBlendEquation:(II)Z
+       8: ifeq          19
+      11: getstatic     #522                // Field net/vulkanmod/vulkan/shader/PipelineState.blendInfo:Lnet/vulkanmod/vulkan/shader/PipelineState$BlendInfo;
+      14: iload_0
+      15: iload_1
+      16: invokevirtual #548                // Method net/vulkanmod/vulkan/shader/PipelineState$BlendInfo.setBlendOpSeparate:(II)V
+      19: return
+
+  public static void setCullFace(int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: invokevirtual #553                // Method net/vulkanmod/compat/opengl/GlCompatState.setCullFace:(I)V
+       7: return
+
+  public static void setFrontFace(int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: invokevirtual #557                // Method net/vulkanmod/compat/opengl/GlCompatState.setFrontFace:(I)V
+       7: return
+
+  public static void setViewport(int, int, int, int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: iload_1
+       5: iload_2
+       6: iload_3
+       7: invokevirtual #560                // Method net/vulkanmod/compat/opengl/GlCompatState.setViewport:(IIII)V
+      10: iload_0
+      11: iload_1
+      12: iload_2
+      13: iload_3
+      14: invokestatic  #561                // Method net/vulkanmod/vulkan/Renderer.setViewport:(IIII)V
+      17: return
+
+  public static void setScissorBox(int, int, int, int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: iload_1
+       5: iload_2
+       6: iload_3
+       7: invokevirtual #565                // Method net/vulkanmod/compat/opengl/GlCompatState.setScissorBox:(IIII)V
+      10: iload_0
+      11: iload_1
+      12: iload_2
+      13: iload_3
+      14: invokestatic  #568                // Method net/vulkanmod/vulkan/Renderer.setScissor:(IIII)V
+      17: return
+
+  public static void enableScissor();
+    Code:
+       0: sipush        3089
+       3: invokestatic  #571                // Method enableCapability:(I)Z
+       6: pop
+       7: return
+
+  public static void disableScissor();
+    Code:
+       0: sipush        3089
+       3: invokestatic  #574                // Method disableCapability:(I)Z
+       6: pop
+       7: invokestatic  #343                // Method net/vulkanmod/vulkan/Renderer.resetScissor:()V
+      10: return
+
+  public static void enableColorLogicOp();
+    Code:
+       0: iconst_1
+       1: putstatic     #577                // Field logicOp:Z
+       4: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       7: sipush        3058
+      10: invokevirtual #401                // Method net/vulkanmod/compat/opengl/GlCompatState.enable:(I)Z
+      13: pop
+      14: return
+
+  public static void disableColorLogicOp();
+    Code:
+       0: iconst_0
+       1: putstatic     #577                // Field logicOp:Z
+       4: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       7: sipush        3058
+      10: invokevirtual #421                // Method net/vulkanmod/compat/opengl/GlCompatState.disable:(I)Z
+      13: pop
+      14: return
+
+  public static void logicOp(int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: invokevirtual #580                // Method net/vulkanmod/compat/opengl/GlCompatState.setLogicOp:(I)Z
+       7: ifeq          14
+      10: iload_0
+      11: putstatic     #582                // Field logicOpFun:I
+      14: return
+
+  public static void stencilFunc(int, int, int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: iload_1
+       5: iload_2
+       6: invokevirtual #588                // Method net/vulkanmod/compat/opengl/GlCompatState.setStencilFunc:(III)V
+       9: return
+
+  public static void stencilFuncSeparate(int, int, int, int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: iload_1
+       5: iload_2
+       6: iload_3
+       7: invokevirtual #594                // Method net/vulkanmod/compat/opengl/GlCompatState.setStencilFuncSeparate:(IIII)V
+      10: return
+
+  public static void stencilMask(int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: invokevirtual #598                // Method net/vulkanmod/compat/opengl/GlCompatState.setStencilMask:(I)V
+       7: return
+
+  public static void stencilMaskSeparate(int, int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: iload_1
+       5: invokevirtual #602                // Method net/vulkanmod/compat/opengl/GlCompatState.setStencilMaskSeparate:(II)V
+       8: return
+
+  public static void stencilOp(int, int, int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: iload_1
+       5: iload_2
+       6: invokevirtual #606                // Method net/vulkanmod/compat/opengl/GlCompatState.setStencilOp:(III)V
+       9: return
+
+  public static void stencilOpSeparate(int, int, int, int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: iload_1
+       5: iload_2
+       6: iload_3
+       7: invokevirtual #613                // Method net/vulkanmod/compat/opengl/GlCompatState.setStencilOpSeparate:(IIII)V
+      10: return
+
+  public static void clearStencil(int);
+    Code:
+       0: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+       3: iload_0
+       4: invokevirtual #617                // Method net/vulkanmod/compat/opengl/GlCompatState.setClearStencil:(I)V
+       7: return
+
+  public static void polygonOffset(float, float);
+    Code:
+       0: getstatic     #621                // Field depthBiasConstant:F
+       3: fload_1
+       4: fcmpl
+       5: ifne          16
+       8: getstatic     #623                // Field depthBiasSlope:F
+      11: fload_0
+      12: fcmpl
+      13: ifeq          33
+      16: fload_1
+      17: putstatic     #621                // Field depthBiasConstant:F
+      20: fload_0
+      21: putstatic     #623                // Field depthBiasSlope:F
+      24: getstatic     #621                // Field depthBiasConstant:F
+      27: getstatic     #623                // Field depthBiasSlope:F
+      30: invokestatic  #626                // Method net/vulkanmod/vulkan/Renderer.setDepthBias:(FF)V
+      33: return
+
+  public static void enablePolygonOffset();
+    Code:
+       0: getstatic     #631                // Field depthBiasEnabled:Z
+       3: ifne          19
+       6: getstatic     #621                // Field depthBiasConstant:F
+       9: getstatic     #623                // Field depthBiasSlope:F
+      12: invokestatic  #626                // Method net/vulkanmod/vulkan/Renderer.setDepthBias:(FF)V
+      15: iconst_1
+      16: putstatic     #631                // Field depthBiasEnabled:Z
+      19: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+      22: ldc_w         #632                // int 32823
+      25: invokevirtual #401                // Method net/vulkanmod/compat/opengl/GlCompatState.enable:(I)Z
+      28: pop
+      29: return
+
+  public static void disablePolygonOffset();
+    Code:
+       0: getstatic     #631                // Field depthBiasEnabled:Z
+       3: ifeq          15
+       6: fconst_0
+       7: fconst_0
+       8: invokestatic  #626                // Method net/vulkanmod/vulkan/Renderer.setDepthBias:(FF)V
+      11: iconst_0
+      12: putstatic     #631                // Field depthBiasEnabled:Z
+      15: getstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+      18: ldc_w         #632                // int 32823
+      21: invokevirtual #421                // Method net/vulkanmod/compat/opengl/GlCompatState.disable:(I)Z
+      24: pop
+      25: return
+
+  public static float polygonOffsetSlope();
+    Code:
+       0: getstatic     #623                // Field depthBiasSlope:F
+       3: freturn
+
+  public static float polygonOffsetConstant();
+    Code:
+       0: getstatic     #621                // Field depthBiasConstant:F
+       3: freturn
+
+  private static void enableBlendBackend();
+    Code:
+       0: getstatic     #522                // Field net/vulkanmod/vulkan/shader/PipelineState.blendInfo:Lnet/vulkanmod/vulkan/shader/PipelineState$BlendInfo;
+       3: iconst_1
+       4: putfield      #638                // Field net/vulkanmod/vulkan/shader/PipelineState$BlendInfo.enabled:Z
+       7: return
+
+  private static void disableBlendBackend();
+    Code:
+       0: getstatic     #522                // Field net/vulkanmod/vulkan/shader/PipelineState.blendInfo:Lnet/vulkanmod/vulkan/shader/PipelineState$BlendInfo;
+       3: iconst_0
+       4: putfield      #638                // Field net/vulkanmod/vulkan/shader/PipelineState$BlendInfo.enabled:Z
+       7: return
+
+  private static void enableDepthBackend();
+    Code:
+       0: iconst_1
+       1: putstatic     #640                // Field depthTest:Z
+       4: return
+
+  private static void disableDepthBackend();
+    Code:
+       0: iconst_0
+       1: putstatic     #640                // Field depthTest:Z
+       4: return
+
+  private static void enableCullBackend();
+    Code:
+       0: iconst_1
+       1: putstatic     #642                // Field cull:Z
+       4: return
+
+  private static void disableCullBackend();
+    Code:
+       0: iconst_0
+       1: putstatic     #642                // Field cull:Z
+       4: return
+
+  private static void enablePolygonOffsetBackend();
+    Code:
+       0: getstatic     #631                // Field depthBiasEnabled:Z
+       3: ifne          19
+       6: getstatic     #621                // Field depthBiasConstant:F
+       9: getstatic     #623                // Field depthBiasSlope:F
+      12: invokestatic  #626                // Method net/vulkanmod/vulkan/Renderer.setDepthBias:(FF)V
+      15: iconst_1
+      16: putstatic     #631                // Field depthBiasEnabled:Z
+      19: return
+
+  private static void disablePolygonOffsetBackend();
+    Code:
+       0: getstatic     #631                // Field depthBiasEnabled:Z
+       3: ifeq          15
+       6: fconst_0
+       7: fconst_0
+       8: invokestatic  #626                // Method net/vulkanmod/vulkan/Renderer.setDepthBias:(FF)V
+      11: iconst_0
+      12: putstatic     #631                // Field depthBiasEnabled:Z
+      15: return
+
+  private static void enableColorLogicOpBackend();
+    Code:
+       0: iconst_1
+       1: putstatic     #577                // Field logicOp:Z
+       4: return
+
+  private static void disableColorLogicOpBackend();
+    Code:
+       0: iconst_0
+       1: putstatic     #577                // Field logicOp:Z
+       4: return
+
+  static {};
+    Code:
+       0: new           #353                // class net/vulkanmod/compat/opengl/GlCompatState
+       3: dup
+       4: invokespecial #644                // Method net/vulkanmod/compat/opengl/GlCompatState."<init>":()V
+       7: putstatic     #351                // Field COMPAT_STATE:Lnet/vulkanmod/compat/opengl/GlCompatState;
+      10: iconst_1
+      11: putstatic     #640                // Field depthTest:Z
+      14: iconst_1
+      15: putstatic     #438                // Field depthMask:Z
+      18: sipush        515
+      21: putstatic     #511                // Field depthFun:I
+      24: iconst_3
+      25: putstatic     #464                // Field topology:I
+      28: iconst_0
+      29: putstatic     #474                // Field polygonMode:I
+      32: iconst_0
+      33: putstatic     #477                // Field canSetLineWidth:Z
+      36: iconst_1
+      37: iconst_1
+      38: iconst_1
+      39: iconst_1
+      40: invokestatic  #484                // Method net/vulkanmod/vulkan/shader/PipelineState$ColorMask.getColorMask:(ZZZZ)I
+      43: putstatic     #486                // Field colorMask:I
+      46: iconst_1
+      47: putstatic     #642                // Field cull:Z
+      50: iconst_0
+      51: putstatic     #577                // Field logicOp:Z
+      54: sipush        5379
+      57: putstatic     #582                // Field logicOpFun:I
+      60: fconst_1
+      61: putstatic     #392                // Field clearDepthValue:F
+      64: iconst_4
+      65: invokestatic  #648                // Method org/lwjgl/system/MemoryUtil.memCallocFloat:(I)Ljava/nio/FloatBuffer;
+      68: putstatic     #346                // Field clearColor:Ljava/nio/FloatBuffer;
+      71: new           #98                 // class net/vulkanmod/vulkan/util/MappedBuffer
+      74: dup
+      75: bipush        64
+      77: invokespecial #650                // Method net/vulkanmod/vulkan/util/MappedBuffer."<init>":(I)V
+      80: putstatic     #152                // Field modelViewMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+      83: new           #98                 // class net/vulkanmod/vulkan/util/MappedBuffer
+      86: dup
+      87: bipush        64
+      89: invokespecial #650                // Method net/vulkanmod/vulkan/util/MappedBuffer."<init>":(I)V
+      92: putstatic     #167                // Field projectionMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+      95: new           #98                 // class net/vulkanmod/vulkan/util/MappedBuffer
+      98: dup
+      99: bipush        64
+     101: invokespecial #650                // Method net/vulkanmod/vulkan/util/MappedBuffer."<init>":(I)V
+     104: putstatic     #221                // Field TextureMatrix:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+     107: new           #98                 // class net/vulkanmod/vulkan/util/MappedBuffer
+     110: dup
+     111: bipush        64
+     113: invokespecial #650                // Method net/vulkanmod/vulkan/util/MappedBuffer."<init>":(I)V
+     116: putstatic     #215                // Field MVP:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+     119: new           #98                 // class net/vulkanmod/vulkan/util/MappedBuffer
+     122: dup
+     123: bipush        12
+     125: invokespecial #650                // Method net/vulkanmod/vulkan/util/MappedBuffer."<init>":(I)V
+     128: putstatic     #113                // Field modelOffset:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+     131: new           #98                 // class net/vulkanmod/vulkan/util/MappedBuffer
+     134: dup
+     135: bipush        12
+     137: invokespecial #650                // Method net/vulkanmod/vulkan/util/MappedBuffer."<init>":(I)V
+     140: putstatic     #251                // Field lightDirection0:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+     143: new           #98                 // class net/vulkanmod/vulkan/util/MappedBuffer
+     146: dup
+     147: bipush        12
+     149: invokespecial #650                // Method net/vulkanmod/vulkan/util/MappedBuffer."<init>":(I)V
+     152: putstatic     #257                // Field lightDirection1:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+     155: new           #98                 // class net/vulkanmod/vulkan/util/MappedBuffer
+     158: dup
+     159: bipush        16
+     161: invokespecial #650                // Method net/vulkanmod/vulkan/util/MappedBuffer."<init>":(I)V
+     164: putstatic     #272                // Field shaderColor:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+     167: new           #98                 // class net/vulkanmod/vulkan/util/MappedBuffer
+     170: dup
+     171: bipush        16
+     173: invokespecial #650                // Method net/vulkanmod/vulkan/util/MappedBuffer."<init>":(I)V
+     176: putstatic     #285                // Field shaderFogColor:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+     179: fconst_1
+     180: putstatic     #294                // Field worldDarken:F
+     183: iconst_0
+     184: putstatic     #300                // Field guiRenderPass:Z
+     187: new           #98                 // class net/vulkanmod/vulkan/util/MappedBuffer
+     190: dup
+     191: bipush        8
+     193: invokespecial #650                // Method net/vulkanmod/vulkan/util/MappedBuffer."<init>":(I)V
+     196: putstatic     #80                 // Field screenSize:Lnet/vulkanmod/vulkan/util/MappedBuffer;
+     199: fconst_0
+     200: putstatic     #652                // Field alphaCutout:F
+     203: iconst_0
+     204: putstatic     #631                // Field depthBiasEnabled:Z
+     207: fconst_0
+     208: putstatic     #621                // Field depthBiasConstant:F
+     211: fconst_0
+     212: putstatic     #623                // Field depthBiasSlope:F
+     215: return
+}

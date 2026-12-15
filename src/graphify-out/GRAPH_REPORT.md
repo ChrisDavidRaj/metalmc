@@ -1,6 +1,6 @@
 # Graphify Knowledge Graph Architecture Report
 **Scan Root**: `/Users/Chris David/Library/Application Support/minecraft/antigravity/metalmc/src`  
-**Total Nodes**: 489 | **Total Relationships**: 1239 | **Communities**: 8  
+**Total Nodes**: 534 | **Total Relationships**: 1384 | **Communities**: 8  
 **Engine Version**: `graphifyy v0.9.107-cleanroom` (Cleanroom Deterministic AST)
 
 ---
@@ -10,13 +10,13 @@ These components have the greatest structural coupling across the analyzed codeb
 
 | Symbol / Node | Type | File | Degree | Community |
 | :--- | :--- | :--- | :--- | :--- |
-| **`isMacOS`** | `method` | `main/java/com/metalmc/MetalMCMod.java` | 152 | Subsystem 1 |
-| **`cancel`** | `reference` | `external` | 113 | Subsystem 1 |
+| **`MetalBackend`** | `class` | `main/java/com/metalmc/backend/MetalBackend.java` | 168 | Subsystem 1 |
+| **`isMacOS`** | `method` | `main/java/com/metalmc/MetalMCMod.java` | 155 | Subsystem 1 |
+| **`cancel`** | `reference` | `external` | 115 | Subsystem 1 |
 | **`GlStateManagerMixin`** | `class` | `main/java/com/metalmc/mixin/GlStateManagerMixin.java` | 108 | Subsystem 1 |
-| **`syncUniformsAndState`** | `method` | `main/java/com/metalmc/backend/MetalBackend.java` | 92 | Subsystem 1 |
+| **`put`** | `reference` | `external` | 44 | Subsystem 1 |
 | **`MetalState`** | `class` | `main/java/com/metalmc/backend/MetalState.java` | 42 | Subsystem 1 |
-| **`put`** | `reference` | `external` | 42 | Subsystem 1 |
-| **`MetalBackend`** | `class` | `main/java/com/metalmc/backend/MetalBackend.java` | 39 | Subsystem 1 |
+| **`get`** | `reference` | `external` | 40 | Subsystem 1 |
 | **`MetalNative`** | `class` | `main/java/com/metalmc/nativebridge/MetalNative.java` | 38 | Subsystem 1 |
 | **`resolveShaderKind`** | `method` | `main/java/com/metalmc/backend/MetalBackend.java` | 38 | Subsystem 1 |
 | **`drawRenderedBuffer`** | `method` | `main/java/com/metalmc/backend/MetalBackend.java` | 31 | Subsystem 1 |
@@ -26,8 +26,8 @@ These components have the greatest structural coupling across the analyzed codeb
 ## 2. Detected Subsystems & Communities
 Functional clusters grouped by coupling and dependency topology:
 
-### Subsystem 1 (482 nodes)
-- **Key Anchors**: `isMacOS`, `cancel`, `GlStateManagerMixin`
+### Subsystem 1 (527 nodes)
+- **Key Anchors**: `MetalBackend`, `isMacOS`, `cancel`
 - **Sample Members**: `MetalMCMod.java`, `com.metalmc`, `com.metalmc.backend.MetalBackend`, `net.minecraftforge.fml.common.Mod`, `org.slf4j.Logger`, `org.slf4j.LoggerFactory`
 
 ### Subsystem 2 (1 nodes)
@@ -64,6 +64,6 @@ Functional clusters grouped by coupling and dependency topology:
 Use the Graphify CLI to query paths and details across this graph without reading files:
 ```bash
 python3 graphify_engine.py query "<concept_or_symbol>" --dir "/Users/Chris David/Library/Application Support/minecraft/antigravity/metalmc/src"
-python3 graphify_engine.py explain "isMacOS" --dir "/Users/Chris David/Library/Application Support/minecraft/antigravity/metalmc/src"
-python3 graphify_engine.py path "isMacOS" "drawRenderedBuffer" --dir "/Users/Chris David/Library/Application Support/minecraft/antigravity/metalmc/src"
+python3 graphify_engine.py explain "MetalBackend" --dir "/Users/Chris David/Library/Application Support/minecraft/antigravity/metalmc/src"
+python3 graphify_engine.py path "MetalBackend" "drawRenderedBuffer" --dir "/Users/Chris David/Library/Application Support/minecraft/antigravity/metalmc/src"
 ```

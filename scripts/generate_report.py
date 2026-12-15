@@ -7,7 +7,7 @@ import docx
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
-DOCX_SCRIPTS = "/Users/Chris David/.gemini/config/plugins/docx-architect/skills/docx-architect/scripts"
+DOCX_SCRIPTS = os.environ.get("DOCX_SCRIPTS", os.path.expanduser("~/.gemini/config/plugins/docx-architect/skills/docx-architect/scripts"))
 if DOCX_SCRIPTS not in sys.path:
     sys.path.insert(0, DOCX_SCRIPTS)
 

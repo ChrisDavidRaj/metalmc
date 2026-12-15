@@ -1,0 +1,125 @@
+Compiled from "VertexBufferM.java"
+public class net.vulkanmod.mixin.render.vertex.VertexBufferM {
+  private net.vulkanmod.render.VBO vulkanmod$vbo;
+
+  public net.vulkanmod.mixin.render.vertex.VertexBufferM();
+    Code:
+       0: aload_0
+       1: invokespecial #40                 // Method java/lang/Object."<init>":()V
+       4: return
+
+  private void vulkanmod$initVbo(com.mojang.blaze3d.vertex.VertexBuffer$Usage, org.spongepowered.asm.mixin.injection.callback.CallbackInfo);
+    Code:
+       0: aload_0
+       1: new           #51                 // class net/vulkanmod/render/VBO
+       4: dup
+       5: aload_1
+       6: getstatic     #55                 // Field com/mojang/blaze3d/vertex/VertexBuffer$Usage.STATIC:Lcom/mojang/blaze3d/vertex/VertexBuffer$Usage;
+       9: if_acmpne     16
+      12: iconst_1
+      13: goto          17
+      16: iconst_0
+      17: invokespecial #60                 // Method net/vulkanmod/render/VBO."<init>":(Z)V
+      20: putfield      #62                 // Field vulkanmod$vbo:Lnet/vulkanmod/render/VBO;
+      23: return
+
+  private int vulkanmod$skipGlBufferIds();
+    Code:
+       0: iconst_0
+       1: ireturn
+
+  private int vulkanmod$skipGlVertexArrayId();
+    Code:
+       0: iconst_0
+       1: ireturn
+
+  public void m_85921_();
+    Code:
+       0: return
+
+  public static void m_85931_();
+    Code:
+       0: return
+
+  public void m_231221_(com.mojang.blaze3d.vertex.BufferBuilder$RenderedBuffer);
+    Code:
+       0: aload_1
+       1: invokevirtual #82                 // Method com/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer.m_231198_:()Lcom/mojang/blaze3d/vertex/BufferBuilder$DrawState;
+       4: astore_2
+       5: aload_2
+       6: invokevirtual #86                 // Method com/mojang/blaze3d/vertex/BufferBuilder$DrawState.f_166800_:()Z
+       9: ifne          19
+      12: aload_2
+      13: invokevirtual #89                 // Method com/mojang/blaze3d/vertex/BufferBuilder$DrawState.f_166799_:()Z
+      16: ifeq          23
+      19: aconst_null
+      20: goto          27
+      23: aload_1
+      24: invokevirtual #93                 // Method com/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer.m_231197_:()Ljava/nio/ByteBuffer;
+      27: astore_3
+      28: new           #25                 // class net/vulkanmod/compat/blaze3d/vertex/MeshData
+      31: dup
+      32: new           #23                 // class net/vulkanmod/compat/blaze3d/vertex/MeshData$DrawState
+      35: dup
+      36: aload_2
+      37: invokevirtual #99                 // Method com/mojang/blaze3d/vertex/BufferBuilder$DrawState.f_85733_:()Lcom/mojang/blaze3d/vertex/VertexFormat;
+      40: aload_2
+      41: invokevirtual #102                // Method com/mojang/blaze3d/vertex/BufferBuilder$DrawState.f_85734_:()I
+      44: aload_2
+      45: invokevirtual #105                // Method com/mojang/blaze3d/vertex/BufferBuilder$DrawState.f_166797_:()I
+      48: aload_2
+      49: invokevirtual #109                // Method com/mojang/blaze3d/vertex/BufferBuilder$DrawState.f_85735_:()Lcom/mojang/blaze3d/vertex/VertexFormat$Mode;
+      52: aload_2
+      53: invokevirtual #113                // Method com/mojang/blaze3d/vertex/BufferBuilder$DrawState.f_166798_:()Lcom/mojang/blaze3d/vertex/VertexFormat$IndexType;
+      56: aload_2
+      57: invokevirtual #89                 // Method com/mojang/blaze3d/vertex/BufferBuilder$DrawState.f_166799_:()Z
+      60: aload_2
+      61: invokevirtual #86                 // Method com/mojang/blaze3d/vertex/BufferBuilder$DrawState.f_166800_:()Z
+      64: invokespecial #116                // Method net/vulkanmod/compat/blaze3d/vertex/MeshData$DrawState."<init>":(Lcom/mojang/blaze3d/vertex/VertexFormat;IILcom/mojang/blaze3d/vertex/VertexFormat$Mode;Lcom/mojang/blaze3d/vertex/VertexFormat$IndexType;ZZ)V
+      67: aload_1
+      68: invokevirtual #119                // Method com/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer.m_231196_:()Ljava/nio/ByteBuffer;
+      71: aload_3
+      72: invokespecial #122                // Method net/vulkanmod/compat/blaze3d/vertex/MeshData."<init>":(Lnet/vulkanmod/compat/blaze3d/vertex/MeshData$DrawState;Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;)V
+      75: astore        4
+      77: aload_0
+      78: getfield      #62                 // Field vulkanmod$vbo:Lnet/vulkanmod/render/VBO;
+      81: aload         4
+      83: invokevirtual #126                // Method net/vulkanmod/render/VBO.upload:(Lnet/vulkanmod/compat/blaze3d/vertex/MeshData;)V
+      86: aload_1
+      87: invokevirtual #129                // Method com/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer.m_231200_:()V
+      90: goto          102
+      93: astore        5
+      95: aload_1
+      96: invokevirtual #129                // Method com/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer.m_231200_:()V
+      99: aload         5
+     101: athrow
+     102: return
+    Exception table:
+       from    to  target type
+           0    86    93   any
+          93    95    93   any
+
+  public void m_253207_(org.joml.Matrix4f, org.joml.Matrix4f, net.minecraft.client.renderer.ShaderInstance);
+    Code:
+       0: aload_0
+       1: getfield      #62                 // Field vulkanmod$vbo:Lnet/vulkanmod/render/VBO;
+       4: aload_1
+       5: aload_2
+       6: aload_3
+       7: invokevirtual #144                // Method net/vulkanmod/render/VBO.drawWithShader:(Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lnet/minecraft/client/renderer/ShaderInstance;)V
+      10: return
+
+  public void m_166882_();
+    Code:
+       0: aload_0
+       1: getfield      #62                 // Field vulkanmod$vbo:Lnet/vulkanmod/render/VBO;
+       4: invokevirtual #153                // Method net/vulkanmod/render/VBO.draw:()V
+       7: return
+
+  public void close();
+    Code:
+       0: aload_0
+       1: getfield      #62                 // Field vulkanmod$vbo:Lnet/vulkanmod/render/VBO;
+       4: invokevirtual #156                // Method net/vulkanmod/render/VBO.close:()V
+       7: return
+}

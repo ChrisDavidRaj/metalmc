@@ -8,7 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 
 MAPPED_JAR = Path(
-    "/Users/Chris David/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/"
+    os.environ.get("FORGE_CACHE_DIR", os.path.expanduser("~/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/"))
     "1.20.1-47.4.0_mapped_official_1.20.1/forge-1.20.1-47.4.0_mapped_official_1.20.1.jar"
 )
 

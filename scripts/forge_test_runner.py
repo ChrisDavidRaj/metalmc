@@ -9,11 +9,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-MC_ROOT = Path("/Users/Chris David/Library/Application Support/minecraft")
+MC_ROOT = Path(os.environ.get("MC_ROOT", os.path.expanduser("~/Library/Application Support/minecraft")))
 METALMC_ROOT = MC_ROOT / "antigravity" / "metalmc"
-FORGE_VER_DIR = MC_ROOT / "versions" / "Forge 1.20.1"
-FORGE_JSON = FORGE_VER_DIR / "Forge 1.20.1.json"
-FORGE_JAR = FORGE_VER_DIR / "Forge 1.20.1.jar"
+FORGE_VER_DIR = MC_ROOT / "versions" / "Forge 1.20.1 Metal"
+FORGE_JSON = FORGE_VER_DIR / "Forge 1.20.1 Metal.json"
+FORGE_JAR = FORGE_VER_DIR / "Forge 1.20.1 Metal.jar"
 NATIVES_DIR = FORGE_VER_DIR / "natives"
 LIBS_DIR = MC_ROOT / "libraries"
 ASSETS_DIR = MC_ROOT / "assets"
@@ -59,8 +59,6 @@ def build_command(frames: int, world: str, test_world: str, diag: bool, metal_de
             if sp not in seen:
                 seen.add(sp)
                 cp_entries.append(sp)
-    if str(FORGE_JAR) not in seen:
-        cp_entries.append(str(FORGE_JAR))
 
     vars_map = {
         "${natives_directory}": str(NATIVES_DIR),

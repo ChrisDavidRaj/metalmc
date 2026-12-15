@@ -1,6 +1,6 @@
 package com.metalmc;
 
-import com.metalmc.backend.MetalBackend;
+import com.metalmc.render.MRenderSystem;
 import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +23,7 @@ public class MetalMCMod {
     }
 
     public static boolean isActive() {
-        return IS_MACOS && MetalBackend.isInitialized();
+        return IS_MACOS && MRenderSystem.isInitialized();
     }
 
     public static boolean isMacOS() {

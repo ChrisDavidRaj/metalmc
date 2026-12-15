@@ -92,7 +92,7 @@
       "file": "main/java/com/metalmc/MetalMCMod.java",
       "line": 1,
       "community": 1,
-      "degree": 1,
+      "degree": 3,
       "metadata": {}
     },
     {
@@ -102,7 +102,7 @@
       "file": "main/java/com/metalmc/MetalMCMod.java",
       "line": 3,
       "community": 1,
-      "degree": 7,
+      "degree": 8,
       "metadata": {}
     },
     {
@@ -122,7 +122,7 @@
       "file": "main/java/com/metalmc/MetalMCMod.java",
       "line": 5,
       "community": 1,
-      "degree": 1,
+      "degree": 2,
       "metadata": {}
     },
     {
@@ -132,7 +132,7 @@
       "file": "main/java/com/metalmc/MetalMCMod.java",
       "line": 6,
       "community": 1,
-      "degree": 1,
+      "degree": 2,
       "metadata": {}
     },
     {
@@ -187,9 +187,199 @@
       "file": "main/java/com/metalmc/MetalMCMod.java",
       "line": 29,
       "community": 1,
-      "degree": 152,
+      "degree": 155,
       "metadata": {
         "return_type": "boolean"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "label": "MetalBenchRecorder.java",
+      "type": "file",
+      "file": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "line": 1,
+      "community": 1,
+      "degree": 7,
+      "metadata": {
+        "package": "com.metalmc"
+      }
+    },
+    {
+      "id": "ext:net.minecraft.client.Minecraft",
+      "label": "net.minecraft.client.Minecraft",
+      "type": "import",
+      "file": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "line": 4,
+      "community": 1,
+      "degree": 3,
+      "metadata": {}
+    },
+    {
+      "id": "ext:net.minecraft.server.MinecraftServer",
+      "label": "net.minecraft.server.MinecraftServer",
+      "type": "import",
+      "file": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "line": 5,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ext:java.lang.management.ManagementFactory",
+      "label": "java.lang.management.ManagementFactory",
+      "type": "import",
+      "file": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "line": 7,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ext:java.util.Arrays",
+      "label": "java.util.Arrays",
+      "type": "import",
+      "file": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "line": 8,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder",
+      "label": "MetalBenchRecorder",
+      "type": "class",
+      "file": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "line": 14,
+      "community": 1,
+      "degree": 6,
+      "metadata": {}
+    },
+    {
+      "id": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.MetalBenchRecorder",
+      "label": "MetalBenchRecorder",
+      "type": "method",
+      "file": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "line": 26,
+      "community": 1,
+      "degree": 1,
+      "metadata": {
+        "kind": "constructor",
+        "return_type": "MetalBenchRecorder"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.isEnabled",
+      "label": "isEnabled",
+      "type": "method",
+      "file": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "line": 28,
+      "community": 1,
+      "degree": 1,
+      "metadata": {
+        "return_type": "boolean"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.onFrame",
+      "label": "onFrame",
+      "type": "method",
+      "file": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "line": 32,
+      "community": 1,
+      "degree": 9,
+      "metadata": {
+        "return_type": "void"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "label": "reportAndExit",
+      "type": "method",
+      "file": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "line": 68,
+      "community": 1,
+      "degree": 17,
+      "metadata": {
+        "return_type": "void"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/MetalStrictGuard.java",
+      "label": "MetalStrictGuard.java",
+      "type": "file",
+      "file": "main/java/com/metalmc/MetalStrictGuard.java",
+      "line": 1,
+      "community": 1,
+      "degree": 6,
+      "metadata": {
+        "package": "com.metalmc"
+      }
+    },
+    {
+      "id": "ext:java.util.Set",
+      "label": "java.util.Set",
+      "type": "import",
+      "file": "main/java/com/metalmc/MetalStrictGuard.java",
+      "line": 6,
+      "community": 1,
+      "degree": 2,
+      "metadata": {}
+    },
+    {
+      "id": "ext:java.util.concurrent.ConcurrentHashMap",
+      "label": "java.util.concurrent.ConcurrentHashMap",
+      "type": "import",
+      "file": "main/java/com/metalmc/MetalStrictGuard.java",
+      "line": 7,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard",
+      "label": "MetalStrictGuard",
+      "type": "class",
+      "file": "main/java/com/metalmc/MetalStrictGuard.java",
+      "line": 13,
+      "community": 1,
+      "degree": 7,
+      "metadata": {}
+    },
+    {
+      "id": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard.MetalStrictGuard",
+      "label": "MetalStrictGuard",
+      "type": "method",
+      "file": "main/java/com/metalmc/MetalStrictGuard.java",
+      "line": 18,
+      "community": 1,
+      "degree": 1,
+      "metadata": {
+        "kind": "constructor",
+        "return_type": "MetalStrictGuard"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard.isEnabled",
+      "label": "isEnabled",
+      "type": "method",
+      "file": "main/java/com/metalmc/MetalStrictGuard.java",
+      "line": 20,
+      "community": 1,
+      "degree": 1,
+      "metadata": {
+        "return_type": "boolean"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard.warnOnce",
+      "label": "warnOnce",
+      "type": "method",
+      "file": "main/java/com/metalmc/MetalStrictGuard.java",
+      "line": 24,
+      "community": 1,
+      "degree": 5,
+      "metadata": {
+        "return_type": "void"
       }
     },
     {
@@ -364,7 +554,7 @@
       "file": "main/java/com/metalmc/nativebridge/MetalNative.java",
       "line": 35,
       "community": 1,
-      "degree": 5,
+      "degree": 6,
       "metadata": {
         "return_type": "void"
       }
@@ -718,6 +908,164 @@
       }
     },
     {
+      "id": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "label": "GlStateManagerBooleanStateMixin.java",
+      "type": "file",
+      "file": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "line": 1,
+      "community": 1,
+      "degree": 9,
+      "metadata": {
+        "package": "com.metalmc.mixin"
+      }
+    },
+    {
+      "id": "pkg:com.metalmc.mixin",
+      "label": "com.metalmc.mixin",
+      "type": "package",
+      "file": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "line": 1,
+      "community": 1,
+      "degree": 15,
+      "metadata": {}
+    },
+    {
+      "id": "ext:com.metalmc.MetalMCMod",
+      "label": "com.metalmc.MetalMCMod",
+      "type": "import",
+      "file": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "line": 3,
+      "community": 1,
+      "degree": 15,
+      "metadata": {}
+    },
+    {
+      "id": "ext:com.metalmc.MetalStrictGuard",
+      "label": "com.metalmc.MetalStrictGuard",
+      "type": "import",
+      "file": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "line": 4,
+      "community": 1,
+      "degree": 2,
+      "metadata": {}
+    },
+    {
+      "id": "ext:org.spongepowered.asm.mixin.Mixin",
+      "label": "org.spongepowered.asm.mixin.Mixin",
+      "type": "import",
+      "file": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "line": 5,
+      "community": 1,
+      "degree": 14,
+      "metadata": {}
+    },
+    {
+      "id": "ext:org.spongepowered.asm.mixin.Shadow",
+      "label": "org.spongepowered.asm.mixin.Shadow",
+      "type": "import",
+      "file": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "line": 6,
+      "community": 1,
+      "degree": 4,
+      "metadata": {}
+    },
+    {
+      "id": "ext:org.spongepowered.asm.mixin.injection.At",
+      "label": "org.spongepowered.asm.mixin.injection.At",
+      "type": "import",
+      "file": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "line": 7,
+      "community": 1,
+      "degree": 14,
+      "metadata": {}
+    },
+    {
+      "id": "ext:org.spongepowered.asm.mixin.injection.Inject",
+      "label": "org.spongepowered.asm.mixin.injection.Inject",
+      "type": "import",
+      "file": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "line": 8,
+      "community": 1,
+      "degree": 13,
+      "metadata": {}
+    },
+    {
+      "id": "ext:org.spongepowered.asm.mixin.injection.callback.CallbackInfo",
+      "label": "org.spongepowered.asm.mixin.injection.callback.CallbackInfo",
+      "type": "import",
+      "file": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "line": 9,
+      "community": 1,
+      "degree": 10,
+      "metadata": {}
+    },
+    {
+      "id": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java:GlStateManagerBooleanStateMixin",
+      "label": "GlStateManagerBooleanStateMixin",
+      "type": "class",
+      "file": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "line": 16,
+      "community": 1,
+      "degree": 2,
+      "metadata": {}
+    },
+    {
+      "id": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java:GlStateManagerBooleanStateMixin.metalmc$skipBooleanState",
+      "label": "metalmc$skipBooleanState",
+      "type": "method",
+      "file": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "line": 24,
+      "community": 1,
+      "degree": 5,
+      "metadata": {
+        "return_type": "void"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "label": "GlDebugMixin.java",
+      "type": "file",
+      "file": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "line": 1,
+      "community": 1,
+      "degree": 9,
+      "metadata": {
+        "package": "com.metalmc.mixin"
+      }
+    },
+    {
+      "id": "ext:com.mojang.blaze3d.platform.GlDebug",
+      "label": "com.mojang.blaze3d.platform.GlDebug",
+      "type": "import",
+      "file": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "line": 5,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "main/java/com/metalmc/mixin/GlDebugMixin.java:GlDebugMixin",
+      "label": "GlDebugMixin",
+      "type": "class",
+      "file": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "line": 16,
+      "community": 1,
+      "degree": 2,
+      "metadata": {}
+    },
+    {
+      "id": "main/java/com/metalmc/mixin/GlDebugMixin.java:GlDebugMixin.metalmc$skipEnableDebugCallback",
+      "label": "metalmc$skipEnableDebugCallback",
+      "type": "method",
+      "file": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "line": 18,
+      "community": 1,
+      "degree": 4,
+      "metadata": {
+        "return_type": "void"
+      }
+    },
+    {
       "id": "main/java/com/metalmc/mixin/ClientModLoaderMixin.java",
       "label": "ClientModLoaderMixin.java",
       "type": "file",
@@ -728,26 +1076,6 @@
       "metadata": {
         "package": "com.metalmc.mixin"
       }
-    },
-    {
-      "id": "pkg:com.metalmc.mixin",
-      "label": "com.metalmc.mixin",
-      "type": "package",
-      "file": "main/java/com/metalmc/mixin/ClientModLoaderMixin.java",
-      "line": 1,
-      "community": 1,
-      "degree": 12,
-      "metadata": {}
-    },
-    {
-      "id": "ext:com.metalmc.MetalMCMod",
-      "label": "com.metalmc.MetalMCMod",
-      "type": "import",
-      "file": "main/java/com/metalmc/mixin/ClientModLoaderMixin.java",
-      "line": 3,
-      "community": 1,
-      "degree": 12,
-      "metadata": {}
     },
     {
       "id": "ext:net.minecraftforge.client.loading.ClientModLoader",
@@ -777,26 +1105,6 @@
       "line": 6,
       "community": 1,
       "degree": 1,
-      "metadata": {}
-    },
-    {
-      "id": "ext:org.spongepowered.asm.mixin.Mixin",
-      "label": "org.spongepowered.asm.mixin.Mixin",
-      "type": "import",
-      "file": "main/java/com/metalmc/mixin/ClientModLoaderMixin.java",
-      "line": 7,
-      "community": 1,
-      "degree": 11,
-      "metadata": {}
-    },
-    {
-      "id": "ext:org.spongepowered.asm.mixin.injection.At",
-      "label": "org.spongepowered.asm.mixin.injection.At",
-      "type": "import",
-      "file": "main/java/com/metalmc/mixin/ClientModLoaderMixin.java",
-      "line": 8,
-      "community": 1,
-      "degree": 11,
       "metadata": {}
     },
     {
@@ -948,16 +1256,6 @@
       "metadata": {}
     },
     {
-      "id": "ext:org.spongepowered.asm.mixin.Shadow",
-      "label": "org.spongepowered.asm.mixin.Shadow",
-      "type": "import",
-      "file": "main/java/com/metalmc/mixin/VertexBufferMixin.java",
-      "line": 13,
-      "community": 1,
-      "degree": 3,
-      "metadata": {}
-    },
-    {
       "id": "ext:org.spongepowered.asm.mixin.Unique",
       "label": "org.spongepowered.asm.mixin.Unique",
       "type": "import",
@@ -968,33 +1266,13 @@
       "metadata": {}
     },
     {
-      "id": "ext:org.spongepowered.asm.mixin.injection.Inject",
-      "label": "org.spongepowered.asm.mixin.injection.Inject",
-      "type": "import",
-      "file": "main/java/com/metalmc/mixin/VertexBufferMixin.java",
-      "line": 16,
-      "community": 1,
-      "degree": 10,
-      "metadata": {}
-    },
-    {
-      "id": "ext:org.spongepowered.asm.mixin.injection.callback.CallbackInfo",
-      "label": "org.spongepowered.asm.mixin.injection.callback.CallbackInfo",
-      "type": "import",
-      "file": "main/java/com/metalmc/mixin/VertexBufferMixin.java",
-      "line": 17,
-      "community": 1,
-      "degree": 8,
-      "metadata": {}
-    },
-    {
       "id": "ext:org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable",
       "label": "org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable",
       "type": "import",
       "file": "main/java/com/metalmc/mixin/VertexBufferMixin.java",
       "line": 18,
       "community": 1,
-      "degree": 5,
+      "degree": 6,
       "metadata": {}
     },
     {
@@ -1243,16 +1521,6 @@
       "line": 8,
       "community": 1,
       "degree": 3,
-      "metadata": {}
-    },
-    {
-      "id": "ext:java.util.Set",
-      "label": "java.util.Set",
-      "type": "import",
-      "file": "main/java/com/metalmc/mixin/MetalMCMixinPlugin.java",
-      "line": 9,
-      "community": 1,
-      "degree": 1,
       "metadata": {}
     },
     {
@@ -1706,7 +1974,7 @@
       "file": "main/java/com/metalmc/mixin/WindowMixin.java",
       "line": 113,
       "community": 1,
-      "degree": 5,
+      "degree": 6,
       "metadata": {
         "return_type": "void"
       }
@@ -1753,6 +2021,60 @@
       "line": 18,
       "community": 1,
       "degree": 3,
+      "metadata": {
+        "return_type": "void"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "label": "TimerQueryMixin.java",
+      "type": "file",
+      "file": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "line": 1,
+      "community": 1,
+      "degree": 9,
+      "metadata": {
+        "package": "com.metalmc.mixin"
+      }
+    },
+    {
+      "id": "ext:com.mojang.blaze3d.systems.TimerQuery",
+      "label": "com.mojang.blaze3d.systems.TimerQuery",
+      "type": "import",
+      "file": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "line": 4,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ext:java.util.Optional",
+      "label": "java.util.Optional",
+      "type": "import",
+      "file": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "line": 10,
+      "community": 1,
+      "degree": 2,
+      "metadata": {}
+    },
+    {
+      "id": "main/java/com/metalmc/mixin/TimerQueryMixin.java:TimerQueryMixin",
+      "label": "TimerQueryMixin",
+      "type": "class",
+      "file": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "line": 13,
+      "community": 1,
+      "degree": 2,
+      "metadata": {}
+    },
+    {
+      "id": "main/java/com/metalmc/mixin/TimerQueryMixin.java:TimerQueryMixin.metalmc$disableTimerQuery",
+      "label": "metalmc$disableTimerQuery",
+      "type": "method",
+      "file": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "line": 15,
+      "community": 1,
+      "degree": 4,
       "metadata": {
         "return_type": "void"
       }
@@ -1972,16 +2294,6 @@
       }
     },
     {
-      "id": "ext:net.minecraft.client.Minecraft",
-      "label": "net.minecraft.client.Minecraft",
-      "type": "import",
-      "file": "main/java/com/metalmc/mixin/ForgeLoadingOverlayMixin.java",
-      "line": 4,
-      "community": 1,
-      "degree": 2,
-      "metadata": {}
-    },
-    {
       "id": "ext:net.minecraft.client.gui.screens.LoadingOverlay",
       "label": "net.minecraft.client.gui.screens.LoadingOverlay",
       "type": "import",
@@ -2017,16 +2329,6 @@
       "type": "import",
       "file": "main/java/com/metalmc/mixin/ForgeLoadingOverlayMixin.java",
       "line": 8,
-      "community": 1,
-      "degree": 1,
-      "metadata": {}
-    },
-    {
-      "id": "ext:java.util.Optional",
-      "label": "java.util.Optional",
-      "type": "import",
-      "file": "main/java/com/metalmc/mixin/ForgeLoadingOverlayMixin.java",
-      "line": 14,
       "community": 1,
       "degree": 1,
       "metadata": {}
@@ -3859,7 +4161,7 @@
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
       "line": 25,
       "community": 1,
-      "degree": 39,
+      "degree": 168,
       "metadata": {}
     },
     {
@@ -3880,7 +4182,7 @@
       "label": "parseAutoExitFrames",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 55,
+      "line": 57,
       "community": 1,
       "degree": 7,
       "metadata": {
@@ -3888,13 +4190,61 @@
       }
     },
     {
+      "id": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.parseRenderScale",
+      "label": "parseRenderScale",
+      "type": "method",
+      "file": "main/java/com/metalmc/backend/MetalBackend.java",
+      "line": 63,
+      "community": 1,
+      "degree": 9,
+      "metadata": {
+        "return_type": "float"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getRenderScale",
+      "label": "getRenderScale",
+      "type": "method",
+      "file": "main/java/com/metalmc/backend/MetalBackend.java",
+      "line": 74,
+      "community": 1,
+      "degree": 1,
+      "metadata": {
+        "return_type": "float"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledWidth",
+      "label": "getScaledWidth",
+      "type": "method",
+      "file": "main/java/com/metalmc/backend/MetalBackend.java",
+      "line": 78,
+      "community": 1,
+      "degree": 5,
+      "metadata": {
+        "return_type": "int"
+      }
+    },
+    {
+      "id": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledHeight",
+      "label": "getScaledHeight",
+      "type": "method",
+      "file": "main/java/com/metalmc/backend/MetalBackend.java",
+      "line": 82,
+      "community": 1,
+      "degree": 5,
+      "metadata": {
+        "return_type": "int"
+      }
+    },
+    {
       "id": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.initializeForWindow",
       "label": "initializeForWindow",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 61,
+      "line": 86,
       "community": 1,
-      "degree": 21,
+      "degree": 23,
       "metadata": {
         "return_type": "void"
       }
@@ -3904,7 +4254,7 @@
       "label": "IllegalStateException",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 70,
+      "line": 97,
       "community": 1,
       "degree": 4,
       "metadata": {
@@ -3916,7 +4266,7 @@
       "label": "isInitialized",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 82,
+      "line": 110,
       "community": 1,
       "degree": 2,
       "metadata": {
@@ -3928,7 +4278,7 @@
       "label": "getContext",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 86,
+      "line": 114,
       "community": 1,
       "degree": 28,
       "metadata": {
@@ -3940,9 +4290,9 @@
       "label": "onResize",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 90,
+      "line": 118,
       "community": 1,
-      "degree": 5,
+      "degree": 7,
       "metadata": {
         "return_type": "void"
       }
@@ -3952,9 +4302,9 @@
       "label": "endFrameAndBeginNext",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 97,
+      "line": 127,
       "community": 1,
-      "degree": 25,
+      "degree": 26,
       "metadata": {
         "return_type": "void"
       }
@@ -3964,9 +4314,9 @@
       "label": "shutdown",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 143,
+      "line": 174,
       "community": 1,
-      "degree": 7,
+      "degree": 8,
       "metadata": {
         "return_type": "void"
       }
@@ -3976,7 +4326,7 @@
       "label": "loadShaderSource",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 150,
+      "line": 181,
       "community": 1,
       "degree": 11,
       "metadata": {
@@ -3988,7 +4338,7 @@
       "label": "IllegalStateException",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 153,
+      "line": 184,
       "community": 1,
       "degree": 4,
       "metadata": {
@@ -4000,7 +4350,7 @@
       "label": "RuntimeException",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 157,
+      "line": 188,
       "community": 1,
       "degree": 3,
       "metadata": {
@@ -4012,7 +4362,7 @@
       "label": "getOrRegisterVertexFormat",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 161,
+      "line": 192,
       "community": 1,
       "degree": 12,
       "metadata": {
@@ -4024,7 +4374,7 @@
       "label": "resolveShaderKind",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 187,
+      "line": 218,
       "community": 1,
       "degree": 38,
       "metadata": {
@@ -4036,7 +4386,7 @@
       "label": "resolveAlphaCutoff",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 215,
+      "line": 246,
       "community": 1,
       "degree": 9,
       "metadata": {
@@ -4048,9 +4398,9 @@
       "label": "syncUniformsAndState",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 223,
+      "line": 254,
       "community": 1,
-      "degree": 92,
+      "degree": 6,
       "metadata": {
         "return_type": "void"
       }
@@ -4060,7 +4410,7 @@
       "label": "drawRenderedBuffer",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 325,
+      "line": 395,
       "community": 1,
       "degree": 31,
       "metadata": {
@@ -4072,7 +4422,7 @@
       "label": "getOrCreateSharedQuadIbo",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 363,
+      "line": 433,
       "community": 1,
       "degree": 6,
       "metadata": {
@@ -4084,7 +4434,7 @@
       "label": "ensureQuadIndicesU16",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 383,
+      "line": 453,
       "community": 1,
       "degree": 14,
       "metadata": {
@@ -4096,7 +4446,7 @@
       "label": "ensureQuadIndicesU32",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 405,
+      "line": 475,
       "community": 1,
       "degree": 14,
       "metadata": {
@@ -4108,7 +4458,7 @@
       "label": "nextSyntheticTextureId",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 427,
+      "line": 497,
       "community": 1,
       "degree": 4,
       "metadata": {
@@ -4120,7 +4470,7 @@
       "label": "nextSyntheticShaderId",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 431,
+      "line": 501,
       "community": 1,
       "degree": 4,
       "metadata": {
@@ -4132,7 +4482,7 @@
       "label": "setPixelStore",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 435,
+      "line": 505,
       "community": 1,
       "degree": 2,
       "metadata": {
@@ -4144,7 +4494,7 @@
       "label": "getUnpackRowLength",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 444,
+      "line": 514,
       "community": 1,
       "degree": 2,
       "metadata": {
@@ -4156,7 +4506,7 @@
       "label": "getUnpackSkipPixels",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 445,
+      "line": 515,
       "community": 1,
       "degree": 2,
       "metadata": {
@@ -4168,7 +4518,7 @@
       "label": "getUnpackSkipRows",
       "type": "method",
       "file": "main/java/com/metalmc/backend/MetalBackend.java",
-      "line": 446,
+      "line": 516,
       "community": 1,
       "degree": 2,
       "metadata": {
@@ -4182,7 +4532,7 @@
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 1,
+      "degree": 2,
       "metadata": {}
     },
     {
@@ -4192,7 +4542,7 @@
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 6,
+      "degree": 7,
       "metadata": {}
     },
     {
@@ -4222,7 +4572,7 @@
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 1,
+      "degree": 3,
       "metadata": {}
     },
     {
@@ -4232,12 +4582,172 @@
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 8,
+      "degree": 11,
       "metadata": {}
     },
     {
       "id": "ref:warn",
       "label": "warn",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 2,
+      "metadata": {}
+    },
+    {
+      "id": "ref:getInteger",
+      "label": "getInteger",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ref:getInstance",
+      "label": "getInstance",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 3,
+      "metadata": {}
+    },
+    {
+      "id": "ref:getOverlay",
+      "label": "getOverlay",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 2,
+      "metadata": {}
+    },
+    {
+      "id": "ref:nanoTime",
+      "label": "nanoTime",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 2,
+      "metadata": {}
+    },
+    {
+      "id": "ref:copyOf",
+      "label": "copyOf",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ref:sort",
+      "label": "sort",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ref:max",
+      "label": "max",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 14,
+      "metadata": {}
+    },
+    {
+      "id": "ref:getSingleplayerServer",
+      "label": "getSingleplayerServer",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ref:getAverageTickTime",
+      "label": "getAverageTickTime",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ref:min",
+      "label": "min",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 3,
+      "metadata": {}
+    },
+    {
+      "id": "ref:getPlatformMXBean",
+      "label": "getPlatformMXBean",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ref:getProcessCpuLoad",
+      "label": "getProcessCpuLoad",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ref:format",
+      "label": "format",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 4,
+      "metadata": {}
+    },
+    {
+      "id": "ref:exit",
+      "label": "exit",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 4,
+      "metadata": {}
+    },
+    {
+      "id": "ref:newKeySet",
+      "label": "newKeySet",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ref:add",
+      "label": "add",
       "type": "reference",
       "file": "",
       "line": 1,
@@ -4336,6 +4846,26 @@
       "metadata": {}
     },
     {
+      "id": "ref:toHexString",
+      "label": "toHexString",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ref:cancel",
+      "label": "cancel",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 115,
+      "metadata": {}
+    },
+    {
       "id": "ref:gatherAndInitializeMods",
       "label": "gatherAndInitializeMods",
       "type": "reference",
@@ -4388,16 +4918,6 @@
     {
       "id": "ref:drawState",
       "label": "drawState",
-      "type": "reference",
-      "file": "",
-      "line": 1,
-      "community": 1,
-      "degree": 2,
-      "metadata": {}
-    },
-    {
-      "id": "ref:format",
-      "label": "format",
       "type": "reference",
       "file": "",
       "line": 1,
@@ -4506,16 +5026,6 @@
       "metadata": {}
     },
     {
-      "id": "ref:cancel",
-      "label": "cancel",
-      "type": "reference",
-      "file": "",
-      "line": 1,
-      "community": 1,
-      "degree": 113,
-      "metadata": {}
-    },
-    {
       "id": "ref:getShader",
       "label": "getShader",
       "type": "reference",
@@ -4532,7 +5042,7 @@
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 26,
+      "degree": 27,
       "metadata": {}
     },
     {
@@ -4666,16 +5176,6 @@
       "metadata": {}
     },
     {
-      "id": "ref:max",
-      "label": "max",
-      "type": "reference",
-      "file": "",
-      "line": 1,
-      "community": 1,
-      "degree": 9,
-      "metadata": {}
-    },
-    {
       "id": "ref:getAsInt",
       "label": "getAsInt",
       "type": "reference",
@@ -4692,7 +5192,7 @@
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 17,
+      "degree": 40,
       "metadata": {}
     },
     {
@@ -4736,13 +5236,13 @@
       "metadata": {}
     },
     {
-      "id": "ref:exit",
-      "label": "exit",
+      "id": "ref:empty",
+      "label": "empty",
       "type": "reference",
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 3,
+      "degree": 1,
       "metadata": {}
     },
     {
@@ -4942,7 +5442,7 @@
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 42,
+      "degree": 44,
       "metadata": {}
     },
     {
@@ -4953,16 +5453,6 @@
       "line": 1,
       "community": 1,
       "degree": 3,
-      "metadata": {}
-    },
-    {
-      "id": "ref:min",
-      "label": "min",
-      "type": "reference",
-      "file": "",
-      "line": 1,
-      "community": 1,
-      "degree": 1,
       "metadata": {}
     },
     {
@@ -5012,7 +5502,7 @@
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 4,
+      "degree": 5,
       "metadata": {}
     },
     {
@@ -5022,7 +5512,7 @@
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 3,
+      "degree": 4,
       "metadata": {}
     },
     {
@@ -5042,7 +5532,27 @@
       "file": "",
       "line": 1,
       "community": 1,
+      "degree": 2,
+      "metadata": {}
+    },
+    {
+      "id": "ref:parseFloat",
+      "label": "parseFloat",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
       "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ref:round",
+      "label": "round",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 2,
       "metadata": {}
     },
     {
@@ -5073,26 +5583,6 @@
       "line": 1,
       "community": 1,
       "degree": 5,
-      "metadata": {}
-    },
-    {
-      "id": "ref:getInstance",
-      "label": "getInstance",
-      "type": "reference",
-      "file": "",
-      "line": 1,
-      "community": 1,
-      "degree": 1,
-      "metadata": {}
-    },
-    {
-      "id": "ref:getOverlay",
-      "label": "getOverlay",
-      "type": "reference",
-      "file": "",
-      "line": 1,
-      "community": 1,
-      "degree": 1,
       "metadata": {}
     },
     {
@@ -5252,7 +5742,7 @@
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 4,
+      "degree": 5,
       "metadata": {}
     },
     {
@@ -5273,6 +5763,16 @@
       "line": 1,
       "community": 1,
       "degree": 1,
+      "metadata": {}
+    },
+    {
+      "id": "ref:getFloatBuffer",
+      "label": "getFloatBuffer",
+      "type": "reference",
+      "file": "",
+      "line": 1,
+      "community": 1,
+      "degree": 5,
       "metadata": {}
     },
     {
@@ -5356,16 +5856,6 @@
       "metadata": {}
     },
     {
-      "id": "ref:getFloatBuffer",
-      "label": "getFloatBuffer",
-      "type": "reference",
-      "file": "",
-      "line": 1,
-      "community": 1,
-      "degree": 3,
-      "metadata": {}
-    },
-    {
       "id": "ref:getShaderGameTime",
       "label": "getShaderGameTime",
       "type": "reference",
@@ -5392,7 +5882,7 @@
       "file": "",
       "line": 1,
       "community": 1,
-      "degree": 1,
+      "degree": 4,
       "metadata": {}
     },
     {
@@ -5562,6 +6052,335 @@
       "type": "defines",
       "provenance": "EXTRACTED",
       "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "target": "pkg:com.metalmc",
+      "type": "belongs_to",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "target": "ext:com.metalmc.backend.MetalBackend",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "target": "ext:net.minecraft.client.Minecraft",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "target": "ext:net.minecraft.server.MinecraftServer",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "target": "ext:java.lang.management.ManagementFactory",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "target": "ext:java.util.Arrays",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java",
+      "target": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder",
+      "target": "ref:getInteger",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder",
+      "target": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.MetalBenchRecorder",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder",
+      "target": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.isEnabled",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder",
+      "target": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.onFrame",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.onFrame",
+      "target": "ref:getInstance",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.onFrame",
+      "target": "ref:getOverlay",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.onFrame",
+      "target": "ref:nanoTime",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.onFrame",
+      "target": "ref:info",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.onFrame",
+      "target": "ref:nanoTime",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.onFrame",
+      "target": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder",
+      "target": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:copyOf",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:sort",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:max",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:max",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:getInstance",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:getSingleplayerServer",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:getAverageTickTime",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:min",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:getPlatformMXBean",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:getProcessCpuLoad",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:info",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:format",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "main/java/com/metalmc/nativebridge/MetalNative.java:MetalNative.shutdown",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.shutdown",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.reportAndExit",
+      "target": "ref:exit",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java",
+      "target": "pkg:com.metalmc",
+      "type": "belongs_to",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java",
+      "target": "ext:org.slf4j.Logger",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java",
+      "target": "ext:org.slf4j.LoggerFactory",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java",
+      "target": "ext:java.util.Set",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java",
+      "target": "ext:java.util.concurrent.ConcurrentHashMap",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java",
+      "target": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard",
+      "target": "ref:getLogger",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard",
+      "target": "ref:getBoolean",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard",
+      "target": "ref:newKeySet",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard",
+      "target": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard.MetalStrictGuard",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard",
+      "target": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard.isEnabled",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard",
+      "target": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard.warnOnce",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard.warnOnce",
+      "target": "ref:add",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard.warnOnce",
+      "target": "ref:warn",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
     },
     {
       "source": "main/java/com/metalmc/nativebridge/MetalNative.java",
@@ -5975,6 +6794,195 @@
       "type": "defines",
       "provenance": "EXTRACTED",
       "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "target": "pkg:com.metalmc.mixin",
+      "type": "belongs_to",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "target": "ext:com.metalmc.MetalMCMod",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "target": "ext:com.metalmc.MetalStrictGuard",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.Mixin",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.Shadow",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.injection.At",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.injection.Inject",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.injection.callback.CallbackInfo",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java",
+      "target": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java:GlStateManagerBooleanStateMixin",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java:GlStateManagerBooleanStateMixin",
+      "target": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java:GlStateManagerBooleanStateMixin.metalmc$skipBooleanState",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java:GlStateManagerBooleanStateMixin.metalmc$skipBooleanState",
+      "target": "main/java/com/metalmc/MetalMCMod.java:MetalMCMod.isMacOS",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java:GlStateManagerBooleanStateMixin.metalmc$skipBooleanState",
+      "target": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard.warnOnce",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java:GlStateManagerBooleanStateMixin.metalmc$skipBooleanState",
+      "target": "ref:toHexString",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlStateManagerBooleanStateMixin.java:GlStateManagerBooleanStateMixin.metalmc$skipBooleanState",
+      "target": "ref:cancel",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "target": "pkg:com.metalmc.mixin",
+      "type": "belongs_to",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "target": "ext:com.metalmc.MetalMCMod",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "target": "ext:com.metalmc.MetalStrictGuard",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "target": "ext:com.mojang.blaze3d.platform.GlDebug",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.Mixin",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.injection.At",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.injection.Inject",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.injection.callback.CallbackInfo",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java",
+      "target": "main/java/com/metalmc/mixin/GlDebugMixin.java:GlDebugMixin",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java:GlDebugMixin",
+      "target": "main/java/com/metalmc/mixin/GlDebugMixin.java:GlDebugMixin.metalmc$skipEnableDebugCallback",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java:GlDebugMixin.metalmc$skipEnableDebugCallback",
+      "target": "main/java/com/metalmc/MetalMCMod.java:MetalMCMod.isMacOS",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java:GlDebugMixin.metalmc$skipEnableDebugCallback",
+      "target": "main/java/com/metalmc/MetalStrictGuard.java:MetalStrictGuard.warnOnce",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/GlDebugMixin.java:GlDebugMixin.metalmc$skipEnableDebugCallback",
+      "target": "ref:cancel",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
     },
     {
       "source": "main/java/com/metalmc/mixin/ClientModLoaderMixin.java",
@@ -7896,6 +8904,13 @@
     },
     {
       "source": "main/java/com/metalmc/mixin/WindowMixin.java:WindowMixin.metalmc$openglBenchTick",
+      "target": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.onFrame",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/WindowMixin.java:WindowMixin.metalmc$openglBenchTick",
       "target": "ref:info",
       "type": "calls",
       "provenance": "EXTRACTED",
@@ -8009,6 +9024,97 @@
     {
       "source": "main/java/com/metalmc/mixin/VertexFormatMixin.java:VertexFormatMixin.metalmc$skipClearBufferState",
       "target": "ref:cancel",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "target": "pkg:com.metalmc.mixin",
+      "type": "belongs_to",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "target": "ext:com.metalmc.MetalMCMod",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "target": "ext:com.mojang.blaze3d.systems.TimerQuery",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.Mixin",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.injection.At",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.injection.Inject",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "target": "ext:org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "target": "ext:java.util.Optional",
+      "type": "imports",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java",
+      "target": "main/java/com/metalmc/mixin/TimerQueryMixin.java:TimerQueryMixin",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java:TimerQueryMixin",
+      "target": "main/java/com/metalmc/mixin/TimerQueryMixin.java:TimerQueryMixin.metalmc$disableTimerQuery",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java:TimerQueryMixin.metalmc$disableTimerQuery",
+      "target": "main/java/com/metalmc/MetalMCMod.java:MetalMCMod.isMacOS",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java:TimerQueryMixin.metalmc$disableTimerQuery",
+      "target": "ref:setReturnValue",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/mixin/TimerQueryMixin.java:TimerQueryMixin.metalmc$disableTimerQuery",
+      "target": "ref:empty",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
@@ -12124,6 +13230,20 @@
     },
     {
       "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.parseRenderScale",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:getBoolean",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getProperty",
       "type": "calls",
       "provenance": "EXTRACTED",
@@ -12180,6 +13300,111 @@
     },
     {
       "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.parseRenderScale",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.parseRenderScale",
+      "target": "ref:getProperty",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.parseRenderScale",
+      "target": "ref:getenv",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.parseRenderScale",
+      "target": "ref:isBlank",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.parseRenderScale",
+      "target": "ref:parseFloat",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.parseRenderScale",
+      "target": "ref:trim",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.parseRenderScale",
+      "target": "ref:max",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.parseRenderScale",
+      "target": "ref:min",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getRenderScale",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledWidth",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledWidth",
+      "target": "ref:max",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledWidth",
+      "target": "ref:round",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledHeight",
+      "type": "defines",
+      "provenance": "EXTRACTED",
+      "confidence_score": 1.0
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledHeight",
+      "target": "ref:max",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledHeight",
+      "target": "ref:round",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.initializeForWindow",
       "type": "defines",
       "provenance": "EXTRACTED",
@@ -12219,6 +13444,20 @@
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.initializeForWindow",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledWidth",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.initializeForWindow",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledHeight",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
     },
     {
       "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.initializeForWindow",
@@ -12362,6 +13601,20 @@
     },
     {
       "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.onResize",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledWidth",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.onResize",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.getScaledHeight",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.onResize",
       "target": "main/java/com/metalmc/nativebridge/MetalNative.java:MetalNative.resize",
       "type": "calls",
       "provenance": "INFERRED",
@@ -12499,6 +13752,13 @@
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.endFrameAndBeginNext",
+      "target": "main/java/com/metalmc/MetalBenchRecorder.java:MetalBenchRecorder.onFrame",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
     },
     {
       "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.endFrameAndBeginNext",
@@ -13027,622 +14287,867 @@
     },
     {
       "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "type": "calls",
+      "provenance": "INFERRED",
+      "confidence_score": 0.75
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:getFloatBuffer",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:put",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getModelViewMatrix",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:getFloatBuffer",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:put",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getProjectionMatrix",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:get",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
-      "target": "ref:get",
-      "type": "calls",
-      "provenance": "EXTRACTED",
-      "confidence_score": 0.85
-    },
-    {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getShaderColor",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getShaderFogColor",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getShaderFogStart",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getShaderFogEnd",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getShaderFogShape",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getIndex",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.resolveAlphaCutoff",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getFloatBuffer",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:get",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:get",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:get",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getFloatBuffer",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:get",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:get",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:get",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getShaderGameTime",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getFloatBuffer",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:get",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:get",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:get",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:put",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getTextureMatrix",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:get",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:getShaderTexture",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.setActiveTextureUnit",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/nativebridge/MetalNative.java:MetalNative.bindTexture",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.bindTexture",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/nativebridge/MetalNative.java:MetalNative.bindTexture",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.bindTexture",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:getName",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:info",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:format",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:get",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:getShaderTexture",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:getShaderTexture",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
+      "target": "ref:getShaderTexture",
+      "type": "calls",
+      "provenance": "EXTRACTED",
+      "confidence_score": 0.85
+    },
+    {
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/nativebridge/MetalNative.java:MetalNative.setUniforms",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "ref:setPipelineState",
       "type": "calls",
       "provenance": "EXTRACTED",
       "confidence_score": 0.85
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.getBlendSrcRgb",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.getBlendDstRgb",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.getBlendSrcAlpha",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.getBlendDstAlpha",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.isBlendEnabled",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.isDepthTest",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.isDepthWrite",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.getDepthFunc",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.isCullEnabled",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.getColorMask",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/nativebridge/MetalNative.java:MetalNative.setExtraRenderState",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.getBlendOp",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.isPolygonOffsetEnabled",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.getPolygonOffsetFactor",
       "type": "calls",
       "provenance": "INFERRED",
       "confidence_score": 0.75
     },
     {
-      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend.syncUniformsAndState",
+      "source": "main/java/com/metalmc/backend/MetalBackend.java:MetalBackend",
       "target": "main/java/com/metalmc/backend/MetalState.java:MetalState.getPolygonOffsetUnits",
       "type": "calls",
       "provenance": "INFERRED",

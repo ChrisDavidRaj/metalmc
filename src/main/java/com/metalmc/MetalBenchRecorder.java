@@ -1,6 +1,6 @@
 package com.metalmc;
 
-import com.metalmc.backend.MetalBackend;
+import com.metalmc.render.MRenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
 
@@ -112,7 +112,7 @@ public final class MetalBenchRecorder {
                 backendName, n, elapsedSec, avgFps, onePctLowFps, peakFps, avgMs, serverTps, cpuPct
             )
         );
-        MetalBackend.shutdown();
+        MRenderSystem.shutdown();
         System.exit(0);
     }
 }

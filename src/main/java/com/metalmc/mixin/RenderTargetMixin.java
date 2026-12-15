@@ -1,9 +1,8 @@
 package com.metalmc.mixin;
 
 import com.metalmc.MetalMCMod;
-import com.metalmc.backend.MetalBackend;
-import com.metalmc.backend.MetalState;
 import com.metalmc.nativebridge.MetalNative;
+import com.metalmc.render.MRenderSystem;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,13 +26,22 @@ public abstract class RenderTargetMixin {
     @Inject(method = "createBuffers", at = @At("HEAD"), cancellable = true)
     private void metalmc$createBuffers(int w, int h, boolean clearError, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
-        long ctx = MetalBackend.getContext();
         this.width = w;
         this.height = h;
         this.viewWidth = w;
         this.viewHeight = h;
+        if ((Object) this instanceof com.mojang.blaze3d.pipeline.MainTarget) {
+            this.frameBufferId = 0;
+            this.colorTextureId = 0;
+            this.depthBufferId = 0;
+            MRenderSystem.registerFboDepth(0, true);
+            ci.cancel();
+            return;
+        }
+        long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
             this.frameBufferId = MetalNative.createRenderTarget(ctx, w, h, this.useDepth);
+            MRenderSystem.registerFboDepth(this.frameBufferId, this.useDepth);
             this.colorTextureId = MetalNative.getRenderTargetColorTexId(ctx, this.frameBufferId);
             this.depthBufferId = this.useDepth ? this.frameBufferId : -1;
         }
@@ -43,8 +51,16 @@ public abstract class RenderTargetMixin {
     @Inject(method = "destroyBuffers", at = @At("HEAD"), cancellable = true)
     private void metalmc$destroyBuffers(CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
-        long ctx = MetalBackend.getContext();
+        if ((Object) this instanceof com.mojang.blaze3d.pipeline.MainTarget) {
+            this.frameBufferId = 0;
+            this.colorTextureId = 0;
+            this.depthBufferId = 0;
+            ci.cancel();
+            return;
+        }
+        long ctx = MRenderSystem.ctx();
         if (ctx != 0L && this.frameBufferId > 0) {
+            MRenderSystem.unregisterFbo(this.frameBufferId);
             MetalNative.deleteRenderTarget(ctx, this.frameBufferId);
         }
         this.frameBufferId = -1;
@@ -56,12 +72,15 @@ public abstract class RenderTargetMixin {
     @Inject(method = "_bindWrite", at = @At("HEAD"), cancellable = true)
     private void metalmc$bindWrite(boolean setViewport, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
-        long ctx = MetalBackend.getContext();
-        if (ctx != 0L && this.frameBufferId > 0) {
-            MetalState.setBoundFboId(this.frameBufferId);
+        long ctx = MRenderSystem.ctx();
+        if (ctx != 0L && this.frameBufferId >= 0) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
+            MRenderSystem.setBoundFboId(this.frameBufferId);
             MetalNative.bindRenderTarget(ctx, this.frameBufferId);
             if (setViewport) {
-                MetalNative.setViewport(ctx, 0, 0, this.viewWidth, this.viewHeight);
+                int vw = (this.frameBufferId == 0) ? MRenderSystem.getScaledWidth() : this.viewWidth;
+                int vh = (this.frameBufferId == 0) ? MRenderSystem.getScaledHeight() : this.viewHeight;
+                MetalNative.setViewport(ctx, 0, 0, vw, vh);
             }
         }
         ci.cancel();
@@ -70,9 +89,10 @@ public abstract class RenderTargetMixin {
     @Inject(method = "unbindWrite", at = @At("HEAD"), cancellable = true)
     private void metalmc$unbindWrite(CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
-        long ctx = MetalBackend.getContext();
+        long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
-            MetalState.setBoundFboId(0);
+            com.metalmc.render.MCommandEncoder.flush(ctx);
+            MRenderSystem.setBoundFboId(0);
             MetalNative.bindRenderTarget(ctx, 0);
         }
         ci.cancel();
@@ -81,10 +101,9 @@ public abstract class RenderTargetMixin {
     @Inject(method = "bindRead", at = @At("HEAD"), cancellable = true)
     private void metalmc$bindRead(CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
-        long ctx = MetalBackend.getContext();
-        if (ctx != 0L && this.colorTextureId > 0) {
-            MetalState.bindTexture(this.colorTextureId);
-            MetalNative.bindTexture(ctx, MetalState.getActiveTextureUnit(), this.colorTextureId);
+        if (this.colorTextureId > 0) {
+            int unit = com.metalmc.texture.MTextureSelector.getActiveUnit();
+            com.metalmc.texture.MTextureSelector.bindId(unit, this.colorTextureId);
         }
         ci.cancel();
     }
@@ -92,21 +111,23 @@ public abstract class RenderTargetMixin {
     @Inject(method = "unbindRead", at = @At("HEAD"), cancellable = true)
     private void metalmc$unbindRead(CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
-        long ctx = MetalBackend.getContext();
-        if (ctx != 0L) {
-            MetalState.bindTexture(0);
-            MetalNative.bindTexture(ctx, MetalState.getActiveTextureUnit(), 0);
-        }
+        int unit = com.metalmc.texture.MTextureSelector.getActiveUnit();
+        com.metalmc.texture.MTextureSelector.bindId(unit, 0);
         ci.cancel();
     }
 
     @Inject(method = "clear", at = @At("HEAD"), cancellable = true)
     private void metalmc$clear(boolean clearError, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
-        MetalState.setClearColor(this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3]);
-        long ctx = MetalBackend.getContext();
-        if (ctx != 0L && this.frameBufferId > 0) {
-            MetalNative.clearRenderTarget(ctx, this.frameBufferId, this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3], 1.0f, 0x4100);
+        MRenderSystem.setClearColor(this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3]);
+        long ctx = MRenderSystem.ctx();
+        if (ctx != 0L && this.frameBufferId >= 0) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
+            MetalNative.clearRenderTarget(
+                ctx, this.frameBufferId,
+                this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3],
+                1.0f, com.metalmc.render.MClearMask.COLOR | com.metalmc.render.MClearMask.DEPTH
+            );
         }
         ci.cancel();
     }
@@ -114,21 +135,25 @@ public abstract class RenderTargetMixin {
     @Inject(method = "_blitToScreen", at = @At("HEAD"), cancellable = true)
     private void metalmc$blitToScreen(int w, int h, boolean disableBlend, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
-        long ctx = MetalBackend.getContext();
+        long ctx = MRenderSystem.ctx();
         if (ctx != 0L && this.frameBufferId > 0) {
-            MetalNative.blitRenderTargetToScreen(ctx, this.frameBufferId, w, h);
-            MetalState.setBoundFboId(0);
+            com.metalmc.render.MCommandEncoder.flush(ctx);
+            MetalNative.blitRenderTargetToScreen(
+                ctx, this.frameBufferId,
+                MRenderSystem.getScaledWidth(), MRenderSystem.getScaledHeight(),
+                disableBlend
+            );
         }
+        MRenderSystem.setBoundFboId(0);
         ci.cancel();
     }
 
     @Inject(method = "setFilterMode", at = @At("HEAD"), cancellable = true)
     private void metalmc$setFilterMode(int mode, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
-        long ctx = MetalBackend.getContext();
+        long ctx = MRenderSystem.ctx();
         if (ctx != 0L && this.colorTextureId > 0) {
-            MetalNative.setTextureParam(ctx, this.colorTextureId, 10241, mode);
-            MetalNative.setTextureParam(ctx, this.colorTextureId, 10240, mode);
+            MetalNative.setTextureSampler(ctx, this.colorTextureId, mode == 9729, true, false);
         }
         ci.cancel();
     }
@@ -141,9 +166,13 @@ public abstract class RenderTargetMixin {
     @Inject(method = "copyDepthFrom", at = @At("HEAD"), cancellable = true)
     private void metalmc$copyDepth(RenderTarget other, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
-        long ctx = MetalBackend.getContext();
+        long ctx = MRenderSystem.ctx();
         if (ctx != 0L && other != null && other.frameBufferId > 0 && this.frameBufferId > 0) {
-            MetalNative.blitFramebuffer(ctx, other.frameBufferId, this.frameBufferId, 0, 0, other.width, other.height, 0, 0, this.width, this.height, 0x0100, false);
+            MetalNative.blitFramebuffer(
+                ctx, other.frameBufferId, this.frameBufferId,
+                0, 0, other.width, other.height, 0, 0, this.width, this.height,
+                com.metalmc.render.MClearMask.DEPTH, false
+            );
         }
         ci.cancel();
     }
