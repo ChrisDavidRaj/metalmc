@@ -19,7 +19,10 @@ public abstract class LevelChunkMixin {
     @Inject(method = "setBlockState", at = @At("RETURN"))
     private void metalmc$onBlockStateChanged(BlockPos pos, BlockState state, boolean isMoving, CallbackInfoReturnable<BlockState> cir) {
         if (MetalMCMod.isMacOS() && cir.getReturnValue() != null && pos != null) {
-            MWorldRenderer.onBlockChanged(pos);
+            MWorldRenderer wr = MWorldRenderer.getInstance();
+            if (wr != null) {
+                wr.onBlockChanged(pos);
+            }
         }
     }
 }

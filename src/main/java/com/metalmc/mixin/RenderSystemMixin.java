@@ -29,6 +29,7 @@ public final class RenderSystemMixin {
     @Shadow private static FogShape shaderFogShape;
     @Shadow private static float shaderGameTime;
     @Shadow private static float shaderGlintAlpha;
+    @Shadow private static float shaderLineWidth;
     @Shadow private static Vector3f[] shaderLightDirections;
     @Shadow private static int[] shaderTextures;
 
@@ -141,6 +142,13 @@ public final class RenderSystemMixin {
     private static void metalmc$onSetShaderGlintAlpha(float alpha, CallbackInfo ci) {
         if (MetalMCMod.isMacOS() && RenderSystem.isOnRenderThreadOrInit()) {
             MRenderSystem.setShaderGlintAlpha(shaderGlintAlpha);
+        }
+    }
+
+    @Inject(method = "lineWidth", at = @At("RETURN"))
+    private static void metalmc$onLineWidth(float width, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS() && RenderSystem.isOnRenderThreadOrInit()) {
+            MRenderSystem.setShaderLineWidth(shaderLineWidth);
         }
     }
 

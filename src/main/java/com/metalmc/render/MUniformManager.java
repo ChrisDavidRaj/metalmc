@@ -62,16 +62,24 @@ public final class MUniformManager {
     }
 
     public static void setFogMapped(com.metalmc.memory.MappedBuffer fogColorBuf, float fogStart, float fogEnd, int fogShape) {
+        setFogMapped(fogColorBuf, fogStart, fogEnd, fogShape, 1.0f);
+    }
+
+    public static void setFogMapped(com.metalmc.memory.MappedBuffer fogColorBuf, float fogStart, float fogEnd, int fogShape, float lineWidth) {
         if (fogColorBuf != null) {
             fogColorBuf.copyTo(MemoryUtil.memAddress(GLOBAL_BUF) + 64L, 16);
         }
         GLOBAL_FLOATS.put(20, fogStart);
         GLOBAL_FLOATS.put(21, fogEnd);
         GLOBAL_FLOATS.put(22, (float) fogShape);
-        GLOBAL_FLOATS.put(23, 0.0f);
+        GLOBAL_FLOATS.put(23, lineWidth);
     }
 
     public static void setFog(float[] fogColor, float fogStart, float fogEnd, int fogShape) {
+        setFog(fogColor, fogStart, fogEnd, fogShape, 1.0f);
+    }
+
+    public static void setFog(float[] fogColor, float fogStart, float fogEnd, int fogShape, float lineWidth) {
         if (fogColor != null && fogColor.length >= 4) {
             GLOBAL_FLOATS.put(16, fogColor[0]);
             GLOBAL_FLOATS.put(17, fogColor[1]);
@@ -81,7 +89,7 @@ public final class MUniformManager {
         GLOBAL_FLOATS.put(20, fogStart);
         GLOBAL_FLOATS.put(21, fogEnd);
         GLOBAL_FLOATS.put(22, (float) fogShape);
-        GLOBAL_FLOATS.put(23, 0.0f);
+        GLOBAL_FLOATS.put(23, lineWidth);
     }
 
     public static void setLightsMapped(com.metalmc.memory.MappedBuffer l0, com.metalmc.memory.MappedBuffer l1) {

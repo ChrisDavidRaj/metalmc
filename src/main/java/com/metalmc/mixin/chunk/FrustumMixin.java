@@ -26,4 +26,13 @@ public abstract class FrustumMixin implements MWorldRenderer.FrustumAccess {
             (float) (maxX - this.camX), (float) (maxY - this.camY), (float) (maxZ - this.camZ)
         );
     }
+
+    @Unique
+    @Override
+    public int metalmc$intersectAab(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+        return this.intersection.intersectAab(
+            (float) (minX - this.camX), (float) (minY - this.camY), (float) (minZ - this.camZ),
+            (float) (maxX - this.camX), (float) (maxY - this.camY), (float) (maxZ - this.camZ)
+        );
+    }
 }

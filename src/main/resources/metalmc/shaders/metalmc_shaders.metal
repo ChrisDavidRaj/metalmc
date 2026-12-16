@@ -7,7 +7,7 @@ constant int FLAG_LIGHTMAP = 1 << 1;
 struct GlobalUniforms {
     float4x4 projMat;       // 64B
     float4 fogColor;        // 16B
-    float4 fogParams;       // 16B (x: fogStart, y: fogEnd, z: fogShape, w: unused)
+    float4 fogParams;       // 16B (x: fogStart, y: fogEnd, z: fogShape, w: lineWidth)
     float4 light0Dir;       // 16B
     float4 light1Dir;       // 16B
     float4 screenAndTime;   // 16B (x: width, y: height, z: gameTime, w: glintAlpha)
@@ -292,7 +292,10 @@ fragment float4 fs_terrain(
     if (d.drawParams.x > 0.0 && texColor.a < d.drawParams.x) discard_fragment();
     float4 lightColor = tex2.sample(samp2, in.uv2);
     float4 color = texColor * in.color * lightColor;
-    return applyLinearFog(color, in.vertexDistance, g);
+    if ((int(d.drawParams.y) & FLAG_FOG) != 0) {
+        color = applyLinearFog(color, in.vertexDistance, g);
+    }
+    return color;
 }
 
 // ---------------------------------------------------------------------------
@@ -307,9 +310,11 @@ vertex MCVertexOut vs_entity(
     float4 viewPos = d.modelViewMat * float4(in.position, 1.0);
     out.position = d.mvpMat * float4(in.position, 1.0);
 
-    float3 n = transformNormalView(d.modelViewMat, in.normal);
-    float light0 = max(0.0, dot(normalize(g.light0Dir.xyz), n));
-    float light1 = max(0.0, dot(normalize(g.light1Dir.xyz), n));
+    float3 n = length_squared(in.normal) > 1e-12f ? normalize(in.normal) : float3(0.0, 1.0, 0.0);
+    float3 l0 = length_squared(g.light0Dir.xyz) > 1e-12f ? normalize(g.light0Dir.xyz) : float3(0.2, 1.0, -0.7);
+    float3 l1 = length_squared(g.light1Dir.xyz) > 1e-12f ? normalize(g.light1Dir.xyz) : float3(-0.2, 1.0, 0.7);
+    float light0 = max(0.0, dot(l0, n));
+    float light1 = max(0.0, dot(l1, n));
     float lightAccum = min(1.0, (light0 + light1) * 0.6 + 0.4);
 
     out.color = float4(in.color.rgb * lightAccum, in.color.a) * d.colorModulator;
@@ -335,11 +340,15 @@ fragment float4 fs_entity(
 ) {
     float4 texColor = tex0.sample(samp0, in.uv0);
     if (d.drawParams.x > 0.0 && texColor.a < d.drawParams.x) discard_fragment();
-    float4 lightColor = tex2.sample(samp2, in.uv2);
+    float4 color = texColor * in.color;
     float4 overlayColor = tex1.sample(samp1, in.uv1);
-    float4 color = texColor * in.color * lightColor;
     color.rgb = mix(overlayColor.rgb, color.rgb, overlayColor.a);
-    return applyLinearFog(color, in.vertexDistance, g);
+    float4 lightColor = tex2.sample(samp2, in.uv2);
+    color *= lightColor;
+    if ((int(d.drawParams.y) & FLAG_FOG) != 0) {
+        color = applyLinearFog(color, in.vertexDistance, g);
+    }
+    return color;
 }
 
 // ---------------------------------------------------------------------------
@@ -452,7 +461,10 @@ fragment float4 fs_particle(
     float4 col = tex0.sample(samp0, in.uv0) * in.color * tex2.sample(samp2, in.uv2);
     float cutoff = d.drawParams.x > 0.0 ? d.drawParams.x : 0.1;
     if (col.a < cutoff) discard_fragment();
-    return applyLinearFog(col, in.vertexDistance, g);
+    if ((int(d.drawParams.y) & FLAG_FOG) != 0) {
+        col = applyLinearFog(col, in.vertexDistance, g);
+    }
+    return col;
 }
 
 // ---------------------------------------------------------------------------
@@ -550,7 +562,10 @@ fragment float4 fs_clouds(
     float4 col = tex0.sample(samp0, in.uv0) * in.color;
     float cutoff = d.drawParams.x > 0.0 ? d.drawParams.x : 0.1;
     if (col.a < cutoff) discard_fragment();
-    return applyLinearFog(col, in.vertexDistance, g);
+    if ((int(d.drawParams.y) & FLAG_FOG) != 0) {
+        col = applyLinearFog(col, in.vertexDistance, g);
+    }
+    return col;
 }
 
 // ---------------------------------------------------------------------------
@@ -564,15 +579,35 @@ vertex MCVertexOut vs_lines(
 ) {
     MCVertexOut out;
     const float VIEW_SHRINK = 1.0 - (1.0 / 256.0);
-    float4 linePosStart = d.mvpMat * float4(in.position, 1.0);
-    float4 linePosEnd   = d.mvpMat * float4(in.position + in.normal, 1.0);
+    float4 viewStart = d.modelViewMat * float4(in.position, 1.0);
+    float4 viewEnd   = d.modelViewMat * float4(in.position + in.normal, 1.0);
+    viewStart.xyz *= VIEW_SHRINK;
+    viewEnd.xyz   *= VIEW_SHRINK;
+
+    const float NEAR_Z = -0.05f;
+    if (viewStart.z > NEAR_Z && viewEnd.z < NEAR_Z) {
+        float t = (NEAR_Z - viewStart.z) / (viewEnd.z - viewStart.z);
+        viewStart.xyz = mix(viewStart.xyz, viewEnd.xyz, t);
+    } else if (viewEnd.z > NEAR_Z && viewStart.z < NEAR_Z) {
+        float t = (NEAR_Z - viewEnd.z) / (viewStart.z - viewEnd.z);
+        viewEnd.xyz = mix(viewEnd.xyz, viewStart.xyz, t);
+    }
+
+    float4 linePosStart = g.projMat * viewStart;
+    float4 linePosEnd   = g.projMat * viewEnd;
+    float w1 = abs(linePosStart.w) > 1e-4f ? linePosStart.w : (linePosStart.w >= 0.0f ? 1e-4f : -1e-4f);
+    float w2 = abs(linePosEnd.w) > 1e-4f ? linePosEnd.w : (linePosEnd.w >= 0.0f ? 1e-4f : -1e-4f);
 
     float2 screenSize = max(g.screenAndTime.xy, float2(1.0));
-    float3 ndc1 = linePosStart.xyz / linePosStart.w;
-    float3 ndc2 = linePosEnd.xyz / linePosEnd.w;
+    float3 ndc1 = linePosStart.xyz / w1;
+    float3 ndc2 = linePosEnd.xyz / w2;
 
-    float2 lineScreenDirection = normalize((ndc2.xy - ndc1.xy) * screenSize);
-    float2 lineOffset = float2(-lineScreenDirection.y, lineScreenDirection.x) * 2.0 / screenSize;
+    float2 screenDelta = (ndc2.xy - ndc1.xy) * screenSize;
+    float2 lineScreenDirection = length_squared(screenDelta) > 1e-8f
+        ? normalize(screenDelta)
+        : float2(1.0, 0.0);
+    float lineWidth = max(1.0f, g.fogParams.w);
+    float2 lineOffset = float2(-lineScreenDirection.y, lineScreenDirection.x) * lineWidth / screenSize;
     if (lineOffset.x < 0.0) {
         lineOffset *= -1.0;
     }
@@ -583,14 +618,13 @@ vertex MCVertexOut vs_lines(
     } else {
         pos.xy -= lineOffset * pos.w;
     }
-    pos.xyz *= VIEW_SHRINK;
 
     out.position = pos;
     out.color = in.color * d.colorModulator;
     out.uv0 = float2(0.0);
     out.uv1 = float2(0.0);
     out.uv2 = float2(1.0);
-    out.vertexDistance = fogDistance((d.modelViewMat * float4(in.position, 1.0)).xyz, int(g.fogParams.z));
+    out.vertexDistance = fogDistance(viewStart.xyz, int(g.fogParams.z));
     out.normal = in.normal;
     out.texProj0 = float4(0.0);
     return out;
@@ -603,7 +637,10 @@ fragment float4 fs_lines(
 ) {
     float4 col = in.color;
     if (d.drawParams.x > 0.0 && col.a < d.drawParams.x) discard_fragment();
-    return applyLinearFog(col, in.vertexDistance, g);
+    if ((int(d.drawParams.y) & FLAG_FOG) != 0) {
+        col = applyLinearFog(col, in.vertexDistance, g);
+    }
+    return col;
 }
 
 // ---------------------------------------------------------------------------

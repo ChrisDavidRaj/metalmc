@@ -1,0 +1,5 @@
+{
+  "name": "MetalMC Workbench",
+  "description": "Interactive architecture workbench, Direct Metal 2.4 pipeline simulator, benchmark suite, and live source explorer for the MetalMC Minecraft Forge mod.",
+  "requestFramePermissions": []
+}

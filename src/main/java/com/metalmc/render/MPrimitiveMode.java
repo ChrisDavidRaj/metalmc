@@ -17,7 +17,8 @@ public final class MPrimitiveMode {
     public static int fromMcMode(VertexFormat.Mode mode) {
         if (mode == null) return TRIANGLES;
         return switch (mode) {
-            case LINES, DEBUG_LINES -> LINES;
+            case LINES -> TRIANGLES;
+            case DEBUG_LINES -> LINES;
             case LINE_STRIP, DEBUG_LINE_STRIP -> LINE_STRIP;
             case TRIANGLE_STRIP -> TRIANGLE_STRIP;
             case QUADS -> QUADS;

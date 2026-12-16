@@ -55,4 +55,54 @@ public final class GL11Mixin {
     private static void metalmc$glDisable(int target, CallbackInfo ci) {
         if (MetalMCMod.isMacOS()) ci.cancel();
     }
+
+    @Inject(method = "glViewport(IIII)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glViewport(int x, int y, int w, int h, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
+    @Inject(method = "glScissor(IIII)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glScissor(int x, int y, int w, int h, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
+    @Inject(method = "glClear(I)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glClear(int mask, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
+    @Inject(method = "glClearColor(FFFF)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glClearColor(float r, float g, float b, float a, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
+    @Inject(method = "glBlendFunc(II)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glBlendFunc(int sfactor, int dfactor, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
+    @Inject(method = "glDepthMask(Z)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glDepthMask(boolean flag, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
+    @Inject(method = "glDepthFunc(I)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glDepthFunc(int func, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
+    @Inject(method = "glColorMask(ZZZZ)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glColorMask(boolean r, boolean g, boolean b, boolean a, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
+    @Inject(method = "glDrawArrays(III)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glDrawArrays(int mode, int first, int count, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
+    @Inject(method = "glDrawElements(IIIJ)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glDrawElements(int mode, int count, int type, long indices, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
 }

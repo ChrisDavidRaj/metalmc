@@ -49,6 +49,9 @@ public final class MetalNative {
     public static native void queueBufferDelete(long ctx, int bufId);
     public static native int createAreaBuffer(long ctx, int sizeBytes);
     public static native void uploadAreaSubRange(long ctx, int bufHandle, int byteOffset, ByteBuffer src, int sizeBytes);
+    public static native void copyBufferRange(long ctx, int srcBuf, int srcOff, int dstBuf, int dstOff, int sizeBytes);
+    public static native void getStats(long ctx, long[] outStats);
+    public static native String getDeviceName(long ctx);
     public static native long createPipeline(long ctx, int shaderId, int vertexFormatId, int blendBits, int colorMask, int colorFmt, int depthFmt);
     public static native long getDepthStencilState(long ctx, boolean depthTest, boolean depthWrite, int compareFunc);
     public static native void bindPipelineState(long ctx, long psoHandle, long depthStencilHandle, boolean cullEnabled, boolean polyOffsetEnabled, float polyFactor, float polyUnits);

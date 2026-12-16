@@ -82,6 +82,7 @@ public final class MRenderSystem {
     private static int fogShape = 0;
     private static float gameTime = 0.0f;
     private static float glintAlpha = 1.0f;
+    private static float lineWidth = 1.0f;
     private static float alphaCutout = 0.0f;
     private static float worldDarken = 0.0f;
     private static boolean guiRenderPass = true;
@@ -351,8 +352,8 @@ public final class MRenderSystem {
         resetFrameCache();
         MPipelineCache.clear();
         MDepthStencilCache.clear();
-        MDrawer.resetSharedIbos();
-        com.metalmc.world.SectionBuilder.clearPending();
+        MDrawer.destroySharedIbos(ctx);
+        com.metalmc.world.MWorldRenderer.shutdown(ctx);
         com.metalmc.world.TerrainVertexFormat.reset();
         FBO_DEPTH.clear();
         com.metalmc.texture.MTextureManager.clear();
@@ -450,6 +451,13 @@ public final class MRenderSystem {
         glintAlpha = alpha;
         globalUniformDirty = true;
     }
+
+    public static void setShaderLineWidth(float width) {
+        lineWidth = Math.max(1.0f, width);
+        globalUniformDirty = true;
+    }
+
+    public static float getShaderLineWidth() { return lineWidth; }
 
     public static void setAlphaCutout(float cutoff) {
         alphaCutout = cutoff;
@@ -618,10 +626,13 @@ public final class MRenderSystem {
         }
 
         float cutoff = (pipeline != null) ? pipeline.alphaCutoff() : alphaCutout;
-        float flags  = (pipeline != null) ? (float) pipeline.shaderFlags() : 0.0f;
-        MUniformManager.setDrawColorMappedAndParams(shaderColor, cutoff, flags, glintAlpha, worldDarken);
+        int rawFlags = (pipeline != null) ? pipeline.shaderFlags() : 0;
+        if (guiRenderPass) {
+            rawFlags &= ~MShaderProgram.FLAG_FOG;
+        }
+        MUniformManager.setDrawColorMappedAndParams(shaderColor, cutoff, (float) rawFlags, glintAlpha, worldDarken);
         MUniformManager.setDrawTextureMapped(textureMatrix);
-        MUniformManager.setFogMapped(shaderFogColor, fogStart, fogEnd, fogShape);
+        MUniformManager.setFogMapped(shaderFogColor, fogStart, fogEnd, fogShape, lineWidth);
         MUniformManager.setLightsMapped(lightDirection0, lightDirection1);
         MUniformManager.setScreenAndTime((float) screenW, (float) screenH, gameTime, glintAlpha);
         globalUniformDirty = false;

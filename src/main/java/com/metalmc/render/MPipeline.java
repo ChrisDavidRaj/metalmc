@@ -114,15 +114,21 @@ public final class MPipeline {
                 cutoff = 0.1f;
                 lightmap = true;
                 fog = !name.contains("see_through");
+            } else if (name.contains("entity_shadow")) {
+                prog = MShaderProgram.POSITION_TEX_COLOR;
+                fog = true;
             } else if (name.contains("eyes") || name.contains("beacon_beam") || name.contains("energy_swirl")
-                    || name.contains("leash") || name.contains("entity_alpha") || name.contains("crumbling")) {
+                    || name.contains("leash") || name.contains("entity_alpha") || name.contains("crumbling")
+                    || name.contains("emissive")) {
                 prog = MShaderProgram.ENTITY_EMISSIVE;
-                lightmap = name.contains("leash") || name.contains("crumbling");
+                lightmap = name.contains("leash") || name.contains("crumbling") || name.contains("emissive");
+                overlay = name.contains("emissive");
                 fog = !name.contains("eyes");
-                if (name.contains("entity_alpha") || name.contains("crumbling") || name.contains("energy_swirl")) {
+                if (name.contains("entity_alpha") || name.contains("crumbling") || name.contains("energy_swirl") || name.contains("emissive")) {
                     cutoff = 0.1f;
                 }
-            } else if (name.contains("entity") || name.contains("armor") || name.contains("outline")) {
+            } else if ((name.contains("entity") && (format == null || format.hasNormal()))
+                    || name.contains("armor") || name.contains("outline")) {
                 prog = MShaderProgram.ENTITY_LIT;
                 lightmap = true;
                 overlay = true;

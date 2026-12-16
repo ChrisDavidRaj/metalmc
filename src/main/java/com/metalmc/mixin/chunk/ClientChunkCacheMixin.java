@@ -28,14 +28,20 @@ public abstract class ClientChunkCacheMixin {
         CallbackInfoReturnable<LevelChunk> cir
     ) {
         if (MetalMCMod.isMacOS() && cir.getReturnValue() != null) {
-            MWorldRenderer.onChunkLoaded(x, z);
+            MWorldRenderer wr = MWorldRenderer.getInstance();
+            if (wr != null) {
+                wr.onChunkLoaded(x, z);
+            }
         }
     }
 
     @Inject(method = "drop", at = @At("HEAD"))
     private void metalmc$onChunkUnload(int x, int z, CallbackInfo ci) {
         if (MetalMCMod.isMacOS()) {
-            MWorldRenderer.onChunkUnloaded(x, z);
+            MWorldRenderer wr = MWorldRenderer.getInstance();
+            if (wr != null) {
+                wr.onChunkUnloaded(x, z);
+            }
         }
     }
 }

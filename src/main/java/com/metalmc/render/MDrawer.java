@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import net.minecraft.client.renderer.ShaderInstance;
+import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -166,6 +167,14 @@ public final class MDrawer {
         }
     }
 
+    public static void destroySharedIbos(long ctx) {
+        if (ctx != 0L) {
+            if (sharedQuadIboU16 > 0) MetalNative.queueBufferDelete(ctx, sharedQuadIboU16);
+            if (sharedQuadIboU32 > 0) MetalNative.queueBufferDelete(ctx, sharedQuadIboU32);
+        }
+        resetSharedIbos();
+    }
+
     public static void resetSharedIbos() {
         sharedQuadIboU16 = 0;
         sharedQuadIboU16Capacity = 0;
@@ -216,8 +225,8 @@ public final class MDrawer {
             return;
         }
         ByteBuffer dst = RING.slice(slot);
-        dst.position(vOffset);
-        dst.put(vBuf);
+        long dstAddr = MemoryUtil.memAddress(dst);
+        MemoryUtil.memCopy(MemoryUtil.memAddress(vBuf), dstAddr + vOffset, vBytes);
 
         int primMode = MPrimitiveMode.fromMcMode(ds.mode());
         if (ds.sequentialIndex() && (ds.mode() == VertexFormat.Mode.QUADS || ds.mode() == VertexFormat.Mode.LINES)) {
@@ -235,8 +244,7 @@ public final class MDrawer {
                     drawOverflow(ctx, vBuf, vBytes, rendered, ds, indexCount, shaderKind, formatId);
                     return;
                 }
-                dst.position(iOffset);
-                dst.put(idx);
+                MemoryUtil.memCopy(MemoryUtil.memAddress(idx), dstAddr + iOffset, iBytes);
                 MCommandEncoder.recordDrawRing(ctx, slot, vOffset, iOffset, 0, fanIdxCount, MIndexType.UINT16, MPrimitiveMode.TRIANGLES, shaderKind, formatId);
             }
         } else if (!ds.sequentialIndex()) {
@@ -250,8 +258,7 @@ public final class MDrawer {
                 drawOverflow(ctx, vBuf, vBytes, rendered, ds, indexCount, shaderKind, formatId);
                 return;
             }
-            dst.position(iOffset);
-            dst.put(iBuf);
+            MemoryUtil.memCopy(MemoryUtil.memAddress(iBuf), dstAddr + iOffset, iBytes);
             MCommandEncoder.recordDrawRing(ctx, slot, vOffset, iOffset, 0, indexCount, MIndexType.fromMcIndexType(ds.indexType()), primMode, shaderKind, formatId);
         } else {
             MCommandEncoder.recordDrawRing(ctx, slot, vOffset, -1, 0, indexCount, MIndexType.NONE, primMode, shaderKind, formatId);

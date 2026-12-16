@@ -1,19 +1,13 @@
 package com.metalmc.world;
 
-import com.metalmc.nativebridge.MetalNative;
+import com.metalmc.world.buffer.MDrawBuffers;
 import com.metalmc.world.util.StaticQueue;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * Spatial 8x4x8 section area (128x64x128 blocks) owning pooled MAreaBuffers per terrain layer
+ * Spatial 8x4x8 section area (128x64x128 blocks) owning pooled MDrawBuffers
  * and the per-frame queue of visible RenderSections inside it.
  */
 public final class ChunkArea {
-    public static final int DEFAULT_AREA_BYTES = 8 * 1024 * 1024;
-    public static final int NUM_LAYERS = TerrainRenderType.VALUES.length;
-
     public final int areaX;
     public final int areaY;
     public final int areaZ;
@@ -24,8 +18,7 @@ public final class ChunkArea {
     public final float maxY;
     public final float maxZ;
 
-    @SuppressWarnings("unchecked")
-    private final List<MAreaBuffer>[] layerBuffers = new List[NUM_LAYERS];
+    private final MDrawBuffers drawBuffers = new MDrawBuffers();
     private final StaticQueue<RenderSection> sectionQueue = new StaticQueue<>(256);
 
     private int lastQueuedFrame = -1;
@@ -42,9 +35,6 @@ public final class ChunkArea {
         this.maxX = this.minX + 128.0f;
         this.maxY = this.minY + 64.0f;
         this.maxZ = this.minZ + 128.0f;
-        for (int i = 0; i < NUM_LAYERS; i++) {
-            this.layerBuffers[i] = new ArrayList<>(1);
-        }
     }
 
     public boolean markQueuedIfNew(int frameStamp) {
@@ -64,6 +54,10 @@ public final class ChunkArea {
         return this.sectionQueue;
     }
 
+    public MDrawBuffers drawBuffers() {
+        return this.drawBuffers;
+    }
+
     public int getOrComputeFrustumState(int frameId, MWorldRenderer.FrustumAccess frustum) {
         if (this.frustumFrame != frameId) {
             this.frustumFrame = frameId;
@@ -74,42 +68,8 @@ public final class ChunkArea {
         return this.frustumState;
     }
 
-    public synchronized MAreaBuffer allocateBuffer(long ctx, int layer, int bytes, int alignment, int[] outOffset) {
-        int l = (layer >= 0 && layer < NUM_LAYERS) ? layer : 0;
-        List<MAreaBuffer> list = this.layerBuffers[l];
-        for (int i = 0; i < list.size(); i++) {
-            MAreaBuffer buf = list.get(i);
-            int off = buf.allocate(bytes, alignment);
-            if (off >= 0) {
-                outOffset[0] = off;
-                return buf;
-            }
-        }
-        int cap = Math.max(DEFAULT_AREA_BYTES, ((bytes + alignment + 4095) / 4096) * 4096);
-        int handle = MetalNative.createAreaBuffer(ctx, cap);
-        if (handle <= 0) return null;
-        MAreaBuffer created = new MAreaBuffer(handle, cap);
-        int off = created.allocate(bytes, alignment);
-        if (off < 0) {
-            created.close(ctx);
-            return null;
-        }
-        list.add(created);
-        outOffset[0] = off;
-        return created;
-    }
-
-    public synchronized List<MAreaBuffer> buffersForLayer(int layer) {
-        return this.layerBuffers[layer];
-    }
-
-    public synchronized void close(long ctx) {
+    public void close(long ctx) {
         this.sectionQueue.clear();
-        for (int i = 0; i < NUM_LAYERS; i++) {
-            for (MAreaBuffer buf : this.layerBuffers[i]) {
-                buf.close(ctx);
-            }
-            this.layerBuffers[i].clear();
-        }
+        this.drawBuffers.close(ctx);
     }
 }

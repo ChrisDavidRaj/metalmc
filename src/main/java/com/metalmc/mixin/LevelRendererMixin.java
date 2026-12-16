@@ -3,15 +3,24 @@ package com.metalmc.mixin;
 import com.metalmc.MetalMCMod;
 import com.metalmc.render.MRenderSystem;
 import com.metalmc.world.MWorldRenderer;
+import com.metalmc.world.TerrainRenderType;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexBuffer;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
-import net.minecraft.core.SectionPos;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.BlockDestructionProgress;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,132 +28,202 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.SortedSet;
 
+/**
+ * Zero-reflection LevelRenderer integration delegating chunk setup, compilation, terrain draws,
+ * and visible block entities to MWorldRenderer while preserving Forge render stages.
+ */
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
-    @Shadow @Final private Minecraft minecraft;
-    @Shadow @Final private ObjectArrayList<?> renderChunksInFrustum;
-    @Shadow private ChunkRenderDispatcher chunkRenderDispatcher;
-    @Shadow private double xTransparentOld;
-    @Shadow private double yTransparentOld;
-    @Shadow private double zTransparentOld;
-
-    @Unique private static volatile Field metalmc$chunkInfoField = null;
+    @Shadow @Final private Long2ObjectMap<SortedSet<BlockDestructionProgress>> destructionProgress;
 
     @Unique
-    private static ChunkRenderDispatcher.RenderChunk metalmc$extractChunk(Object infoObj) {
-        Field f = metalmc$chunkInfoField;
-        if (f == null) {
-            for (Field cand : infoObj.getClass().getDeclaredFields()) {
-                if (cand.getType() == ChunkRenderDispatcher.RenderChunk.class) {
-                    cand.setAccessible(true);
-                    metalmc$chunkInfoField = cand;
-                    f = cand;
-                    break;
-                }
-            }
+    private MWorldRenderer metalmc$worldRenderer;
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void metalmc$init(
+        Minecraft minecraft,
+        EntityRenderDispatcher entityRenderDispatcher,
+        BlockEntityRenderDispatcher blockEntityRenderDispatcher,
+        RenderBuffers renderBuffers,
+        CallbackInfo ci
+    ) {
+        if (MetalMCMod.isMacOS()) {
+            this.metalmc$worldRenderer = MWorldRenderer.init(
+                entityRenderDispatcher, blockEntityRenderDispatcher, renderBuffers
+            );
         }
-        if (f == null) return null;
-        try {
-            return (ChunkRenderDispatcher.RenderChunk) f.get(infoObj);
-        } catch (IllegalAccessException e) {
-            return null;
+    }
+
+    @Inject(method = "setLevel", at = @At("HEAD"))
+    private void metalmc$setLevel(ClientLevel level, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS() && this.metalmc$worldRenderer != null) {
+            this.metalmc$worldRenderer.setLevel(level);
         }
     }
 
     @Inject(method = "allChanged", at = @At("HEAD"))
     private void metalmc$onAllChanged(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) {
-            MWorldRenderer.clearAllAreas(MRenderSystem.ctx());
+        if (MetalMCMod.isMacOS() && this.metalmc$worldRenderer != null) {
+            this.metalmc$worldRenderer.allChanged();
         }
     }
 
-    @Inject(method = "setupRender", at = @At("HEAD"))
-    private void metalmc$onSetupRender(
-        net.minecraft.client.Camera camera,
-        net.minecraft.client.renderer.culling.Frustum frustum,
-        boolean hasCapturedFrustum,
-        boolean isSpectator,
+    @Inject(method = "renderLevel", at = @At("HEAD"))
+    private void metalmc$beforeRenderLevel(
+        PoseStack poseStack, float partialTick, long finishNanoTime, boolean renderBlockOutline,
+        Camera camera, GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f projectionMatrix,
         CallbackInfo ci
     ) {
         if (MetalMCMod.isMacOS()) {
-            MWorldRenderer.onSetupRender(frustum);
+            MRenderSystem.setGuiRenderPass(false);
+            if (this.metalmc$worldRenderer != null) {
+                this.metalmc$worldRenderer.setPartialTick(partialTick);
+            }
         }
     }
 
-    @Inject(method = "needsUpdate", at = @At("HEAD"))
-    private void metalmc$onNeedsUpdate(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) {
-            MWorldRenderer.onNeedsUpdate();
-        }
-    }
-
-    @Inject(method = "renderChunkLayer", at = @At("HEAD"), cancellable = true)
-    private void metalmc$renderChunkLayer(
-        RenderType renderType, PoseStack poseStack, double camX, double camY, double camZ, Matrix4f projectionMatrix, CallbackInfo ci
+    @Inject(method = "renderLevel", at = @At("RETURN"))
+    private void metalmc$afterRenderLevel(
+        PoseStack poseStack, float partialTick, long finishNanoTime, boolean renderBlockOutline,
+        Camera camera, GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f projectionMatrix,
+        CallbackInfo ci
     ) {
-        if (!MetalMCMod.isMacOS()) return;
-        long ctx = MRenderSystem.ctx();
-        if (ctx == 0L) return;
-
-        renderType.setupRenderState();
-        boolean isTranslucent = (renderType == RenderType.translucent());
-
-        if (isTranslucent) {
-            this.minecraft.getProfiler().push("translucent_sort");
-            double dx = camX - this.xTransparentOld;
-            double dy = camY - this.yTransparentOld;
-            double dz = camZ - this.zTransparentOld;
-            if (dx * dx + dy * dy + dz * dz > 1.0D) {
-                int sx = SectionPos.posToSectionCoord(camX);
-                int sy = SectionPos.posToSectionCoord(camY);
-                int sz = SectionPos.posToSectionCoord(camZ);
-                boolean movedSection = sx != SectionPos.posToSectionCoord(this.xTransparentOld)
-                    || sz != SectionPos.posToSectionCoord(this.zTransparentOld)
-                    || sy != SectionPos.posToSectionCoord(this.yTransparentOld);
-                this.xTransparentOld = camX;
-                this.yTransparentOld = camY;
-                this.zTransparentOld = camZ;
-                int resorted = 0;
-                for (Object infoObj : this.renderChunksInFrustum) {
-                    if (resorted >= 15) break;
-                    ChunkRenderDispatcher.RenderChunk chunk = metalmc$extractChunk(infoObj);
-                    if (chunk != null && (movedSection || chunk.getCompiledChunk().isEmpty(renderType))) {
-                        if (chunk.resortTransparency(renderType, this.chunkRenderDispatcher)) {
-                            resorted++;
-                        }
-                    }
-                }
-            }
-            this.minecraft.getProfiler().pop();
+        if (MetalMCMod.isMacOS()) {
+            MRenderSystem.setGuiRenderPass(true);
         }
+    }
 
-        this.minecraft.getProfiler().push("metalmc_area_batch");
-        List<MWorldRenderer.SectionSlot> slots = new ArrayList<>(this.renderChunksInFrustum.size());
-        boolean forward = !isTranslucent;
-        ObjectListIterator<?> it = this.renderChunksInFrustum.listIterator(forward ? 0 : this.renderChunksInFrustum.size());
-        while (forward ? it.hasNext() : it.hasPrevious()) {
-            Object infoObj = forward ? it.next() : it.previous();
-            ChunkRenderDispatcher.RenderChunk chunk = metalmc$extractChunk(infoObj);
-            if (chunk == null || chunk.getCompiledChunk().isEmpty(renderType)) continue;
-            VertexBuffer vb = chunk.getBuffer(renderType);
-            if (vb instanceof MWorldRenderer.SectionBufferAccess access) {
-                MWorldRenderer.SectionSlot slot = access.metalmc$getSectionSlot();
-                if (slot != null && slot.indexCount > 0) {
-                    slots.add(slot);
-                }
-            }
-        }
-
-        MWorldRenderer.renderBatchedSections(ctx, slots, poseStack, camX, camY, camZ, projectionMatrix);
-
-        this.minecraft.getProfiler().pop();
-        renderType.clearRenderState();
+    @Inject(method = "setupRender", at = @At("HEAD"), cancellable = true)
+    private void metalmc$setupRender(
+        Camera camera, Frustum frustum, boolean hasCapturedFrustum, boolean isSpectator, CallbackInfo ci
+    ) {
+        if (!MetalMCMod.isMacOS() || this.metalmc$worldRenderer == null) return;
+        this.metalmc$worldRenderer.setupRenderer(camera, frustum, hasCapturedFrustum, isSpectator);
         ci.cancel();
+    }
+
+    @Inject(method = "compileChunks", at = @At("HEAD"), cancellable = true)
+    private void metalmc$compileChunks(Camera camera, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS() || this.metalmc$worldRenderer == null) return;
+        this.metalmc$worldRenderer.uploadSections();
+        ci.cancel();
+    }
+
+    @Inject(
+        method = "renderChunkLayer",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShaderInstance;clear()V", shift = At.Shift.BEFORE)
+    )
+    private void metalmc$renderSectionLayer(
+        RenderType renderType, PoseStack poseStack, double camX, double camY, double camZ,
+        Matrix4f projectionMatrix, CallbackInfo ci
+    ) {
+        if (!MetalMCMod.isMacOS() || this.metalmc$worldRenderer == null) return;
+        TerrainRenderType trt = TerrainRenderType.get(renderType);
+        if (trt != null) {
+            this.metalmc$worldRenderer.renderSectionLayer(
+                trt, camX, camY, camZ, poseStack.last().pose(), projectionMatrix
+            );
+        }
+    }
+
+    @Redirect(
+        method = "renderLevel",
+        slice = @Slice(
+            from = @At(value = "CONSTANT", args = "stringValue=blockentities"),
+            to = @At(value = "CONSTANT", args = "stringValue=destroyProgress")
+        ),
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;render(Lnet/minecraft/world/level/block/entity/BlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"
+        )
+    )
+    private void metalmc$skipVanillaBlockEntityLoops(
+        BlockEntityRenderDispatcher dispatcher, BlockEntity be, float partialTick,
+        PoseStack poseStack, MultiBufferSource bufferSource
+    ) {
+        if (!MetalMCMod.isMacOS()) {
+            dispatcher.render(be, partialTick, poseStack, bufferSource);
+        }
+    }
+
+    @Inject(
+        method = "renderLevel",
+        at = @At(value = "CONSTANT", args = "stringValue=destroyProgress", shift = At.Shift.BEFORE)
+    )
+    private void metalmc$renderVisibleBlockEntities(
+        PoseStack poseStack, float partialTick, long finishNanoTime, boolean renderBlockOutline,
+        Camera camera, GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f projectionMatrix,
+        CallbackInfo ci
+    ) {
+        if (MetalMCMod.isMacOS() && this.metalmc$worldRenderer != null) {
+            this.metalmc$worldRenderer.renderBlockEntities(poseStack, camera.getPosition(), this.destructionProgress);
+        }
+    }
+
+    @Inject(method = "setSectionDirty(IIIZ)V", at = @At("HEAD"), cancellable = true)
+    private void metalmc$setSectionDirtyImmediate(int x, int y, int z, boolean important, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS() && this.metalmc$worldRenderer != null) {
+            this.metalmc$worldRenderer.setSectionDirty(x, y, z, important);
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "setSectionDirty(III)V", at = @At("HEAD"), cancellable = true)
+    private void metalmc$setSectionDirty(int x, int y, int z, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS() && this.metalmc$worldRenderer != null) {
+            this.metalmc$worldRenderer.setSectionDirty(x, y, z, false);
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "setSectionDirtyWithNeighbors", at = @At("HEAD"), cancellable = true)
+    private void metalmc$setSectionDirtyWithNeighbors(int x, int y, int z, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS() || this.metalmc$worldRenderer == null) return;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    this.metalmc$worldRenderer.setSectionDirty(x + dx, y + dy, z + dz, false);
+                }
+            }
+        }
+        ci.cancel();
+    }
+
+    @Inject(method = "isChunkCompiled", at = @At("HEAD"), cancellable = true)
+    private void metalmc$isChunkCompiled(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        if (MetalMCMod.isMacOS() && this.metalmc$worldRenderer != null) {
+            cir.setReturnValue(this.metalmc$worldRenderer.isSectionCompiled(pos));
+        }
+    }
+
+    @Inject(method = "getChunkStatistics", at = @At("HEAD"), cancellable = true)
+    private void metalmc$getChunkStatistics(CallbackInfoReturnable<String> cir) {
+        if (MetalMCMod.isMacOS() && this.metalmc$worldRenderer != null) {
+            cir.setReturnValue(this.metalmc$worldRenderer.getChunkStatistics());
+        }
+    }
+
+    @Inject(method = "countRenderedChunks", at = @At("HEAD"), cancellable = true)
+    private void metalmc$countRenderedChunks(CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS() && this.metalmc$worldRenderer != null) {
+            cir.setReturnValue(this.metalmc$worldRenderer.getVisibleSectionsCount());
+        }
+    }
+
+    @Inject(method = "hasRenderedAllChunks", at = @At("HEAD"), cancellable = true)
+    private void metalmc$hasRenderedAllChunks(CallbackInfoReturnable<Boolean> cir) {
+        if (MetalMCMod.isMacOS() && this.metalmc$worldRenderer != null) {
+            cir.setReturnValue(
+                !this.metalmc$worldRenderer.graphNeedsUpdate()
+                    && this.metalmc$worldRenderer.getTaskDispatcher().isIdle()
+            );
+        }
     }
 }

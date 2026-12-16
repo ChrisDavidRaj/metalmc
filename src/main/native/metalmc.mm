@@ -194,6 +194,8 @@ struct MetalContext {
     int diagDrawIndexed = 0;
     int diagBlit = 0;
     int diagClear = 0;
+    size_t lastStagingBytes = 0;
+    int lastDrawCount = 0;
     int prevImmCount = 0;
     int transitionFramesLeft = 0;
     uint64_t firstWorldDrawFrame = 0;
@@ -468,6 +470,7 @@ static id<MTLDepthStencilState> getOrCreateDepthState(MetalContext *ctx) {
 
 static bool ensureEncoder(MetalContext *ctx) {
     if (ctx->activeEncoder != nil) return true;
+    flushPendingBlits(ctx);
     endActiveBlitEncoder(ctx);
     if (ctx->commandBuffer == nil) return false;
     if (ctx->drawableWidth <= 0 || ctx->drawableHeight <= 0) return false;
@@ -1147,6 +1150,16 @@ void metalmc_shutdown(long ptr) {
             ctx->pendingBufferDeletes[i].clear();
             ctx->pendingTextureDeletes[i].clear();
         }
+        size_t liveBuffers = 0;
+        for (id<MTLBuffer> b : ctx->bufferVec) {
+            if (b != nil) liveBuffers++;
+        }
+        size_t liveTextures = 0;
+        for (const auto &t : ctx->textureVec) {
+            if (t.texture != nil) liveTextures++;
+        }
+        NSLog(@"[MetalMC] FINAL_RESOURCE_CENSUS buffers=%zu textures=%zu fbos=%zu psos=%zu",
+              liveBuffers, liveTextures, ctx->fbos.size(), ctx->pipelineCache.size());
         if (acquired == kMaxFramesInFlight) {
             delete ctx;
         }
@@ -1206,6 +1219,9 @@ void metalmc_end_frame(long ptr) {
     @autoreleasepool {
         auto *ctx = reinterpret_cast<MetalContext *>(ptr);
         if (ctx->commandBuffer == nil) return;
+        int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
+        ctx->lastStagingBytes = ctx->stagingOffsets[slot];
+        ctx->lastDrawCount = ctx->diagDrawImmediate + ctx->diagDrawIndexed;
         if ((ctx->prevImmCount <= 15 && ctx->diagDrawImmediate > 15) ||
             (ctx->prevImmCount > 15 && ctx->diagDrawImmediate <= 15)) {
             ctx->transitionFramesLeft = 4;
@@ -1927,6 +1943,7 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_blitRenderTarge
         [ctx->activeEncoder setRenderPipelineState:pso];
         [ctx->activeEncoder setDepthStencilState:getOrCreateDepthStateForParams(ctx, false, false, 7)];
         [ctx->activeEncoder setCullMode:MTLCullModeNone];
+        [ctx->activeEncoder setFrontFacingWinding:MTLWindingCounterClockwise];
         [ctx->activeEncoder setFragmentTexture:it->second.colorTex atIndex:0];
         [ctx->activeEncoder setFragmentSamplerState:ctx->samplers[2] atIndex:0];
         [ctx->activeEncoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
@@ -2083,6 +2100,7 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_bindPipelineSta
     int wantCull = (cullEnabled == JNI_TRUE) ? 1 : 0;
     if (ctx->activeCull != wantCull) {
         [ctx->activeEncoder setCullMode:(wantCull ? MTLCullModeBack : MTLCullModeNone)];
+        [ctx->activeEncoder setFrontFacingWinding:MTLWindingCounterClockwise];
         ctx->activeCull = wantCull;
     }
     float f = (polyOffsetEnabled == JNI_TRUE) ? polyFactor : 0.0f;
@@ -2150,11 +2168,14 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_queueBufferDele
 }
 
 struct MetalAreaDrawCmd {
-    int32_t indexCount;
-    int32_t baseVertex;
-    int32_t baseInstance;
-    int32_t iboHandle;
+    uint32_t indexCount;
+    int32_t  baseVertex;
+    uint32_t baseInstance;
+    int32_t  iboHandle;      // 0 = sharedQuadIbo; >0 = ChunkArea's translucent MAreaBuffer
+    uint32_t iboByteOffset;  // byte offset inside translucent MAreaBuffer (0 for sharedQuadIbo)
+    uint32_t indexType;      // 1 = MTLIndexTypeUInt16, 2 = MTLIndexTypeUInt32
 };
+static_assert(sizeof(MetalAreaDrawCmd) == 24, "MetalAreaDrawCmd must be 24 bytes");
 
 JNIEXPORT jint JNICALL Java_com_metalmc_nativebridge_MetalNative_createAreaBuffer(
     JNIEnv *, jclass, jlong ptr, jint sizeBytes
@@ -2217,6 +2238,40 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_uploadAreaSubRa
             }
         } else {
             std::memcpy(static_cast<uint8_t *>([buf contents]) + byteOffset, src, static_cast<size_t>(sizeBytes));
+        }
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_copyBufferRange(
+    JNIEnv *, jclass, jlong ptr, jint srcBufId, jint srcOff, jint dstBufId, jint dstOff, jint sizeBytes
+) {
+    if (!ptr || srcBufId <= 0 || dstBufId <= 0 || sizeBytes <= 0 || srcOff < 0 || dstOff < 0) return;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        id<MTLBuffer> src = getBufferFast(ctx, srcBufId);
+        id<MTLBuffer> dst = getBufferFast(ctx, dstBufId);
+        if (src == nil || dst == nil) return;
+        size_t sOff = static_cast<size_t>(srcOff);
+        size_t dOff = static_cast<size_t>(dstOff);
+        size_t len = static_cast<size_t>(sizeBytes);
+        if (sOff + len > [src length] || dOff + len > [dst length]) return;
+
+        if (ctx->commandBuffer == nil) {
+            id<MTLCommandBuffer> cb = [ctx->commandQueue commandBuffer];
+            id<MTLBlitCommandEncoder> blit = [cb blitCommandEncoder];
+            [blit copyFromBuffer:src sourceOffset:sOff toBuffer:dst destinationOffset:dOff size:len];
+            [blit endEncoding];
+            [cb commit];
+            [cb waitUntilCompleted];
+        } else {
+            if (ctx->activeEncoder != nil) {
+                endActiveEncoder(ctx);
+            }
+            flushPendingBlits(ctx);
+            id<MTLBlitCommandEncoder> blit = ensureBlitEncoder(ctx);
+            if (blit != nil) {
+                [blit copyFromBuffer:src sourceOffset:sOff toBuffer:dst destinationOffset:dOff size:len];
+            }
         }
     }
 }
@@ -2398,14 +2453,16 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_flushCommands(
                     );
                     for (int i = 0; i < drawCount; ++i) {
                         const MetalAreaDrawCmd &cmd = cmds[i];
-                        if (cmd.indexCount <= 0) continue;
+                        if (cmd.indexCount == 0) continue;
                         id<MTLBuffer> ibo = (cmd.iboHandle > 0) ? getBufferFast(ctx, cmd.iboHandle) : ctx->sharedQuadIbo;
                         if (ibo == nil) continue;
+                        MTLIndexType mt = (cmd.iboHandle > 0 && cmd.indexType == 1) ? MTLIndexTypeUInt16 : MTLIndexTypeUInt32;
+                        NSUInteger iboOff = (cmd.iboHandle > 0) ? static_cast<NSUInteger>(cmd.iboByteOffset) : 0;
                         [ctx->activeEncoder drawIndexedPrimitives:MTLPrimitiveTypeTriangle
                                                       indexCount:static_cast<NSUInteger>(cmd.indexCount)
-                                                       indexType:(cmd.iboHandle > 0 ? MTLIndexTypeUInt16 : MTLIndexTypeUInt32)
+                                                       indexType:mt
                                                      indexBuffer:ibo
-                                               indexBufferOffset:0
+                                               indexBufferOffset:iboOff
                                                    instanceCount:1
                                                       baseVertex:static_cast<NSInteger>(cmd.baseVertex)
                                                     baseInstance:static_cast<NSUInteger>(cmd.baseInstance)];
@@ -2534,6 +2591,39 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_readTargetP
             }
         }
         return JNI_TRUE;
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_getStats(
+    JNIEnv *env, jclass, jlong ptr, jlongArray outStatsArr
+) {
+    if (!ptr || !outStatsArr) return;
+    jsize len = env->GetArrayLength(outStatsArr);
+    if (len < 7) return;
+    auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+    jlong stats[7] = {0, 0, 0, 0, 0, 0, 0};
+    for (id<MTLBuffer> b : ctx->bufferVec) {
+        if (b != nil) stats[0]++;
+    }
+    for (const auto &t : ctx->textureVec) {
+        if (t.texture != nil) stats[1]++;
+    }
+    stats[2] = static_cast<jlong>(ctx->fbos.size());
+    stats[3] = static_cast<jlong>(ctx->pipelineCache.size());
+    stats[4] = 0; // populated from MRingBuffer on Java side
+    stats[5] = static_cast<jlong>(ctx->lastStagingBytes);
+    stats[6] = static_cast<jlong>(ctx->lastDrawCount);
+    env->SetLongArrayRegion(outStatsArr, 0, 7, stats);
+}
+
+JNIEXPORT jstring JNICALL Java_com_metalmc_nativebridge_MetalNative_getDeviceName(
+    JNIEnv *env, jclass, jlong ptr
+) {
+    if (!ptr) return env->NewStringUTF("Unknown Metal Device");
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        const char *name = ctx->device ? [[ctx->device name] UTF8String] : "Unknown Metal Device";
+        return env->NewStringUTF(name ? name : "Unknown Metal Device");
     }
 }
 

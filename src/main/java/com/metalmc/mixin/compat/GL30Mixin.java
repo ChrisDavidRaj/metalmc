@@ -34,6 +34,16 @@ public final class GL30Mixin {
         if (MetalMCMod.isMacOS()) cir.setReturnValue(0x8CD5); // GL_FRAMEBUFFER_COMPLETE
     }
 
+    @Inject(method = "glFramebufferTexture2D(IIIII)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glFramebufferTexture2D(int target, int attachment, int textarget, int texture, int level, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
+    @Inject(method = "glGenerateMipmap(I)V", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void metalmc$glGenerateMipmap(int target, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) ci.cancel();
+    }
+
     @Inject(method = "glBindVertexArray(I)V", at = @At("HEAD"), cancellable = true, require = 0)
     private static void metalmc$glBindVertexArray(int vao, CallbackInfo ci) {
         if (MetalMCMod.isMacOS()) ci.cancel();
