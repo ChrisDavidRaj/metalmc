@@ -72,7 +72,6 @@ public final class MWorldRenderer {
     private final RenderBuffers renderBuffers;
 
     private final ChunkAreaManager areaManager = new ChunkAreaManager();
-    private final RenderRegionBuilder regionBuilder = new RenderRegionBuilder();
     private final TaskDispatcher taskDispatcher = new TaskDispatcher();
     private final Set<BlockEntity> globalBlockEntities = new HashSet<>();
 
@@ -223,7 +222,7 @@ public final class MWorldRenderer {
                 sec.cancelRunningTask();
             }
 
-            RenderRegion region = this.regionBuilder.createRegion(this.level, sec.chunkX(), sec.chunkY(), sec.chunkZ());
+            RenderRegion region = RenderRegionBuilder.createRegion(this.level, sec.chunkX(), sec.chunkY(), sec.chunkZ());
             CompileTask task = new CompileTask(sec, region, camX, camY, camZ, urgent);
             sec.runningTask = task;
             sec.setNotDirty();
