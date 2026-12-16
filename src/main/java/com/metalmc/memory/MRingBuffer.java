@@ -1,5 +1,7 @@
 package com.metalmc.memory;
 
+import org.lwjgl.system.MemoryUtil;
+
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
@@ -9,12 +11,15 @@ import java.nio.ByteOrder;
 public final class MRingBuffer {
     public static final int MAX_FRAMES_IN_FLIGHT = 3;
     private final ByteBuffer[] slices = new ByteBuffer[MAX_FRAMES_IN_FLIGHT];
+    private final long[] baseAddresses = new long[MAX_FRAMES_IN_FLIGHT];
     private final int[] offsets = new int[MAX_FRAMES_IN_FLIGHT];
     private volatile int lastUsedBytes = 0;
 
     public void setSlice(int slot, ByteBuffer slice) {
         if (slot >= 0 && slot < MAX_FRAMES_IN_FLIGHT && slice != null) {
-            slices[slot] = slice.order(ByteOrder.nativeOrder());
+            ByteBuffer view = slice.duplicate().clear().order(ByteOrder.nativeOrder());
+            slices[slot] = view;
+            baseAddresses[slot] = MemoryUtil.memAddress(view);
         }
     }
 
@@ -24,6 +29,9 @@ public final class MRingBuffer {
                 lastUsedBytes = offsets[slot];
             }
             offsets[slot] = 0;
+            if (slices[slot] != null) {
+                slices[slot].clear();
+            }
         }
     }
 
@@ -40,7 +48,7 @@ public final class MRingBuffer {
         int alignMask = alignment - 1;
         int aligned = (offsets[slot] + alignMask) & ~alignMask;
         ByteBuffer buf = slices[slot];
-        if (buf == null || aligned + bytes > buf.capacity()) {
+        if (buf == null || baseAddresses[slot] == 0L || aligned + bytes > buf.capacity()) {
             return -1;
         }
         offsets[slot] = aligned + bytes;
@@ -51,7 +59,23 @@ public final class MRingBuffer {
         return allocate(slot, bytes, 256);
     }
 
+    public long baseAddress(int slot) {
+        return (slot >= 0 && slot < MAX_FRAMES_IN_FLIGHT) ? baseAddresses[slot] : 0L;
+    }
+
+    public void copyFrom(int slot, int dstOffset, long srcAddr, int bytes) {
+        long base = baseAddress(slot);
+        if (base != 0L && srcAddr != 0L && bytes > 0) {
+            MemoryUtil.memCopy(srcAddr, base + dstOffset, bytes);
+        }
+    }
+
+    public boolean hasSlice(int slot) {
+        return slot >= 0 && slot < MAX_FRAMES_IN_FLIGHT && slices[slot] != null;
+    }
+
     public ByteBuffer slice(int slot) {
-        return slices[slot];
+        ByteBuffer b = (slot >= 0 && slot < MAX_FRAMES_IN_FLIGHT) ? slices[slot] : null;
+        return (b != null) ? b.duplicate().clear().order(ByteOrder.nativeOrder()) : null;
     }
 }

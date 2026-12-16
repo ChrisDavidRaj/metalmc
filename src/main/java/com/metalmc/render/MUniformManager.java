@@ -20,10 +20,12 @@ public final class MUniformManager {
     public static final int CHUNK_OFFSET_BYTES = 16;
 
     private static final ByteBuffer GLOBAL_BUF = MemoryUtil.memAlloc(GLOBAL_UBO_BYTES).order(ByteOrder.nativeOrder());
+    private static final long GLOBAL_ADDR = MemoryUtil.memAddress(GLOBAL_BUF);
     private static final FloatBuffer GLOBAL_FLOATS = GLOBAL_BUF.asFloatBuffer();
     private static final float[] LAST_GLOBAL = new float[GLOBAL_UBO_BYTES / 4];
 
     private static final ByteBuffer DRAW_BUF = MemoryUtil.memAlloc(DRAW_UBO_BYTES).order(ByteOrder.nativeOrder());
+    private static final long DRAW_ADDR = MemoryUtil.memAddress(DRAW_BUF);
     private static final FloatBuffer DRAW_FLOATS = DRAW_BUF.asFloatBuffer();
     private static final float[] LAST_DRAW = new float[DRAW_UBO_BYTES / 4];
 
@@ -237,14 +239,11 @@ public final class MUniformManager {
             globalInitialized = true;
             int gOff = (ring != null && slot >= 0) ? ring.allocate256(slot, GLOBAL_UBO_BYTES) : -1;
             if (gOff >= 0) {
-                ByteBuffer dst = ring.slice(slot);
-                GLOBAL_BUF.position(0).limit(GLOBAL_UBO_BYTES);
-                dst.position(gOff);
-                dst.put(GLOBAL_BUF);
-                GLOBAL_BUF.clear();
+                ring.copyFrom(slot, gOff, GLOBAL_ADDR, GLOBAL_UBO_BYTES);
                 MCommandEncoder.recordGlobalUniform(ctx, slot, gOff);
             } else {
                 MCommandEncoder.flush(ctx);
+                GLOBAL_BUF.clear();
                 MetalNative.updateGlobalUniforms(ctx, GLOBAL_BUF);
             }
         }
@@ -262,14 +261,11 @@ public final class MUniformManager {
             drawInitialized = true;
             int dOff = (ring != null && slot >= 0) ? ring.allocate256(slot, DRAW_UBO_BYTES) : -1;
             if (dOff >= 0) {
-                ByteBuffer dst = ring.slice(slot);
-                DRAW_BUF.position(0).limit(DRAW_UBO_BYTES);
-                dst.position(dOff);
-                dst.put(DRAW_BUF);
-                DRAW_BUF.clear();
+                ring.copyFrom(slot, dOff, DRAW_ADDR, DRAW_UBO_BYTES);
                 MCommandEncoder.recordDrawUniform(ctx, slot, dOff);
             } else {
                 MCommandEncoder.flush(ctx);
+                DRAW_BUF.clear();
                 MetalNative.updateDrawUniforms(ctx, DRAW_BUF);
             }
         }

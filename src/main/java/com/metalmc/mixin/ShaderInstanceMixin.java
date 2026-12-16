@@ -34,6 +34,13 @@ public abstract class ShaderInstanceMixin implements MPipeline.Provider {
         }
     }
 
+    @Inject(method = "clear", at = @At("RETURN"))
+    private void metalmc$onClear(CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.texture.MTextureSelector.setActiveUnit(0);
+        }
+    }
+
     @Unique
     public MPipeline metalmc$getPipeline() {
         return this.metalmc$pipeline;

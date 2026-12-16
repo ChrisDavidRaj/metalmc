@@ -24,6 +24,9 @@ public final class GlStateManagerMixin {
     @Unique private static int metalmc$scissorY = 0;
     @Unique private static int metalmc$scissorW = 16384;
     @Unique private static int metalmc$scissorH = 16384;
+    @Unique private static int metalmc$unpackRowLength = 0;
+    @Unique private static int metalmc$unpackSkipRows = 0;
+    @Unique private static int metalmc$unpackSkipPixels = 0;
 
     // --- Scissor ---
     @Inject(method = "_disableScissorTest", at = @At("HEAD"), cancellable = true)
@@ -262,7 +265,10 @@ public final class GlStateManagerMixin {
         if (tex > 0) {
             com.metalmc.texture.MTextureManager.unregister(tex);
             long ctx = com.metalmc.render.MRenderSystem.ctx();
-            if (ctx != 0L) MetalNative.destroyTexture(ctx, tex);
+            if (ctx != 0L) {
+                com.metalmc.render.MCommandEncoder.flush(ctx);
+                MetalNative.destroyTexture(ctx, tex);
+            }
         }
         ci.cancel();
     }
@@ -271,6 +277,9 @@ public final class GlStateManagerMixin {
     private static void metalmc$delTexs(int[] textures, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
         long ctx = com.metalmc.render.MRenderSystem.ctx();
+        if (ctx != 0L && textures != null && textures.length > 0) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
+        }
         for (int t : textures) {
             if (t > 0) {
                 com.metalmc.texture.MTextureManager.unregister(t);
@@ -318,7 +327,14 @@ public final class GlStateManagerMixin {
 
     @Inject(method = "_pixelStore", at = @At("HEAD"), cancellable = true)
     private static void metalmc$pixelStore(int pname, int param, CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) ci.cancel();
+        if (!MetalMCMod.isMacOS()) return;
+        switch (pname) {
+            case 0x0CF2 -> metalmc$unpackRowLength = Math.max(0, param);
+            case 0x0CF3 -> metalmc$unpackSkipRows = Math.max(0, param);
+            case 0x0CF4 -> metalmc$unpackSkipPixels = Math.max(0, param);
+            default -> {}
+        }
+        ci.cancel();
     }
 
     @Inject(method = "_texImage2D", at = @At("HEAD"), cancellable = true)
@@ -327,6 +343,7 @@ public final class GlStateManagerMixin {
         long ctx = com.metalmc.render.MRenderSystem.ctx();
         int texId = com.metalmc.texture.MTextureSelector.getBoundId(com.metalmc.texture.MTextureSelector.getActiveUnit());
         if (ctx != 0L && texId > 0 && width > 0 && height > 0) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
             if (level == 0) {
                 int fmt = (format == 0x1903 /*GL_RED*/) ? 1 : 0;
                 int storage = com.metalmc.texture.MTextureManager.getStorageMode(texId);
@@ -334,13 +351,18 @@ public final class GlStateManagerMixin {
             }
             if (pixels != null) {
                 int comps = (format == 0x1903 || format == 0x1906 || format == 0x1909) ? 1 : (format == 0x1907 ? 3 : 4);
+                int stridePix = (metalmc$unpackRowLength > 0) ? metalmc$unpackRowLength : width;
                 int rem = pixels.remaining();
                 ByteBuffer direct = org.lwjgl.system.MemoryUtil.memAlloc(rem * 4);
                 try {
                     int pos = pixels.position();
                     direct.order(java.nio.ByteOrder.nativeOrder()).asIntBuffer().put(pixels);
                     pixels.position(pos);
-                    MetalNative.uploadTextureRegion(ctx, texId, level, 0, 0, width, height, width, 0, 0, org.lwjgl.system.MemoryUtil.memAddress(direct), comps);
+                    MetalNative.uploadTextureRegion(
+                        ctx, texId, level, 0, 0, width, height,
+                        stridePix, metalmc$unpackSkipPixels, metalmc$unpackSkipRows,
+                        org.lwjgl.system.MemoryUtil.memAddress(direct), comps
+                    );
                 } finally {
                     org.lwjgl.system.MemoryUtil.memFree(direct);
                 }
@@ -355,8 +377,13 @@ public final class GlStateManagerMixin {
         long ctx = com.metalmc.render.MRenderSystem.ctx();
         int texId = com.metalmc.texture.MTextureSelector.getBoundId(com.metalmc.texture.MTextureSelector.getActiveUnit());
         if (ctx != 0L && texId > 0 && pixels != 0L) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
             int comps = (format == 0x1903 || format == 0x1906 || format == 0x1909) ? 1 : (format == 0x1907 ? 3 : 4);
-            MetalNative.uploadTextureRegion(ctx, texId, level, xOffset, yOffset, width, height, width, 0, 0, pixels, comps);
+            int stridePix = (metalmc$unpackRowLength > 0) ? metalmc$unpackRowLength : width;
+            MetalNative.uploadTextureRegion(
+                ctx, texId, level, xOffset, yOffset, width, height,
+                stridePix, metalmc$unpackSkipPixels, metalmc$unpackSkipRows, pixels, comps
+            );
         }
         ci.cancel();
     }
@@ -371,6 +398,7 @@ public final class GlStateManagerMixin {
         int texId = com.metalmc.texture.MTextureSelector.getBoundId(com.metalmc.texture.MTextureSelector.getActiveUnit());
         int fboId = MRenderSystem.getBoundFboId();
         if (ctx != 0L && texId > 0 && fboId > 0) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
             MetalNative.copyTexSubImage2D(ctx, fboId, texId, l, x, y, rx, ry, w, h);
         }
         ci.cancel();
@@ -495,9 +523,12 @@ public final class GlStateManagerMixin {
             metalmc$readFboId = fb;
         } else {
             if (t == 36160) metalmc$readFboId = fb; // GL_FRAMEBUFFER binds both
-            MRenderSystem.setBoundFboId(fb);
             long ctx = MRenderSystem.ctx();
-            if (ctx != 0L) MetalNative.bindRenderTarget(ctx, fb);
+            if (ctx != 0L && MRenderSystem.getBoundFboId() != fb) {
+                com.metalmc.render.MCommandEncoder.flush(ctx);
+                MetalNative.bindRenderTarget(ctx, fb);
+            }
+            MRenderSystem.setBoundFboId(fb);
         }
         ci.cancel();
     }
@@ -511,6 +542,7 @@ public final class GlStateManagerMixin {
         long ctx = MRenderSystem.ctx();
         int dst = MRenderSystem.getBoundFboId();
         if (ctx != 0L && metalmc$readFboId > 0 && dst > 0) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
             MetalNative.blitFramebuffer(ctx, metalmc$readFboId, dst, sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1,
                 com.metalmc.render.MClearMask.fromGlMask(m), f == 9729);
         }

@@ -155,8 +155,7 @@ public final class RenderSystemMixin {
     @Inject(method = "_setShaderTexture(II)V", at = @At("RETURN"))
     private static void metalmc$onSetShaderTexture(int unit, int texId, CallbackInfo ci) {
         if (MetalMCMod.isMacOS() && unit >= 0 && unit < 3) {
-            if (unit == 0 && texId <= 0) return;
-            MTextureSelector.bindId(unit, texId);
+            MTextureSelector.bindId(unit, Math.max(0, texId));
         }
     }
 
@@ -164,8 +163,7 @@ public final class RenderSystemMixin {
     private static void metalmc$onSetShaderTextureLoc(int unit, net.minecraft.resources.ResourceLocation loc, CallbackInfo ci) {
         if (MetalMCMod.isMacOS() && unit >= 0 && unit < 3 && shaderTextures != null && unit < shaderTextures.length) {
             int texId = shaderTextures[unit];
-            if (unit == 0 && texId <= 0) return;
-            MTextureSelector.bindId(unit, texId);
+            MTextureSelector.bindId(unit, Math.max(0, texId));
         }
     }
 }

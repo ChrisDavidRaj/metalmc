@@ -189,7 +189,7 @@ public final class MDrawer {
         int slot = MetalNative.getCurrentFrameSlot(ctx);
         RING.resetSlot(slot);
         lastSlot = slot;
-        if (RING.slice(slot) == null) {
+        if (!RING.hasSlice(slot)) {
             ByteBuffer mapped = MetalNative.getRingBufferSlice(ctx, slot);
             if (mapped != null) {
                 RING.setSlice(slot, mapped);
@@ -207,7 +207,7 @@ public final class MDrawer {
             RING.resetSlot(slot);
             lastSlot = slot;
         }
-        if (RING.slice(slot) == null) {
+        if (!RING.hasSlice(slot)) {
             ByteBuffer mapped = MetalNative.getRingBufferSlice(ctx, slot);
             if (mapped != null) {
                 RING.setSlice(slot, mapped);
@@ -242,8 +242,8 @@ public final class MDrawer {
             drawOverflow(ctx, vBuf, vBytes, rendered, ds, indexCount, shaderKind, formatId);
             return;
         }
-        ByteBuffer dst = RING.slice(slot);
-        long dstAddr = MemoryUtil.memAddress(dst);
+        long dstAddr = RING.baseAddress(slot);
+        if (dstAddr == 0L) return;
         MemoryUtil.memCopy(MemoryUtil.memAddress(vBuf), dstAddr + vOffset, vBytes);
 
         int primMode = MPrimitiveMode.fromMcMode(ds.mode());

@@ -185,7 +185,7 @@ fragment float4 fs_position_tex(
     sampler samp0 [[sampler(0)]]
 ) {
     float4 col = tex0.sample(samp0, in.uv0) * in.color;
-    if (col.a <= 0.0 || (d.drawParams.x > 0.0 && col.a < d.drawParams.x)) discard_fragment();
+    if (d.drawParams.x > 0.0 && col.a < d.drawParams.x) discard_fragment();
     if ((int(d.drawParams.y) & FLAG_FOG) != 0) {
         col = applyLinearFog(col, in.vertexDistance, g);
     }

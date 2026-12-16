@@ -158,6 +158,7 @@ public abstract class RenderTargetMixin {
         if (!MetalMCMod.isMacOS()) return;
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L && this.colorTextureId > 0) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
             MetalNative.setTextureSampler(ctx, this.colorTextureId, mode == 9729, true, false);
         }
         ci.cancel();
@@ -173,6 +174,7 @@ public abstract class RenderTargetMixin {
         if (!MetalMCMod.isMacOS()) return;
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L && other != null && other.frameBufferId > 0 && this.frameBufferId > 0) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
             MetalNative.blitFramebuffer(
                 ctx, other.frameBufferId, this.frameBufferId,
                 0, 0, other.width, other.height, 0, 0, this.width, this.height,

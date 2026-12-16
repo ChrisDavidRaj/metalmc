@@ -301,6 +301,11 @@ static uint64_t hashPipeline(const PipelineStateParams &p, MTLPixelFormat colorF
 
 static void createDepthTexture(MetalContext *ctx, int w, int h) {
     if (w <= 0 || h <= 0) return;
+    if (ctx->mainDepthTex != nil) {
+        int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
+        ctx->pendingTextureDeletes[slot].push_back(ctx->mainDepthTex);
+        ctx->mainDepthTex = nil;
+    }
     MTLTextureDescriptor *desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float
                                                                                     width:static_cast<NSUInteger>(w)
                                                                                    height:static_cast<NSUInteger>(h)
@@ -556,13 +561,16 @@ static bool ensureEncoder(MetalContext *ctx) {
     ctx->activeDrawOff = NSUIntegerMax;
     ctx->chunkOffsetDirty = true;
 
-    // Apply current viewport
-    int vx = std::max(0, ctx->viewport[0]);
-    int vy = std::max(0, ctx->viewport[1]);
-    int vw = std::max(1, std::min(ctx->viewport[2], targetW));
-    int vh = std::max(1, std::min(ctx->viewport[3], targetH));
+    // Apply current viewport clamped safely inside attachment bounds
+    int vpLeft = std::clamp(ctx->viewport[0], 0, std::max(0, targetW - 1));
+    int vpBottom = std::clamp(ctx->viewport[1], 0, std::max(0, targetH - 1));
+    int vpRight = std::clamp(ctx->viewport[0] + std::max(1, ctx->viewport[2]), vpLeft + 1, targetW);
+    int vpTop = std::clamp(ctx->viewport[1] + std::max(1, ctx->viewport[3]), vpBottom + 1, targetH);
+    int vx = vpLeft;
+    int vw = std::max(1, vpRight - vpLeft);
+    int vh = std::max(1, vpTop - vpBottom);
     // OpenGL viewport origin is bottom-left; Metal is top-left
-    int metalY = std::max(0, targetH - (vy + vh));
+    int metalY = std::max(0, targetH - vpTop);
     MTLViewport vp{static_cast<double>(vx), static_cast<double>(metalY), static_cast<double>(vw), static_cast<double>(vh), 0.0, 1.0};
     [ctx->activeEncoder setViewport:vp];
 
@@ -1316,11 +1324,14 @@ void metalmc_set_viewport(long ptr, int x, int y, int w, int h) {
     if (ctx->activeEncoder) {
         int targetH = (ctx->boundFboId != 0 && ctx->fbos.count(ctx->boundFboId)) ? ctx->fbos[ctx->boundFboId].height : ctx->drawableHeight;
         int targetW = (ctx->boundFboId != 0 && ctx->fbos.count(ctx->boundFboId)) ? ctx->fbos[ctx->boundFboId].width : ctx->drawableWidth;
-        int vx = std::max(0, x);
-        int vy = std::max(0, y);
-        int vw = std::max(1, std::min(w, targetW));
-        int vh = std::max(1, std::min(h, targetH));
-        int metalY = std::max(0, targetH - (vy + vh));
+        int vpLeft = std::clamp(x, 0, std::max(0, targetW - 1));
+        int vpBottom = std::clamp(y, 0, std::max(0, targetH - 1));
+        int vpRight = std::clamp(x + std::max(1, w), vpLeft + 1, targetW);
+        int vpTop = std::clamp(y + std::max(1, h), vpBottom + 1, targetH);
+        int vx = vpLeft;
+        int vw = std::max(1, vpRight - vpLeft);
+        int vh = std::max(1, vpTop - vpBottom);
+        int metalY = std::max(0, targetH - vpTop);
         [ctx->activeEncoder setViewport:MTLViewport{double(vx), double(metalY), double(vw), double(vh), 0.0, 1.0}];
     }
 }
@@ -1707,6 +1718,11 @@ static void prepareTextureImpl(MetalContext *ctx, jint texId, jint w, jint h, ji
     // Intel macOS Metal 2.4 does not allow MTLStorageModeShared on MTLTexture; use Managed for direct replaceRegion:.
     MTLStorageMode sm = sharedStorage ? MTLStorageModeManaged : MTLStorageModePrivate;
     if (mt.texture == nil || mt.width != w || mt.height != h || [mt.texture mipmapLevelCount] != levels || mt.pixelFormat != pf || [mt.texture storageMode] != sm) {
+        if (mt.texture != nil) {
+            int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
+            ctx->pendingTextureDeletes[slot].push_back(mt.texture);
+            mt.texture = nil;
+        }
         MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:pf
                                                                                     width:static_cast<NSUInteger>(w)
                                                                                    height:static_cast<NSUInteger>(h)
@@ -1767,32 +1783,23 @@ static void uploadPrivateTextureBlit(
         [blit endEncoding];
         [cb commit];
         [cb waitUntilCompleted];
-    } else if (ctx->activeEncoder != nil) {
-        // Dedicated upload command buffer committed ahead of ctx->commandBuffer: zero render-pass split!
-        id<MTLCommandBuffer> uploadCb = [ctx->commandQueue commandBuffer];
-        id<MTLBlitCommandEncoder> blit = [uploadCb blitCommandEncoder];
-        [blit copyFromBuffer:staging
-                sourceOffset:stagingOff
-           sourceBytesPerRow:dstBpr
-         sourceBytesPerImage:totalBytes
-                  sourceSize:MTLSizeMake(static_cast<NSUInteger>(w), static_cast<NSUInteger>(h), 1)
-                   toTexture:tex
-            destinationSlice:0
-            destinationLevel:static_cast<NSUInteger>(level)
-           destinationOrigin:MTLOriginMake(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), 0)];
-        [blit endEncoding];
-        [uploadCb commit];
     } else {
+        if (ctx->activeEncoder != nil) {
+            endActiveEncoder(ctx);
+        }
+        flushPendingBlits(ctx);
         id<MTLBlitCommandEncoder> blit = ensureBlitEncoder(ctx);
-        [blit copyFromBuffer:staging
-                sourceOffset:stagingOff
-           sourceBytesPerRow:dstBpr
-         sourceBytesPerImage:totalBytes
-                  sourceSize:MTLSizeMake(static_cast<NSUInteger>(w), static_cast<NSUInteger>(h), 1)
-                   toTexture:tex
-            destinationSlice:0
-            destinationLevel:static_cast<NSUInteger>(level)
-           destinationOrigin:MTLOriginMake(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), 0)];
+        if (blit != nil) {
+            [blit copyFromBuffer:staging
+                    sourceOffset:stagingOff
+               sourceBytesPerRow:dstBpr
+             sourceBytesPerImage:totalBytes
+                      sourceSize:MTLSizeMake(static_cast<NSUInteger>(w), static_cast<NSUInteger>(h), 1)
+                       toTexture:tex
+                destinationSlice:0
+                destinationLevel:static_cast<NSUInteger>(level)
+               destinationOrigin:MTLOriginMake(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), 0)];
+        }
     }
 }
 
@@ -1888,6 +1895,7 @@ JNIEXPORT jint JNICALL Java_com_metalmc_nativebridge_MetalNative_createOrUpdateB
             id<MTLBuffer> staging = allocStagingBytes(ctx, src, static_cast<size_t>(sizeBytes), 16, &stagingOff);
             buf = [ctx->device newBufferWithLength:static_cast<NSUInteger>(sizeBytes) options:MTLResourceStorageModePrivate];
             if (staging && buf) {
+                flushPendingBlits(ctx);
                 id<MTLBlitCommandEncoder> blit = ensureBlitEncoder(ctx);
                 [blit copyFromBuffer:staging sourceOffset:stagingOff toBuffer:buf destinationOffset:0 size:static_cast<NSUInteger>(sizeBytes)];
             } else {
@@ -1959,10 +1967,10 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_blitRenderTarge
         }
         ctx->scissorEnabled = prevScissor;
 
-        int vw = std::max(1, width);
-        int vh = std::max(1, height);
+        int vw = std::clamp(width, 1, std::max(1, ctx->drawableWidth));
+        int vh = std::clamp(height, 1, std::max(1, ctx->drawableHeight));
         [ctx->activeEncoder setViewport:MTLViewport{0.0, 0.0, double(vw), double(vh), 0.0, 1.0}];
-        [ctx->activeEncoder setScissorRect:MTLScissorRect{0, 0, NSUInteger(std::min(vw, ctx->drawableWidth)), NSUInteger(std::min(vh, ctx->drawableHeight))}];
+        [ctx->activeEncoder setScissorRect:MTLScissorRect{0, 0, NSUInteger(vw), NSUInteger(vh)}];
         [ctx->activeEncoder setRenderPipelineState:pso];
         [ctx->activeEncoder setDepthStencilState:getOrCreateDepthStateForParams(ctx, false, false, 7)];
         [ctx->activeEncoder setCullMode:MTLCullModeNone];
@@ -1970,11 +1978,8 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_blitRenderTarge
         [ctx->activeEncoder setFragmentTexture:it->second.colorTex atIndex:0];
         [ctx->activeEncoder setFragmentSamplerState:ctx->samplers[2] atIndex:0];
         [ctx->activeEncoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
-        ctx->activePso = nil;
-        ctx->activeDepthState = nil;
-        ctx->activeCull = -1;
-        ctx->activeTexPtrs[0] = nil;
-        ctx->activeSamps[0] = nil;
+        // Close blit render pass so subsequent draws re-apply ctx->viewport / ctx->scissorEnabled cleanly
+        endActiveEncoder(ctx);
     }
 }
 
@@ -1994,6 +1999,8 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_copyTexSubImage
         int cw = std::min({w, fit->second.width - rx, mt->width - xOff});
         int ch = std::min({h, fit->second.height - srcY, mt->height - yOff});
         if (cw <= 0 || ch <= 0 || rx < 0 || xOff < 0 || yOff < 0) return;
+        endActiveEncoder(ctx);
+        flushPendingBlits(ctx);
         id<MTLBlitCommandEncoder> blit = ensureBlitEncoder(ctx);
         [blit copyFromTexture:src sourceSlice:0 sourceLevel:0
                  sourceOrigin:MTLOriginMake(NSUInteger(rx), NSUInteger(srcY), 0)
@@ -2005,7 +2012,7 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_copyTexSubImage
 
 JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_blitFramebuffer(
     JNIEnv *, jclass, jlong ptr, jint srcFboId, jint dstFboId, jint sx0, jint sy0, jint sx1, jint sy1,
-    jint, jint, jint, jint, jint mask, jboolean
+    jint dx0, jint dy0, jint dx1, jint dy1, jint mask, jboolean
 ) {
     if (!ptr || srcFboId <= 0 || dstFboId <= 0) return;
     @autoreleasepool {
@@ -2013,24 +2020,43 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_blitFramebuffer
         auto sit = ctx->fbos.find(srcFboId);
         auto dit = ctx->fbos.find(dstFboId);
         if (sit == ctx->fbos.end() || dit == ctx->fbos.end() || !ctx->commandBuffer) return;
-        int sw = std::min(std::abs(sx1 - sx0), dit->second.width);
-        int sh = std::min(std::abs(sy1 - sy0), dit->second.height);
-        sw = std::min(sw, sit->second.width);
-        sh = std::min(sh, sit->second.height);
-        if (sw <= 0 || sh <= 0) return;
+
+        int srcMinX = std::min(sx0, sx1);
+        int srcMaxX = std::max(sx0, sx1);
+        int srcMinY = std::min(sy0, sy1);
+        int srcMaxY = std::max(sy0, sy1);
+        int dstMinX = std::min(dx0, dx1);
+        int dstMaxX = std::max(dx0, dx1);
+        int dstMinY = std::min(dy0, dy1);
+        int dstMaxY = std::max(dy0, dy1);
+
+        int srcOriginX = std::clamp(srcMinX, 0, sit->second.width);
+        int srcOriginY = std::clamp(sit->second.height - srcMaxY, 0, sit->second.height);
+        int dstOriginX = std::clamp(dstMinX, 0, dit->second.width);
+        int dstOriginY = std::clamp(dit->second.height - dstMaxY, 0, dit->second.height);
+
+        int rw = std::min({srcMaxX - srcMinX, dstMaxX - dstMinX, sit->second.width - srcOriginX, dit->second.width - dstOriginX});
+        int rh = std::min({srcMaxY - srcMinY, dstMaxY - dstMinY, sit->second.height - srcOriginY, dit->second.height - dstOriginY});
+        if (rw <= 0 || rh <= 0) return;
+
+        endActiveEncoder(ctx);
+        flushPendingBlits(ctx);
         id<MTLBlitCommandEncoder> blit = ensureBlitEncoder(ctx);
+        if (blit == nil) return;
         if ((mask & 1) && sit->second.colorTex && dit->second.colorTex) {
             [blit copyFromTexture:sit->second.colorTex sourceSlice:0 sourceLevel:0
-                     sourceOrigin:MTLOriginMake(0, 0, 0) sourceSize:MTLSizeMake(NSUInteger(sw), NSUInteger(sh), 1)
+                     sourceOrigin:MTLOriginMake(NSUInteger(srcOriginX), NSUInteger(srcOriginY), 0)
+                       sourceSize:MTLSizeMake(NSUInteger(rw), NSUInteger(rh), 1)
                         toTexture:dit->second.colorTex destinationSlice:0 destinationLevel:0
-                destinationOrigin:MTLOriginMake(0, 0, 0)];
+                destinationOrigin:MTLOriginMake(NSUInteger(dstOriginX), NSUInteger(dstOriginY), 0)];
             dit->second.colorCleared = true;
         }
         if ((mask & 2) && sit->second.depthTex && dit->second.depthTex) {
             [blit copyFromTexture:sit->second.depthTex sourceSlice:0 sourceLevel:0
-                     sourceOrigin:MTLOriginMake(0, 0, 0) sourceSize:MTLSizeMake(NSUInteger(sw), NSUInteger(sh), 1)
+                     sourceOrigin:MTLOriginMake(NSUInteger(srcOriginX), NSUInteger(srcOriginY), 0)
+                       sourceSize:MTLSizeMake(NSUInteger(rw), NSUInteger(rh), 1)
                         toTexture:dit->second.depthTex destinationSlice:0 destinationLevel:0
-                destinationOrigin:MTLOriginMake(0, 0, 0)];
+                destinationOrigin:MTLOriginMake(NSUInteger(dstOriginX), NSUInteger(dstOriginY), 0)];
             dit->second.depthCleared = true;
         }
     }
@@ -2041,7 +2067,21 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_deleteRenderTar
     auto *ctx = reinterpret_cast<MetalContext *>(ptr);
     auto it = ctx->fbos.find(fboId);
     if (it != ctx->fbos.end()) {
-        if (it->second.colorTexId > 0) freeTexId(ctx, it->second.colorTexId);
+        if (ctx->boundFboId == fboId) {
+            endActiveEncoder(ctx);
+            ctx->boundFboId = 0;
+        }
+        int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
+        if (it->second.depthTex != nil) {
+            ctx->pendingTextureDeletes[slot].push_back(it->second.depthTex);
+            it->second.depthTex = nil;
+        }
+        if (it->second.colorTexId > 0) {
+            freeTexId(ctx, it->second.colorTexId);
+        } else if (it->second.colorTex != nil) {
+            ctx->pendingTextureDeletes[slot].push_back(it->second.colorTex);
+            it->second.colorTex = nil;
+        }
         ctx->fbos.erase(it);
     }
 }

@@ -83,7 +83,10 @@ public final class MPipeline {
                     || name.equals("position_color_lightmap")) {
                 prog = MShaderProgram.POSITION_COLOR;
                 fog = !name.startsWith("rendertype_gui") && !name.equals("position_color");
-            } else if (name.equals("position_tex") || name.equals("blit_screen")) {
+            } else if (name.equals("position_tex")) {
+                prog = MShaderProgram.POSITION_TEX;
+                cutoff = 1.0f / 255.0f;
+            } else if (name.equals("blit_screen")) {
                 prog = MShaderProgram.POSITION_TEX;
             } else if (name.equals("position_tex_color_normal")) {
                 prog = MShaderProgram.POSITION_TEX_COLOR;

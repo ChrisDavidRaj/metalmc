@@ -39,6 +39,7 @@ public abstract class NativeImageMixin implements MRenderSystem.PixelsAccess {
         long ctx = MRenderSystem.ctx();
         int texId = MTextureSelector.getBoundId(MTextureSelector.getActiveUnit());
         if (ctx != 0L && texId > 0 && this.pixels != 0L) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
             MTexture tex = MTextureManager.get(texId);
             if (tex != null) {
                 tex.setSampler(ctx, blur, clamp, mipmap);

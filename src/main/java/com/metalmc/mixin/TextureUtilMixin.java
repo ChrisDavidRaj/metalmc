@@ -34,6 +34,7 @@ public final class TextureUtilMixin {
             MTextureManager.unregister(texId);
             long ctx = MRenderSystem.ctx();
             if (ctx != 0L) {
+                com.metalmc.render.MCommandEncoder.flush(ctx);
                 MetalNative.destroyTexture(ctx, texId);
             }
         }
@@ -51,6 +52,7 @@ public final class TextureUtilMixin {
         if (!MetalMCMod.isMacOS()) return;
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L && id > 0) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
             int fmt = (pixelFormat == NativeImage.InternalGlFormat.RED)
                 ? MTexture.FORMAT_R8_SWIZZLE
                 : MTexture.FORMAT_RGBA8;

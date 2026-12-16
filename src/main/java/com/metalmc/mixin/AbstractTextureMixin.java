@@ -45,6 +45,9 @@ public abstract class AbstractTextureMixin {
     private void metalmc$releaseId(CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
         long ctx = MRenderSystem.ctx();
+        if (ctx != 0L && (this.metalmc$texture != null || this.id > 0)) {
+            com.metalmc.render.MCommandEncoder.flush(ctx);
+        }
         if (this.metalmc$texture != null) {
             this.metalmc$texture.destroy(ctx);
             this.metalmc$texture = null;

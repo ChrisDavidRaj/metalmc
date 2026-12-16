@@ -37,6 +37,7 @@ import net.minecraft.server.level.BlockDestructionProgress;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -63,6 +64,15 @@ public final class MWorldRenderer {
     private static final int MAX_NORMAL_BUILDS_PER_FRAME = 16;
     private static final int MAX_TRANSLUCENT_SORTS_PER_FRAME = 15;
     private static final int CMD_STRIDE_BYTES = 24;
+    private static final MPipeline[] LAYER_PIPELINES = new MPipeline[TerrainRenderType.VALUES.length];
+
+    static {
+        for (TerrainRenderType trt : TerrainRenderType.VALUES) {
+            LAYER_PIPELINES[trt.id] = new MPipeline(
+                TerrainVertexFormat.SHADER_KIND_COMPACT, trt.name(), trt.alphaCutout, true, false, true
+            );
+        }
+    }
 
     private static volatile MWorldRenderer INSTANCE;
 
@@ -252,6 +262,9 @@ public final class MWorldRenderer {
     private void applyTaskResult(long ctx, ChunkTask.Result result) {
         if (result instanceof CompileTask.CompileResult cr) {
             RenderSection sec = cr.renderSection;
+            if (sec.runningTask == cr.task) {
+                sec.runningTask = null;
+            }
             if (sec.isDisposed()) return;
 
             CompiledSection oldCompiled = sec.compiledSection();
@@ -335,9 +348,7 @@ public final class MWorldRenderer {
         }
 
         ShaderInstance shader = RenderSystem.getShader();
-        MPipeline pipeline = new MPipeline(
-            TerrainVertexFormat.SHADER_KIND_COMPACT, layer.name(), layer.alphaCutout, true, false, true
-        );
+        MPipeline pipeline = LAYER_PIPELINES[layer.id];
         int slot = MDrawer.ensureActiveSlot(ctx);
         MRenderSystem.syncDrawStateQueued(
             modelView, projection, shader, pipeline, false,
@@ -348,8 +359,8 @@ public final class MWorldRenderer {
         MRenderSystem.bindPipelineAndStateQueued(TerrainVertexFormat.SHADER_KIND_COMPACT, fmtId);
 
         MRingBuffer ring = MDrawer.ring();
-        ByteBuffer ringBuf = ring.slice(slot);
-        if (ringBuf == null) return;
+        long ringBase = ring.baseAddress(slot);
+        if (ringBase == 0L) return;
 
         for (int a = 0; a < this.frameAreas.size(); a++) {
             ChunkArea area = this.frameAreas.get(a);
@@ -384,19 +395,19 @@ public final class MWorldRenderer {
                 RenderSection sec = this.sectionOrder.get(i);
                 DrawParameters dp = sec.drawParameters(layer);
 
-                int oPos = offsetsOff + i * 16;
-                ringBuf.putFloat(oPos,      (float) (sec.xOffset() - camX));
-                ringBuf.putFloat(oPos + 4,  (float) (sec.yOffset() - camY));
-                ringBuf.putFloat(oPos + 8,  (float) (sec.zOffset() - camZ));
-                ringBuf.putFloat(oPos + 12, 0.0f);
+                long oPtr = ringBase + offsetsOff + (long) i * 16L;
+                MemoryUtil.memPutFloat(oPtr,       (float) (sec.xOffset() - camX));
+                MemoryUtil.memPutFloat(oPtr + 4L,  (float) (sec.yOffset() - camY));
+                MemoryUtil.memPutFloat(oPtr + 8L,  (float) (sec.zOffset() - camZ));
+                MemoryUtil.memPutFloat(oPtr + 12L, 0.0f);
 
-                int cPos = cmdsOff + i * CMD_STRIDE_BYTES;
-                ringBuf.putInt(cPos,      dp.indexCount);
-                ringBuf.putInt(cPos + 4,  dp.baseVertex);
-                ringBuf.putInt(cPos + 8,  i);
-                ringBuf.putInt(cPos + 12, dp.effectiveIboHandle());
-                ringBuf.putInt(cPos + 16, dp.iboByteOffset);
-                ringBuf.putInt(cPos + 20, dp.indexType);
+                long cPtr = ringBase + cmdsOff + (long) i * CMD_STRIDE_BYTES;
+                MemoryUtil.memPutInt(cPtr,       dp.indexCount);
+                MemoryUtil.memPutInt(cPtr + 4L,  dp.baseVertex);
+                MemoryUtil.memPutInt(cPtr + 8L,  i);
+                MemoryUtil.memPutInt(cPtr + 12L, dp.effectiveIboHandle());
+                MemoryUtil.memPutInt(cPtr + 16L, dp.iboByteOffset);
+                MemoryUtil.memPutInt(cPtr + 20L, dp.indexType);
             }
 
             MCommandEncoder.recordDrawChunkArea(
