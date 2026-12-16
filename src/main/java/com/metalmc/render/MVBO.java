@@ -103,8 +103,9 @@ public final class MVBO {
         );
         MRenderSystem.bindPipelineAndStateQueued(shaderKind, formatId);
 
-        int useShared = this.sequentialQuadOrLine ? 1 : 0;
-        int ibo = this.sequentialQuadOrLine ? 0 : this.iboHandle;
+        boolean useSharedFlag = this.sequentialQuadOrLine && this.indexCount <= MDrawer.MAX_SHARED_QUAD_INDICES;
+        int useShared = useSharedFlag ? 1 : 0;
+        int ibo = useSharedFlag ? 0 : (this.sequentialQuadOrLine ? MDrawer.getOrCreateSharedQuadIbo(ctx, this.indexCount) : this.iboHandle);
         int idxType = this.sequentialQuadOrLine ? MIndexType.UINT32 : MIndexType.fromMcIndexType(this.indexType);
         int primMode = MPrimitiveMode.fromMcMode(this.mode);
         MCommandEncoder.recordDrawIndexed(

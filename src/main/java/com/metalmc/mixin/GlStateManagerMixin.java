@@ -19,15 +19,20 @@ import java.util.List;
 @Mixin(GlStateManager.class)
 public final class GlStateManagerMixin {
     @Unique private static int metalmc$readFboId = 0;
+    @Unique private static boolean metalmc$scissorEnabled = false;
+    @Unique private static int metalmc$scissorX = 0;
+    @Unique private static int metalmc$scissorY = 0;
+    @Unique private static int metalmc$scissorW = 16384;
+    @Unique private static int metalmc$scissorH = 16384;
 
     // --- Scissor ---
     @Inject(method = "_disableScissorTest", at = @At("HEAD"), cancellable = true)
     private static void metalmc$disableScissor(CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
+        metalmc$scissorEnabled = false;
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
-            com.metalmc.render.MCommandEncoder.flush(ctx);
-            MetalNative.setScissorEnabled(ctx, false);
+            com.metalmc.render.MCommandEncoder.recordScissor(ctx, false, metalmc$scissorX, metalmc$scissorY, metalmc$scissorW, metalmc$scissorH);
         }
         ci.cancel();
     }
@@ -35,10 +40,10 @@ public final class GlStateManagerMixin {
     @Inject(method = "_enableScissorTest", at = @At("HEAD"), cancellable = true)
     private static void metalmc$enableScissor(CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
+        metalmc$scissorEnabled = true;
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
-            com.metalmc.render.MCommandEncoder.flush(ctx);
-            MetalNative.setScissorEnabled(ctx, true);
+            com.metalmc.render.MCommandEncoder.recordScissor(ctx, true, metalmc$scissorX, metalmc$scissorY, metalmc$scissorW, metalmc$scissorH);
         }
         ci.cancel();
     }
@@ -46,10 +51,13 @@ public final class GlStateManagerMixin {
     @Inject(method = "_scissorBox", at = @At("HEAD"), cancellable = true)
     private static void metalmc$scissorBox(int x, int y, int w, int h, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
+        metalmc$scissorX = x;
+        metalmc$scissorY = y;
+        metalmc$scissorW = w;
+        metalmc$scissorH = h;
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
-            com.metalmc.render.MCommandEncoder.flush(ctx);
-            MetalNative.setScissor(ctx, true, x, y, w, h);
+            com.metalmc.render.MCommandEncoder.recordScissor(ctx, metalmc$scissorEnabled, x, y, w, h);
         }
         ci.cancel();
     }
@@ -177,7 +185,9 @@ public final class GlStateManagerMixin {
     private static void metalmc$viewport(int x, int y, int w, int h, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
         long ctx = MRenderSystem.ctx();
-        if (ctx != 0L) MetalNative.setViewport(ctx, x, y, w, h);
+        if (ctx != 0L) {
+            com.metalmc.render.MCommandEncoder.recordViewport(ctx, x, y, w, h);
+        }
         ci.cancel();
     }
 

@@ -6,6 +6,7 @@ import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 
 /**
@@ -18,11 +19,11 @@ public final class MUniformManager {
     public static final int DRAW_UBO_BYTES = 256;
     public static final int CHUNK_OFFSET_BYTES = 16;
 
-    private static final ByteBuffer GLOBAL_BUF = MemoryUtil.memAlloc(GLOBAL_UBO_BYTES);
+    private static final ByteBuffer GLOBAL_BUF = MemoryUtil.memAlloc(GLOBAL_UBO_BYTES).order(ByteOrder.nativeOrder());
     private static final FloatBuffer GLOBAL_FLOATS = GLOBAL_BUF.asFloatBuffer();
     private static final float[] LAST_GLOBAL = new float[GLOBAL_UBO_BYTES / 4];
 
-    private static final ByteBuffer DRAW_BUF = MemoryUtil.memAlloc(DRAW_UBO_BYTES);
+    private static final ByteBuffer DRAW_BUF = MemoryUtil.memAlloc(DRAW_UBO_BYTES).order(ByteOrder.nativeOrder());
     private static final FloatBuffer DRAW_FLOATS = DRAW_BUF.asFloatBuffer();
     private static final float[] LAST_DRAW = new float[DRAW_UBO_BYTES / 4];
 

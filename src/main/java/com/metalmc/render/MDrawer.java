@@ -22,6 +22,8 @@ public final class MDrawer {
         void metalmc$setFormatId(int id);
     }
 
+    public static final int MAX_SHARED_QUAD_INDICES = 262144 * 6;
+
     private static final MRingBuffer RING = new MRingBuffer();
     private static int lastSlot = -1;
 
@@ -182,6 +184,23 @@ public final class MDrawer {
         sharedQuadIboU32Capacity = 0;
     }
 
+    public static void onBeginFrame(long ctx) {
+        if (ctx == 0L) return;
+        int slot = MetalNative.getCurrentFrameSlot(ctx);
+        RING.resetSlot(slot);
+        lastSlot = slot;
+        if (RING.slice(slot) == null) {
+            ByteBuffer mapped = MetalNative.getRingBufferSlice(ctx, slot);
+            if (mapped != null) {
+                RING.setSlice(slot, mapped);
+            }
+        }
+    }
+
+    public static void resetState() {
+        lastSlot = -1;
+    }
+
     public static int ensureActiveSlot(long ctx) {
         int slot = MetalNative.getCurrentFrameSlot(ctx);
         if (slot != lastSlot) {
@@ -220,7 +239,6 @@ public final class MDrawer {
         if (vOffset < 0) {
             MCommandEncoder.flush(ctx);
             MRenderSystem.syncDrawState(null, null, shader, pipeline, false, MRenderSystem.getScaledWidth(), MRenderSystem.getScaledHeight());
-            MRenderSystem.bindPipelineAndDepth(shaderKind, formatId, MRenderSystem.currentColorFormat(), MRenderSystem.currentDepthFormat());
             drawOverflow(ctx, vBuf, vBytes, rendered, ds, indexCount, shaderKind, formatId);
             return;
         }
@@ -230,7 +248,13 @@ public final class MDrawer {
 
         int primMode = MPrimitiveMode.fromMcMode(ds.mode());
         if (ds.sequentialIndex() && (ds.mode() == VertexFormat.Mode.QUADS || ds.mode() == VertexFormat.Mode.LINES)) {
-            MCommandEncoder.recordDrawRing(ctx, slot, vOffset, -1, 1, indexCount, MIndexType.UINT32, primMode, shaderKind, formatId);
+            if (indexCount <= MAX_SHARED_QUAD_INDICES) {
+                MCommandEncoder.recordDrawRing(ctx, slot, vOffset, -1, 1, indexCount, MIndexType.UINT32, primMode, shaderKind, formatId);
+            } else {
+                MCommandEncoder.flush(ctx);
+                MRenderSystem.syncDrawState(null, null, shader, pipeline, false, MRenderSystem.getScaledWidth(), MRenderSystem.getScaledHeight());
+                drawOverflow(ctx, vBuf, vBytes, rendered, ds, indexCount, shaderKind, formatId);
+            }
         } else if (ds.sequentialIndex() && ds.mode() == VertexFormat.Mode.TRIANGLE_FAN) {
             int fanIdxCount = Math.max(0, (ds.vertexCount() - 2) * 3);
             if (fanIdxCount > 0) {
@@ -240,7 +264,6 @@ public final class MDrawer {
                 if (iOffset < 0) {
                     MCommandEncoder.flush(ctx);
                     MRenderSystem.syncDrawState(null, null, shader, pipeline, false, MRenderSystem.getScaledWidth(), MRenderSystem.getScaledHeight());
-                    MRenderSystem.bindPipelineAndDepth(shaderKind, formatId, MRenderSystem.currentColorFormat(), MRenderSystem.currentDepthFormat());
                     drawOverflow(ctx, vBuf, vBytes, rendered, ds, indexCount, shaderKind, formatId);
                     return;
                 }
@@ -254,7 +277,6 @@ public final class MDrawer {
             if (iOffset < 0) {
                 MCommandEncoder.flush(ctx);
                 MRenderSystem.syncDrawState(null, null, shader, pipeline, false, MRenderSystem.getScaledWidth(), MRenderSystem.getScaledHeight());
-                MRenderSystem.bindPipelineAndDepth(shaderKind, formatId, MRenderSystem.currentColorFormat(), MRenderSystem.currentDepthFormat());
                 drawOverflow(ctx, vBuf, vBytes, rendered, ds, indexCount, shaderKind, formatId);
                 return;
             }
@@ -298,6 +320,7 @@ public final class MDrawer {
         }
 
         if (tmpVbo.handle() > 0 && drawCount > 0) {
+            MCommandEncoder.invalidatePipelineState();
             MRenderSystem.bindPipelineAndStateQueued(shaderKind, formatId);
             MCommandEncoder.recordDrawIndexed(ctx, tmpVbo.handle(), ibo, 0, drawCount, idxType, mode, shaderKind, formatId);
             MCommandEncoder.flush(ctx);

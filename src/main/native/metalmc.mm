@@ -565,11 +565,17 @@ static bool ensureEncoder(MetalContext *ctx) {
     [ctx->activeEncoder setViewport:vp];
 
     if (ctx->scissorEnabled) {
-        int sx = std::max(0, ctx->scissor[0]);
-        int sy = std::max(0, targetH - (ctx->scissor[1] + ctx->scissor[3]));
-        int sw = std::max(0, std::min(ctx->scissor[2], targetW - sx));
-        int sh = std::max(0, std::min(ctx->scissor[3], targetH - sy));
-        MTLScissorRect sr{static_cast<NSUInteger>(sx), static_cast<NSUInteger>(sy), static_cast<NSUInteger>(sw), static_cast<NSUInteger>(sh)};
+        int left   = std::clamp(ctx->scissor[0], 0, targetW);
+        int right  = std::clamp(ctx->scissor[0] + ctx->scissor[2], 0, targetW);
+        int top    = std::clamp(targetH - (ctx->scissor[1] + ctx->scissor[3]), 0, targetH);
+        int bottom = std::clamp(targetH - ctx->scissor[1], 0, targetH);
+        NSUInteger sx = static_cast<NSUInteger>(left);
+        NSUInteger sy = static_cast<NSUInteger>(top);
+        NSUInteger sw = static_cast<NSUInteger>(std::max(0, right - left));
+        NSUInteger sh = static_cast<NSUInteger>(std::max(0, bottom - top));
+        if (sx >= static_cast<NSUInteger>(targetW)) { sx = 0; sw = 0; }
+        if (sy >= static_cast<NSUInteger>(targetH)) { sy = 0; sh = 0; }
+        MTLScissorRect sr{sx, sy, sw, sh};
         [ctx->activeEncoder setScissorRect:sr];
     }
     return true;
@@ -1087,8 +1093,8 @@ long metalmc_init(long cocoaWindowPtr, int width, int height, const char *shader
             CGFloat viewW = (contentView && contentView.bounds.size.width > 0.0) ? contentView.bounds.size.width : 0.0;
             layer.contentsScale = (viewW > 0.0) ? ((CGFloat)ctx->drawableWidth / viewW) : (backingScale > 0.0 ? backingScale : 1.0);
             layer.drawableSize = CGSizeMake(ctx->drawableWidth, ctx->drawableHeight);
-            [contentView setWantsLayer:YES];
             [contentView setLayer:layer];
+            [contentView setWantsLayer:YES];
             ctx->metalLayer = layer;
         }
 
@@ -1102,8 +1108,11 @@ void metalmc_resize(long ptr, int width, int height) {
     if (!ptr) return;
     @autoreleasepool {
         auto *ctx = reinterpret_cast<MetalContext *>(ptr);
-        ctx->drawableWidth = std::max(1, width);
-        ctx->drawableHeight = std::max(1, height);
+        int newW = std::max(1, width);
+        int newH = std::max(1, height);
+        bool sizeChanged = (newW != ctx->drawableWidth || newH != ctx->drawableHeight);
+        ctx->drawableWidth = newW;
+        ctx->drawableHeight = newH;
         if (ctx->metalLayer) {
             NSView *contentView = ctx->nsWindow ? [ctx->nsWindow contentView] : nil;
             if (contentView) {
@@ -1115,7 +1124,10 @@ void metalmc_resize(long ptr, int width, int height) {
             }
             ctx->metalLayer.drawableSize = CGSizeMake(ctx->drawableWidth, ctx->drawableHeight);
         }
-        createDepthTexture(ctx, ctx->drawableWidth, ctx->drawableHeight);
+        if (sizeChanged || ctx->mainDepthTex == nil) {
+            createDepthTexture(ctx, ctx->drawableWidth, ctx->drawableHeight);
+            ctx->mainDepthCleared = false;
+        }
     }
 }
 
@@ -1181,6 +1193,8 @@ void metalmc_begin_frame(long ptr, float r, float g, float b, float a) {
         ctx->pendingBufferDeletes[slot].clear();
         ctx->pendingTextureDeletes[slot].clear();
 
+        ctx->pendingPso = nil;
+        ctx->pendingDs = nil;
         ctx->pendingGlobalBuf = ctx->defaultUniformBuf;
         ctx->pendingGlobalOff = 0;
         ctx->pendingDrawBuf = ctx->defaultUniformBuf;
@@ -1301,9 +1315,10 @@ void metalmc_set_viewport(long ptr, int x, int y, int w, int h) {
         int targetH = (ctx->boundFboId != 0 && ctx->fbos.count(ctx->boundFboId)) ? ctx->fbos[ctx->boundFboId].height : ctx->drawableHeight;
         int targetW = (ctx->boundFboId != 0 && ctx->fbos.count(ctx->boundFboId)) ? ctx->fbos[ctx->boundFboId].width : ctx->drawableWidth;
         int vx = std::max(0, x);
+        int vy = std::max(0, y);
         int vw = std::max(1, std::min(w, targetW));
         int vh = std::max(1, std::min(h, targetH));
-        int metalY = std::max(0, targetH - (y + vh));
+        int metalY = std::max(0, targetH - (vy + vh));
         [ctx->activeEncoder setViewport:MTLViewport{double(vx), double(metalY), double(vw), double(vh), 0.0, 1.0}];
     }
 }
@@ -1317,11 +1332,17 @@ void metalmc_set_scissor(long ptr, bool enabled, int x, int y, int w, int h) {
         int targetH = (ctx->boundFboId != 0 && ctx->fbos.count(ctx->boundFboId)) ? ctx->fbos[ctx->boundFboId].height : ctx->drawableHeight;
         int targetW = (ctx->boundFboId != 0 && ctx->fbos.count(ctx->boundFboId)) ? ctx->fbos[ctx->boundFboId].width : ctx->drawableWidth;
         if (enabled) {
-            int sx = std::max(0, x);
-            int sy = std::max(0, targetH - (y + h));
-            int sw = std::max(0, std::min(w, targetW - sx));
-            int sh = std::max(0, std::min(h, targetH - sy));
-            [ctx->activeEncoder setScissorRect:MTLScissorRect{NSUInteger(sx), NSUInteger(sy), NSUInteger(sw), NSUInteger(sh)}];
+            int left   = std::clamp(x, 0, targetW);
+            int right  = std::clamp(x + w, 0, targetW);
+            int top    = std::clamp(targetH - (y + h), 0, targetH);
+            int bottom = std::clamp(targetH - y, 0, targetH);
+            NSUInteger sx = static_cast<NSUInteger>(left);
+            NSUInteger sy = static_cast<NSUInteger>(top);
+            NSUInteger sw = static_cast<NSUInteger>(std::max(0, right - left));
+            NSUInteger sh = static_cast<NSUInteger>(std::max(0, bottom - top));
+            if (sx >= static_cast<NSUInteger>(targetW)) { sx = 0; sw = 0; }
+            if (sy >= static_cast<NSUInteger>(targetH)) { sy = 0; sh = 0; }
+            [ctx->activeEncoder setScissorRect:MTLScissorRect{sx, sy, sw, sh}];
         } else {
             [ctx->activeEncoder setScissorRect:MTLScissorRect{0, 0, NSUInteger(std::max(1, targetW)), NSUInteger(std::max(1, targetH))}];
         }

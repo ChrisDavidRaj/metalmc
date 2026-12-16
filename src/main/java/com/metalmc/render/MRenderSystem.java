@@ -276,8 +276,11 @@ public final class MRenderSystem {
     public static void beginFrame() {
         if (ctx == 0L || frameActive) return;
         MetalNative.beginFrame(ctx, 0.0f, 0.0f, 0.0f, 1.0f);
+        boundFboId = 0;
+        MDrawer.onBeginFrame(ctx);
         MUploadManager.flush(ctx);
         MUniformManager.invalidate();
+        MCommandEncoder.invalidatePipelineState();
         frameActive = true;
     }
 
@@ -353,10 +356,13 @@ public final class MRenderSystem {
         MPipelineCache.clear();
         MDepthStencilCache.clear();
         MDrawer.destroySharedIbos(ctx);
+        MDrawer.resetState();
         com.metalmc.world.MWorldRenderer.shutdown(ctx);
         com.metalmc.world.TerrainVertexFormat.reset();
         FBO_DEPTH.clear();
         com.metalmc.texture.MTextureManager.clear();
+        boundFboId = 0;
+        boundPipeline = null;
         frameActive = false;
         if (ctx != 0L) {
             MetalNative.savePipelineArchive(ctx);

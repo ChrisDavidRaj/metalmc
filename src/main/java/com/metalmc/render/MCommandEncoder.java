@@ -188,13 +188,17 @@ public final class MCommandEncoder {
         }
     }
 
-    public static void reset() {
-        pos = 0;
+    public static void invalidatePipelineState() {
         lastPsoHandle = 0L;
         lastDsHandle = 0L;
         lastCull = -1;
         lastPolyOffset = -1;
         lastPolyFactor = Float.NaN;
         lastPolyUnits = Float.NaN;
+    }
+
+    public static void reset() {
+        pos = 0;
+        invalidatePipelineState();
     }
 }

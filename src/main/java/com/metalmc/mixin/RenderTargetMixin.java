@@ -136,13 +136,18 @@ public abstract class RenderTargetMixin {
     private void metalmc$blitToScreen(int w, int h, boolean disableBlend, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
         long ctx = MRenderSystem.ctx();
-        if (ctx != 0L && this.frameBufferId > 0) {
-            com.metalmc.render.MCommandEncoder.flush(ctx);
-            MetalNative.blitRenderTargetToScreen(
-                ctx, this.frameBufferId,
-                MRenderSystem.getScaledWidth(), MRenderSystem.getScaledHeight(),
-                disableBlend
-            );
+        if (ctx != 0L) {
+            if (this.frameBufferId > 0) {
+                com.metalmc.render.MCommandEncoder.flush(ctx);
+                MetalNative.blitRenderTargetToScreen(
+                    ctx, this.frameBufferId,
+                    MRenderSystem.getScaledWidth(), MRenderSystem.getScaledHeight(),
+                    disableBlend
+                );
+            } else if (MRenderSystem.getBoundFboId() != 0) {
+                com.metalmc.render.MCommandEncoder.flush(ctx);
+                MetalNative.bindRenderTarget(ctx, 0);
+            }
         }
         MRenderSystem.setBoundFboId(0);
         ci.cancel();

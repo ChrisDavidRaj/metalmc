@@ -47,7 +47,47 @@ mixin {
     config 'metalmc.mixins.json'
 }
 
+tasks.register('compileNativeMacos') {
+    group = 'build'
+    description = 'Compiles src/main/native/metalmc.mm into libmetalmc.dylib on macOS'
+    def nativeSrc = file('src/main/native/metalmc.mm')
+    def nativeOut = file('src/main/resources/natives/macos/x86_64/libmetalmc.dylib')
+    inputs.file(nativeSrc)
+    outputs.file(nativeOut)
+    onlyIf {
+        System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('mac')
+    }
+    doLast {
+        def javaHomeEnv = System.getenv('JAVA_HOME')
+        def javaHomeProp = System.getProperty('java.home')
+        def javaHomeDir = [javaHomeEnv, javaHomeProp]
+                .findAll { it != null && !it.isBlank() }
+                .collect { file(it) }
+                .find { new File(it, 'include/jni.h').exists() }
+        if (javaHomeDir == null) {
+            throw new GradleException('Cannot locate JDK include/jni.h; set JAVA_HOME to a JDK 17 installation.')
+        }
+        nativeOut.parentFile.mkdirs()
+        exec {
+            commandLine 'clang++',
+                    '-std=c++17',
+                    '-O2',
+                    '-fobjc-arc',
+                    '-shared',
+                    '-arch', 'x86_64',
+                    '-I', new File(javaHomeDir, 'include').absolutePath,
+                    '-I', new File(javaHomeDir, 'include/darwin').absolutePath,
+                    '-framework', 'Cocoa',
+                    '-framework', 'Metal',
+                    '-framework', 'QuartzCore',
+                    nativeSrc.absolutePath,
+                    '-o', nativeOut.absolutePath
+        }
+    }
+}
+
 tasks.named('processResources', ProcessResources).configure {
+    dependsOn 'compileNativeMacos'
     var replaceProperties = [
             minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
             forge_version: forge_version, forge_version_range: forge_version_range,

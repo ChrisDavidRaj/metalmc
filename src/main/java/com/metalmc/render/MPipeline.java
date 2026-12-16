@@ -83,9 +83,11 @@ public final class MPipeline {
                     || name.equals("position_color_lightmap")) {
                 prog = MShaderProgram.POSITION_COLOR;
                 fog = !name.startsWith("rendertype_gui") && !name.equals("position_color");
-            } else if (name.equals("position_tex") || name.equals("blit_screen") || name.equals("position_tex_color_normal")) {
+            } else if (name.equals("position_tex") || name.equals("blit_screen")) {
                 prog = MShaderProgram.POSITION_TEX;
-                fog = name.equals("position_tex_color_normal");
+            } else if (name.equals("position_tex_color_normal")) {
+                prog = MShaderProgram.POSITION_TEX_COLOR;
+                fog = true;
             } else if (name.contains("end_portal") || name.contains("end_gateway")) {
                 prog = MShaderProgram.END_PORTAL;
             } else if (name.contains("lines")) {
@@ -146,7 +148,8 @@ public final class MPipeline {
                 prog = (format != null && !format.hasColor())
                     ? MShaderProgram.POSITION_TEX
                     : MShaderProgram.POSITION_TEX_COLOR;
-                fog = name.contains("lightmap");
+                lightmap = name.contains("lightmap") || (format != null && format.hasUV(2));
+                fog = lightmap;
             }
         } else if (format != null) {
             if (format.hasPosition() && format.hasNormal()) {
