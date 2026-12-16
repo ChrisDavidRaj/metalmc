@@ -332,6 +332,8 @@ static id<MTLBlitCommandEncoder> ensureBlitEncoder(MetalContext *ctx) {
     return ctx->activeBlitEncoder;
 }
 
+static void flushPendingBlits(MetalContext *ctx);
+
 static MTLVertexFormat mAttrFormatToMetal(int fmt) {
     switch (fmt) {
         case 1: return MTLVertexFormatFloat3;            // FLOAT3
