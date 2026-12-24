@@ -1,0 +1,140 @@
+Compiled from "EarlyLoadingAnimation.java"
+final class net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Active extends java.lang.Record {
+  private final net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Spec spec;
+
+  private final byte[] png;
+
+  private final int texture;
+
+  private final int textureWidth;
+
+  private final int textureHeight;
+
+  private final long startNanos;
+
+  private final net.minecraftforge.fml.earlydisplay.RenderElement element;
+
+  private final float[] rect;
+
+  private net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Active(net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Spec, byte[], int, int, int, long, net.minecraftforge.fml.earlydisplay.RenderElement, float[]);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #7                  // Field spec:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+       9: aload_0
+      10: aload_2
+      11: putfield      #13                 // Field png:[B
+      14: aload_0
+      15: iload_3
+      16: putfield      #17                 // Field texture:I
+      19: aload_0
+      20: iload         4
+      22: putfield      #21                 // Field textureWidth:I
+      25: aload_0
+      26: iload         5
+      28: putfield      #24                 // Field textureHeight:I
+      31: aload_0
+      32: lload         6
+      34: putfield      #27                 // Field startNanos:J
+      37: aload_0
+      38: aload         8
+      40: putfield      #31                 // Field element:Lnet/minecraftforge/fml/earlydisplay/RenderElement;
+      43: aload_0
+      44: aload         9
+      46: putfield      #35                 // Field rect:[F
+      49: return
+
+  int frameAt(long);
+    Code:
+       0: lconst_0
+       1: lload_1
+       2: aload_0
+       3: getfield      #27                 // Field startNanos:J
+       6: lsub
+       7: ldc2_w        #39                 // long 1000000l
+      10: ldiv
+      11: invokestatic  #41                 // Method java/lang/Math.max:(JJ)J
+      14: lstore_3
+      15: lload_3
+      16: aload_0
+      17: getfield      #7                  // Field spec:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+      20: invokevirtual #47                 // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frametimeMs:()I
+      23: i2l
+      24: ldiv
+      25: aload_0
+      26: getfield      #7                  // Field spec:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+      29: invokevirtual #53                 // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frames:()I
+      32: i2l
+      33: lrem
+      34: l2i
+      35: ireturn
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #56,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #60,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #64,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Spec spec();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field spec:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+       4: areturn
+
+  public byte[] png();
+    Code:
+       0: aload_0
+       1: getfield      #13                 // Field png:[B
+       4: areturn
+
+  public int texture();
+    Code:
+       0: aload_0
+       1: getfield      #17                 // Field texture:I
+       4: ireturn
+
+  public int textureWidth();
+    Code:
+       0: aload_0
+       1: getfield      #21                 // Field textureWidth:I
+       4: ireturn
+
+  public int textureHeight();
+    Code:
+       0: aload_0
+       1: getfield      #24                 // Field textureHeight:I
+       4: ireturn
+
+  public long startNanos();
+    Code:
+       0: aload_0
+       1: getfield      #27                 // Field startNanos:J
+       4: lreturn
+
+  public net.minecraftforge.fml.earlydisplay.RenderElement element();
+    Code:
+       0: aload_0
+       1: getfield      #31                 // Field element:Lnet/minecraftforge/fml/earlydisplay/RenderElement;
+       4: areturn
+
+  public float[] rect();
+    Code:
+       0: aload_0
+       1: getfield      #35                 // Field rect:[F
+       4: areturn
+}

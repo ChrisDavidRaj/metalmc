@@ -1,0 +1,24 @@
+Compiled from "ClassMigration.java"
+class net.vulkanmod.glredirect.ClassMigration$1 extends org.objectweb.asm.commons.Remapper {
+  final net.vulkanmod.glredirect.MigrationRules val$rules;
+
+  net.vulkanmod.glredirect.ClassMigration$1(net.vulkanmod.glredirect.MigrationRules);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field val$rules:Lnet/vulkanmod/glredirect/MigrationRules;
+       5: aload_0
+       6: invokespecial #7                  // Method org/objectweb/asm/commons/Remapper."<init>":()V
+       9: return
+
+  public java.lang.String map(java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #1                  // Field val$rules:Lnet/vulkanmod/glredirect/MigrationRules;
+       4: getfield      #13                 // Field net/vulkanmod/glredirect/MigrationRules.relocations:Ljava/util/Map;
+       7: aload_1
+       8: aload_1
+       9: invokeinterface #19,  3           // InterfaceMethod java/util/Map.getOrDefault:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      14: checkcast     #25                 // class java/lang/String
+      17: areturn
+}

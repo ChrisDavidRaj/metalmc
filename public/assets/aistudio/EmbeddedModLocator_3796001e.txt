@@ -1,0 +1,266 @@
+Compiled from "EmbeddedModLocator.java"
+public final class net.vulkanmod.glredirect.EmbeddedModLocator extends net.minecraftforge.fml.loading.moddiscovery.AbstractJarFileModLocator {
+  static final java.lang.String EMBEDDED_JAR;
+
+  private static final org.apache.logging.log4j.Logger LOGGER;
+
+  public net.vulkanmod.glredirect.EmbeddedModLocator();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method net/minecraftforge/fml/loading/moddiscovery/AbstractJarFileModLocator."<init>":()V
+       4: return
+
+  public java.util.stream.Stream<java.nio.file.Path> scanCandidates();
+    Code:
+       0: ldc           #7                  // class net/vulkanmod/glredirect/EmbeddedModLocator
+       2: invokevirtual #9                  // Method java/lang/Class.getClassLoader:()Ljava/lang/ClassLoader;
+       5: ldc           #15                 // String META-INF/vulkanmod/vulkanmod-mod.jar
+       7: invokevirtual #17                 // Method java/lang/ClassLoader.getResourceAsStream:(Ljava/lang/String;)Ljava/io/InputStream;
+      10: astore_2
+      11: aload_2
+      12: ifnonnull     29
+      15: invokestatic  #23                 // InterfaceMethod java/util/stream/Stream.empty:()Ljava/util/stream/Stream;
+      18: astore_3
+      19: aload_2
+      20: ifnull        27
+      23: aload_2
+      24: invokevirtual #29                 // Method java/io/InputStream.close:()V
+      27: aload_3
+      28: areturn
+      29: aload_2
+      30: invokevirtual #34                 // Method java/io/InputStream.readAllBytes:()[B
+      33: astore_1
+      34: aload_2
+      35: ifnull        67
+      38: aload_2
+      39: invokevirtual #29                 // Method java/io/InputStream.close:()V
+      42: goto          67
+      45: astore_3
+      46: aload_2
+      47: ifnull        65
+      50: aload_2
+      51: invokevirtual #29                 // Method java/io/InputStream.close:()V
+      54: goto          65
+      57: astore        4
+      59: aload_3
+      60: aload         4
+      62: invokevirtual #40                 // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+      65: aload_3
+      66: athrow
+      67: goto          86
+      70: astore_2
+      71: getstatic     #46                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+      74: ldc           #50                 // String VULKANMOD_EMBEDDED_MOD unreadable
+      76: aload_2
+      77: invokeinterface #52,  3           // InterfaceMethod org/apache/logging/log4j/Logger.error:(Ljava/lang/String;Ljava/lang/Throwable;)V
+      82: invokestatic  #23                 // InterfaceMethod java/util/stream/Stream.empty:()Ljava/util/stream/Stream;
+      85: areturn
+      86: aload_1
+      87: invokestatic  #58                 // Method extract:([B)Ljava/nio/file/Path;
+      90: astore_2
+      91: getstatic     #46                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+      94: ldc           #62                 // String VULKANMOD_EMBEDDED_MOD path={} bytes={}
+      96: aload_2
+      97: aload_1
+      98: arraylength
+      99: invokestatic  #64                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     102: invokeinterface #70,  4           // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+     107: aload_2
+     108: invokestatic  #74                 // InterfaceMethod java/util/stream/Stream.of:(Ljava/lang/Object;)Ljava/util/stream/Stream;
+     111: areturn
+     112: astore_2
+     113: getstatic     #46                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+     116: ldc           #80                 // String VULKANMOD_EMBEDDED_MOD extraction failed
+     118: aload_2
+     119: invokeinterface #52,  3           // InterfaceMethod org/apache/logging/log4j/Logger.error:(Ljava/lang/String;Ljava/lang/Throwable;)V
+     124: invokestatic  #23                 // InterfaceMethod java/util/stream/Stream.empty:()Ljava/util/stream/Stream;
+     127: areturn
+    Exception table:
+       from    to  target type
+          11    19    45   Class java/lang/Throwable
+          29    34    45   Class java/lang/Throwable
+          50    54    57   Class java/lang/Throwable
+           0    27    70   Class java/io/IOException
+          29    67    70   Class java/io/IOException
+          86   111   112   Class java/io/IOException
+          86   111   112   Class java/security/NoSuchAlgorithmException
+
+  private static java.nio.file.Path extract(byte[]) throws java.io.IOException, java.security.NoSuchAlgorithmException;
+    Code:
+       0: ldc           #82                 // String SHA-256
+       2: invokestatic  #84                 // Method java/security/MessageDigest.getInstance:(Ljava/lang/String;)Ljava/security/MessageDigest;
+       5: aload_0
+       6: invokevirtual #90                 // Method java/security/MessageDigest.digest:([B)[B
+       9: astore_1
+      10: new           #94                 // class java/lang/StringBuilder
+      13: dup
+      14: invokespecial #96                 // Method java/lang/StringBuilder."<init>":()V
+      17: astore_2
+      18: iconst_0
+      19: istore_3
+      20: iload_3
+      21: bipush        8
+      23: if_icmpge     55
+      26: aload_2
+      27: ldc           #97                 // String %02x
+      29: iconst_1
+      30: anewarray     #99                 // class java/lang/Object
+      33: dup
+      34: iconst_0
+      35: aload_1
+      36: iload_3
+      37: baload
+      38: invokestatic  #101                // Method java/lang/Byte.valueOf:(B)Ljava/lang/Byte;
+      41: aastore
+      42: invokestatic  #106                // Method java/lang/String.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+      45: invokevirtual #112                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      48: pop
+      49: iinc          3, 1
+      52: goto          20
+      55: getstatic     #116                // Field net/minecraftforge/fml/loading/FMLPaths.GAMEDIR:Lnet/minecraftforge/fml/loading/FMLPaths;
+      58: invokevirtual #122                // Method net/minecraftforge/fml/loading/FMLPaths.get:()Ljava/nio/file/Path;
+      61: ldc           #126                // String .cache
+      63: invokeinterface #128,  2          // InterfaceMethod java/nio/file/Path.resolve:(Ljava/lang/String;)Ljava/nio/file/Path;
+      68: ldc           #134                // String vulkanmod
+      70: invokeinterface #128,  2          // InterfaceMethod java/nio/file/Path.resolve:(Ljava/lang/String;)Ljava/nio/file/Path;
+      75: astore_3
+      76: aload_3
+      77: iconst_0
+      78: anewarray     #136                // class java/nio/file/attribute/FileAttribute
+      81: invokestatic  #138                // Method java/nio/file/Files.createDirectories:(Ljava/nio/file/Path;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;
+      84: pop
+      85: aload_3
+      86: aload_2
+      87: invokestatic  #144                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+      90: invokedynamic #147,  0            // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      95: invokeinterface #128,  2          // InterfaceMethod java/nio/file/Path.resolve:(Ljava/lang/String;)Ljava/nio/file/Path;
+     100: astore        4
+     102: aload         4
+     104: iconst_0
+     105: anewarray     #151                // class java/nio/file/LinkOption
+     108: invokestatic  #153                // Method java/nio/file/Files.isRegularFile:(Ljava/nio/file/Path;[Ljava/nio/file/LinkOption;)Z
+     111: ifeq          129
+     114: aload         4
+     116: invokestatic  #157                // Method java/nio/file/Files.readAllBytes:(Ljava/nio/file/Path;)[B
+     119: aload_0
+     120: invokestatic  #160                // Method java/util/Arrays.equals:([B[B)Z
+     123: ifeq          129
+     126: aload         4
+     128: areturn
+     129: aload_3
+     130: ldc           #166                // String vulkanmod-mod-
+     132: ldc           #168                // String .tmp
+     134: iconst_0
+     135: anewarray     #136                // class java/nio/file/attribute/FileAttribute
+     138: invokestatic  #170                // Method java/nio/file/Files.createTempFile:(Ljava/nio/file/Path;Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;
+     141: astore        5
+     143: aload         5
+     145: aload_0
+     146: iconst_0
+     147: anewarray     #174                // class java/nio/file/OpenOption
+     150: invokestatic  #176                // Method java/nio/file/Files.write:(Ljava/nio/file/Path;[B[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;
+     153: pop
+     154: aload         5
+     156: aload         4
+     158: iconst_2
+     159: anewarray     #180                // class java/nio/file/CopyOption
+     162: dup
+     163: iconst_0
+     164: getstatic     #182                // Field java/nio/file/StandardCopyOption.REPLACE_EXISTING:Ljava/nio/file/StandardCopyOption;
+     167: aastore
+     168: dup
+     169: iconst_1
+     170: getstatic     #188                // Field java/nio/file/StandardCopyOption.ATOMIC_MOVE:Ljava/nio/file/StandardCopyOption;
+     173: aastore
+     174: invokestatic  #191                // Method java/nio/file/Files.move:(Ljava/nio/file/Path;Ljava/nio/file/Path;[Ljava/nio/file/CopyOption;)Ljava/nio/file/Path;
+     177: pop
+     178: aload         5
+     180: invokestatic  #195                // Method java/nio/file/Files.deleteIfExists:(Ljava/nio/file/Path;)Z
+     183: pop
+     184: goto          198
+     187: astore        6
+     189: aload         5
+     191: invokestatic  #195                // Method java/nio/file/Files.deleteIfExists:(Ljava/nio/file/Path;)Z
+     194: pop
+     195: aload         6
+     197: athrow
+     198: aload_3
+     199: invokestatic  #199                // Method java/nio/file/Files.list:(Ljava/nio/file/Path;)Ljava/util/stream/Stream;
+     202: astore        6
+     204: aload         6
+     206: aload         4
+     208: invokedynamic #203,  0            // InvokeDynamic #1:test:(Ljava/nio/file/Path;)Ljava/util/function/Predicate;
+     213: invokeinterface #207,  2          // InterfaceMethod java/util/stream/Stream.filter:(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;
+     218: invokedynamic #211,  0            // InvokeDynamic #2:accept:()Ljava/util/function/Consumer;
+     223: invokeinterface #215,  2          // InterfaceMethod java/util/stream/Stream.forEach:(Ljava/util/function/Consumer;)V
+     228: aload         6
+     230: ifnull        272
+     233: aload         6
+     235: invokeinterface #219,  1          // InterfaceMethod java/util/stream/Stream.close:()V
+     240: goto          272
+     243: astore        7
+     245: aload         6
+     247: ifnull        269
+     250: aload         6
+     252: invokeinterface #219,  1          // InterfaceMethod java/util/stream/Stream.close:()V
+     257: goto          269
+     260: astore        8
+     262: aload         7
+     264: aload         8
+     266: invokevirtual #40                 // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     269: aload         7
+     271: athrow
+     272: aload         4
+     274: areturn
+    Exception table:
+       from    to  target type
+         143   178   187   any
+         187   189   187   any
+         204   228   243   Class java/lang/Throwable
+         250   257   260   Class java/lang/Throwable
+
+  public java.lang.String name();
+    Code:
+       0: ldc           #220                // String vulkanmod embedded mod
+       2: areturn
+
+  public void initArguments(java.util.Map<java.lang.String, ?>);
+    Code:
+       0: return
+
+  private static void lambda$extract$1(java.nio.file.Path);
+    Code:
+       0: aload_0
+       1: invokestatic  #195                // Method java/nio/file/Files.deleteIfExists:(Ljava/nio/file/Path;)Z
+       4: pop
+       5: goto          9
+       8: astore_1
+       9: return
+    Exception table:
+       from    to  target type
+           0     5     8   Class java/io/IOException
+
+  private static boolean lambda$extract$0(java.nio.file.Path, java.nio.file.Path);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: invokeinterface #222,  2          // InterfaceMethod java/nio/file/Path.equals:(Ljava/lang/Object;)Z
+       7: ifne          33
+      10: aload_1
+      11: invokeinterface #225,  1          // InterfaceMethod java/nio/file/Path.getFileName:()Ljava/nio/file/Path;
+      16: invokeinterface #228,  1          // InterfaceMethod java/nio/file/Path.toString:()Ljava/lang/String;
+      21: ldc           #166                // String vulkanmod-mod-
+      23: invokevirtual #232                // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+      26: ifeq          33
+      29: iconst_1
+      30: goto          34
+      33: iconst_0
+      34: ireturn
+
+  static {};
+    Code:
+       0: ldc           #236                // String VulkanModGLRedirect
+       2: invokestatic  #238                // Method org/apache/logging/log4j/LogManager.getLogger:(Ljava/lang/String;)Lorg/apache/logging/log4j/Logger;
+       5: putstatic     #46                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+       8: return
+}

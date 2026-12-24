@@ -1,0 +1,126 @@
+Compiled from "GlRedirectTransformationService.java"
+final class net.vulkanmod.glredirect.GlRedirectTransformationService$Scanned extends java.lang.Record {
+  private final java.util.Set<java.lang.String> ids;
+
+  private final net.vulkanmod.glredirect.GlRedirectRules$Exclusion blacklisted;
+
+  private final net.vulkanmod.glredirect.GlCandidateScanner$Result result;
+
+  private final java.lang.String source;
+
+  private final java.lang.Exception error;
+
+  private final int position;
+
+  private final java.nio.file.Path root;
+
+  private final java.nio.file.Path plainJar;
+
+  private final java.util.function.BiPredicate<java.lang.String, java.lang.String> filter;
+
+  private net.vulkanmod.glredirect.GlRedirectTransformationService$Scanned(java.util.Set<java.lang.String>, net.vulkanmod.glredirect.GlRedirectRules$Exclusion, net.vulkanmod.glredirect.GlCandidateScanner$Result, java.lang.String, java.lang.Exception, int, java.nio.file.Path, java.nio.file.Path, java.util.function.BiPredicate<java.lang.String, java.lang.String>);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #7                  // Field ids:Ljava/util/Set;
+       9: aload_0
+      10: aload_2
+      11: putfield      #13                 // Field blacklisted:Lnet/vulkanmod/glredirect/GlRedirectRules$Exclusion;
+      14: aload_0
+      15: aload_3
+      16: putfield      #17                 // Field result:Lnet/vulkanmod/glredirect/GlCandidateScanner$Result;
+      19: aload_0
+      20: aload         4
+      22: putfield      #21                 // Field source:Ljava/lang/String;
+      25: aload_0
+      26: aload         5
+      28: putfield      #25                 // Field error:Ljava/lang/Exception;
+      31: aload_0
+      32: iload         6
+      34: putfield      #29                 // Field position:I
+      37: aload_0
+      38: aload         7
+      40: putfield      #33                 // Field root:Ljava/nio/file/Path;
+      43: aload_0
+      44: aload         8
+      46: putfield      #37                 // Field plainJar:Ljava/nio/file/Path;
+      49: aload_0
+      50: aload         9
+      52: putfield      #40                 // Field filter:Ljava/util/function/BiPredicate;
+      55: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #44,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/glredirect/GlRedirectTransformationService$Scanned;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #48,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/glredirect/GlRedirectTransformationService$Scanned;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #52,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/glredirect/GlRedirectTransformationService$Scanned;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public java.util.Set<java.lang.String> ids();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field ids:Ljava/util/Set;
+       4: areturn
+
+  public net.vulkanmod.glredirect.GlRedirectRules$Exclusion blacklisted();
+    Code:
+       0: aload_0
+       1: getfield      #13                 // Field blacklisted:Lnet/vulkanmod/glredirect/GlRedirectRules$Exclusion;
+       4: areturn
+
+  public net.vulkanmod.glredirect.GlCandidateScanner$Result result();
+    Code:
+       0: aload_0
+       1: getfield      #17                 // Field result:Lnet/vulkanmod/glredirect/GlCandidateScanner$Result;
+       4: areturn
+
+  public java.lang.String source();
+    Code:
+       0: aload_0
+       1: getfield      #21                 // Field source:Ljava/lang/String;
+       4: areturn
+
+  public java.lang.Exception error();
+    Code:
+       0: aload_0
+       1: getfield      #25                 // Field error:Ljava/lang/Exception;
+       4: areturn
+
+  public int position();
+    Code:
+       0: aload_0
+       1: getfield      #29                 // Field position:I
+       4: ireturn
+
+  public java.nio.file.Path root();
+    Code:
+       0: aload_0
+       1: getfield      #33                 // Field root:Ljava/nio/file/Path;
+       4: areturn
+
+  public java.nio.file.Path plainJar();
+    Code:
+       0: aload_0
+       1: getfield      #37                 // Field plainJar:Ljava/nio/file/Path;
+       4: areturn
+
+  public java.util.function.BiPredicate<java.lang.String, java.lang.String> filter();
+    Code:
+       0: aload_0
+       1: getfield      #40                 // Field filter:Ljava/util/function/BiPredicate;
+       4: areturn
+}

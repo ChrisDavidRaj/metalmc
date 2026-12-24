@@ -1,0 +1,49 @@
+Compiled from "MigrationRules.java"
+final class net.vulkanmod.glredirect.MigrationRules$Pair extends java.lang.Record {
+  private final org.objectweb.asm.Type from;
+
+  private final org.objectweb.asm.Type to;
+
+  net.vulkanmod.glredirect.MigrationRules$Pair(org.objectweb.asm.Type, org.objectweb.asm.Type);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #7                  // Field from:Lorg/objectweb/asm/Type;
+       9: aload_0
+      10: aload_2
+      11: putfield      #13                 // Field to:Lorg/objectweb/asm/Type;
+      14: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #16,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/glredirect/MigrationRules$Pair;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #20,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/glredirect/MigrationRules$Pair;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #24,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/glredirect/MigrationRules$Pair;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public org.objectweb.asm.Type from();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field from:Lorg/objectweb/asm/Type;
+       4: areturn
+
+  public org.objectweb.asm.Type to();
+    Code:
+       0: aload_0
+       1: getfield      #13                 // Field to:Lorg/objectweb/asm/Type;
+       4: areturn
+}

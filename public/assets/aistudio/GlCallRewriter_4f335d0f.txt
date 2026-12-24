@@ -1,0 +1,557 @@
+Compiled from "GlCallRewriter.java"
+public final class net.vulkanmod.glredirect.GlCallRewriter {
+  public static final int MISSING_LIMIT;
+
+  private final net.vulkanmod.glredirect.GlRedirectRules rules;
+
+  public net.vulkanmod.glredirect.GlCallRewriter(net.vulkanmod.glredirect.GlRedirectRules);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #7                  // Field rules:Lnet/vulkanmod/glredirect/GlRedirectRules;
+       9: return
+
+  public net.vulkanmod.glredirect.GlCallRewriter$Result rewrite(org.objectweb.asm.tree.ClassNode);
+    Code:
+       0: new           #13                 // class java/util/ArrayList
+       3: dup
+       4: invokespecial #15                 // Method java/util/ArrayList."<init>":()V
+       7: astore_2
+       8: new           #16                 // class java/util/LinkedHashSet
+      11: dup
+      12: invokespecial #18                 // Method java/util/LinkedHashSet."<init>":()V
+      15: astore_3
+      16: bipush        6
+      18: newarray       int
+      20: astore        4
+      22: aload_1
+      23: getfield      #19                 // Field org/objectweb/asm/tree/ClassNode.methods:Ljava/util/List;
+      26: invokeinterface #25,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      31: astore        5
+      33: aload         5
+      35: invokeinterface #31,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      40: ifeq          672
+      43: aload         5
+      45: invokeinterface #37,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      50: checkcast     #41                 // class org/objectweb/asm/tree/MethodNode
+      53: astore        6
+      55: aload         6
+      57: getfield      #43                 // Field org/objectweb/asm/tree/MethodNode.instructions:Lorg/objectweb/asm/tree/InsnList;
+      60: invokevirtual #47                 // Method org/objectweb/asm/tree/InsnList.getFirst:()Lorg/objectweb/asm/tree/AbstractInsnNode;
+      63: astore        7
+      65: aload         7
+      67: ifnull        669
+      70: aload         7
+      72: instanceof    #53                 // class org/objectweb/asm/tree/MethodInsnNode
+      75: ifeq          258
+      78: aload         7
+      80: checkcast     #53                 // class org/objectweb/asm/tree/MethodInsnNode
+      83: astore        8
+      85: aload_0
+      86: getfield      #7                  // Field rules:Lnet/vulkanmod/glredirect/GlRedirectRules;
+      89: aload         8
+      91: getfield      #55                 // Field org/objectweb/asm/tree/MethodInsnNode.owner:Ljava/lang/String;
+      94: aload         8
+      96: getfield      #59                 // Field org/objectweb/asm/tree/MethodInsnNode.name:Ljava/lang/String;
+      99: aload         8
+     101: getfield      #62                 // Field org/objectweb/asm/tree/MethodInsnNode.desc:Ljava/lang/String;
+     104: invokevirtual #65                 // Method net/vulkanmod/glredirect/GlRedirectRules.isRedirectSite:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+     107: ifne          113
+     110: goto          659
+     113: aload         8
+     115: invokevirtual #71                 // Method org/objectweb/asm/tree/MethodInsnNode.getOpcode:()I
+     118: sipush        184
+     121: if_icmpne     182
+     124: aload         8
+     126: getfield      #77                 // Field org/objectweb/asm/tree/MethodInsnNode.itf:Z
+     129: ifne          182
+     132: aload_0
+     133: getfield      #7                  // Field rules:Lnet/vulkanmod/glredirect/GlRedirectRules;
+     136: aload         8
+     138: getfield      #55                 // Field org/objectweb/asm/tree/MethodInsnNode.owner:Ljava/lang/String;
+     141: aload         8
+     143: getfield      #59                 // Field org/objectweb/asm/tree/MethodInsnNode.name:Ljava/lang/String;
+     146: aload         8
+     148: getfield      #62                 // Field org/objectweb/asm/tree/MethodInsnNode.desc:Ljava/lang/String;
+     151: invokevirtual #81                 // Method net/vulkanmod/glredirect/GlRedirectRules.isMapped:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+     154: ifeq          182
+     157: aload         4
+     159: iconst_0
+     160: dup2
+     161: iaload
+     162: iconst_1
+     163: iadd
+     164: iastore
+     165: aload_2
+     166: aload         8
+     168: invokedynamic #84,  0             // InvokeDynamic #0:run:(Lorg/objectweb/asm/tree/MethodInsnNode;)Ljava/lang/Runnable;
+     173: invokeinterface #88,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     178: pop
+     179: goto          659
+     182: aload         8
+     184: invokevirtual #71                 // Method org/objectweb/asm/tree/MethodInsnNode.getOpcode:()I
+     187: sipush        184
+     190: if_icmpne     229
+     193: aload         8
+     195: getfield      #77                 // Field org/objectweb/asm/tree/MethodInsnNode.itf:Z
+     198: ifne          229
+     201: aload_0
+     202: getfield      #7                  // Field rules:Lnet/vulkanmod/glredirect/GlRedirectRules;
+     205: aload         8
+     207: getfield      #55                 // Field org/objectweb/asm/tree/MethodInsnNode.owner:Ljava/lang/String;
+     210: aload         8
+     212: getfield      #59                 // Field org/objectweb/asm/tree/MethodInsnNode.name:Ljava/lang/String;
+     215: aload         8
+     217: getfield      #62                 // Field org/objectweb/asm/tree/MethodInsnNode.desc:Ljava/lang/String;
+     220: invokevirtual #92                 // Method net/vulkanmod/glredirect/GlRedirectRules.isSourceCovered:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+     223: ifeq          229
+     226: goto          659
+     229: aload         4
+     231: aload_3
+     232: aload         8
+     234: getfield      #55                 // Field org/objectweb/asm/tree/MethodInsnNode.owner:Ljava/lang/String;
+     237: aload         8
+     239: getfield      #59                 // Field org/objectweb/asm/tree/MethodInsnNode.name:Ljava/lang/String;
+     242: aload         8
+     244: getfield      #62                 // Field org/objectweb/asm/tree/MethodInsnNode.desc:Ljava/lang/String;
+     247: invokedynamic #95,  0             // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+     252: invokestatic  #99                 // Method miss:([ILjava/util/Set;Ljava/lang/String;)V
+     255: goto          659
+     258: aload         7
+     260: instanceof    #103                // class org/objectweb/asm/tree/FieldInsnNode
+     263: ifeq          439
+     266: aload         7
+     268: checkcast     #103                // class org/objectweb/asm/tree/FieldInsnNode
+     271: astore        9
+     273: aload         9
+     275: invokevirtual #105                // Method org/objectweb/asm/tree/FieldInsnNode.getOpcode:()I
+     278: aload         9
+     280: getfield      #106                // Field org/objectweb/asm/tree/FieldInsnNode.owner:Ljava/lang/String;
+     283: aload         9
+     285: getfield      #107                // Field org/objectweb/asm/tree/FieldInsnNode.desc:Ljava/lang/String;
+     288: invokestatic  #108                // Method net/vulkanmod/glredirect/GlRedirectRules.isCapabilityRead:(ILjava/lang/String;Ljava/lang/String;)Z
+     291: ifeq          328
+     294: aload         4
+     296: iconst_5
+     297: dup2
+     298: iaload
+     299: iconst_1
+     300: iadd
+     301: iastore
+     302: aload         6
+     304: getfield      #43                 // Field org/objectweb/asm/tree/MethodNode.instructions:Lorg/objectweb/asm/tree/InsnList;
+     307: astore        12
+     309: aload_2
+     310: aload         12
+     312: aload         9
+     314: invokedynamic #112,  0            // InvokeDynamic #2:run:(Lorg/objectweb/asm/tree/InsnList;Lorg/objectweb/asm/tree/FieldInsnNode;)Ljava/lang/Runnable;
+     319: invokeinterface #88,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     324: pop
+     325: goto          659
+     328: aload         9
+     330: invokevirtual #105                // Method org/objectweb/asm/tree/FieldInsnNode.getOpcode:()I
+     333: aload         9
+     335: getfield      #106                // Field org/objectweb/asm/tree/FieldInsnNode.owner:Ljava/lang/String;
+     338: aload         9
+     340: getfield      #107                // Field org/objectweb/asm/tree/FieldInsnNode.desc:Ljava/lang/String;
+     343: invokestatic  #115                // Method net/vulkanmod/glredirect/GlRedirectRules.isFunctionAddressRead:(ILjava/lang/String;Ljava/lang/String;)Z
+     346: ifeq          399
+     349: aload         4
+     351: iconst_5
+     352: dup2
+     353: iaload
+     354: iconst_1
+     355: iadd
+     356: iastore
+     357: aload_0
+     358: getfield      #7                  // Field rules:Lnet/vulkanmod/glredirect/GlRedirectRules;
+     361: aload         9
+     363: getfield      #118                // Field org/objectweb/asm/tree/FieldInsnNode.name:Ljava/lang/String;
+     366: invokevirtual #119                // Method net/vulkanmod/glredirect/GlRedirectRules.isFunctionServed:(Ljava/lang/String;)Z
+     369: istore        12
+     371: aload         6
+     373: getfield      #43                 // Field org/objectweb/asm/tree/MethodNode.instructions:Lorg/objectweb/asm/tree/InsnList;
+     376: astore        13
+     378: aload_2
+     379: aload         13
+     381: aload         9
+     383: iload         12
+     385: invokedynamic #123,  0            // InvokeDynamic #3:run:(Lorg/objectweb/asm/tree/InsnList;Lorg/objectweb/asm/tree/FieldInsnNode;Z)Ljava/lang/Runnable;
+     390: invokeinterface #88,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     395: pop
+     396: goto          659
+     399: aload         9
+     401: getfield      #106                // Field org/objectweb/asm/tree/FieldInsnNode.owner:Ljava/lang/String;
+     404: invokestatic  #126                // Method net/vulkanmod/glredirect/GlRedirectRules.isGlOwner:(Ljava/lang/String;)Z
+     407: ifeq          659
+     410: aload         4
+     412: aload_3
+     413: aload         9
+     415: getfield      #106                // Field org/objectweb/asm/tree/FieldInsnNode.owner:Ljava/lang/String;
+     418: aload         9
+     420: getfield      #118                // Field org/objectweb/asm/tree/FieldInsnNode.name:Ljava/lang/String;
+     423: aload         9
+     425: getfield      #107                // Field org/objectweb/asm/tree/FieldInsnNode.desc:Ljava/lang/String;
+     428: invokedynamic #129,  0            // InvokeDynamic #4:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+     433: invokestatic  #99                 // Method miss:([ILjava/util/Set;Ljava/lang/String;)V
+     436: goto          659
+     439: aload         7
+     441: instanceof    #130                // class org/objectweb/asm/tree/LdcInsnNode
+     444: ifeq          536
+     447: aload         7
+     449: checkcast     #130                // class org/objectweb/asm/tree/LdcInsnNode
+     452: astore        10
+     454: aload         10
+     456: getfield      #132                // Field org/objectweb/asm/tree/LdcInsnNode.cst:Ljava/lang/Object;
+     459: astore        12
+     461: aload         12
+     463: instanceof    #136                // class org/objectweb/asm/Handle
+     466: ifeq          519
+     469: aload         12
+     471: checkcast     #136                // class org/objectweb/asm/Handle
+     474: astore        13
+     476: aload_0
+     477: aload         13
+     479: aload         4
+     481: aload_3
+     482: invokevirtual #138                // Method handle:(Lorg/objectweb/asm/Handle;[ILjava/util/Set;)Lorg/objectweb/asm/Handle;
+     485: astore        14
+     487: aload         14
+     489: ifnull        516
+     492: aload         4
+     494: iconst_1
+     495: dup2
+     496: iaload
+     497: iconst_1
+     498: iadd
+     499: iastore
+     500: aload_2
+     501: aload         10
+     503: aload         14
+     505: invokedynamic #142,  0            // InvokeDynamic #5:run:(Lorg/objectweb/asm/tree/LdcInsnNode;Lorg/objectweb/asm/Handle;)Ljava/lang/Runnable;
+     510: invokeinterface #88,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     515: pop
+     516: goto          533
+     519: aload         12
+     521: instanceof    #145                // class org/objectweb/asm/ConstantDynamic
+     524: ifeq          533
+     527: aload         4
+     529: aload_3
+     530: invokestatic  #147                // Method unsupported:([ILjava/util/Set;)V
+     533: goto          659
+     536: aload         7
+     538: instanceof    #151                // class org/objectweb/asm/tree/InvokeDynamicInsnNode
+     541: ifeq          659
+     544: aload         7
+     546: checkcast     #151                // class org/objectweb/asm/tree/InvokeDynamicInsnNode
+     549: astore        11
+     551: iconst_0
+     552: istore        12
+     554: iload         12
+     556: aload         11
+     558: getfield      #153                // Field org/objectweb/asm/tree/InvokeDynamicInsnNode.bsmArgs:[Ljava/lang/Object;
+     561: arraylength
+     562: if_icmpge     659
+     565: aload         11
+     567: getfield      #153                // Field org/objectweb/asm/tree/InvokeDynamicInsnNode.bsmArgs:[Ljava/lang/Object;
+     570: iload         12
+     572: aaload
+     573: astore        13
+     575: aload         13
+     577: instanceof    #136                // class org/objectweb/asm/Handle
+     580: ifeq          639
+     583: aload         13
+     585: checkcast     #136                // class org/objectweb/asm/Handle
+     588: astore        14
+     590: aload_0
+     591: aload         14
+     593: aload         4
+     595: aload_3
+     596: invokevirtual #138                // Method handle:(Lorg/objectweb/asm/Handle;[ILjava/util/Set;)Lorg/objectweb/asm/Handle;
+     599: astore        15
+     601: aload         15
+     603: ifnull        636
+     606: aload         4
+     608: iconst_2
+     609: dup2
+     610: iaload
+     611: iconst_1
+     612: iadd
+     613: iastore
+     614: iload         12
+     616: istore        16
+     618: aload_2
+     619: aload         11
+     621: iload         16
+     623: aload         15
+     625: invokedynamic #157,  0            // InvokeDynamic #6:run:(Lorg/objectweb/asm/tree/InvokeDynamicInsnNode;ILorg/objectweb/asm/Handle;)Ljava/lang/Runnable;
+     630: invokeinterface #88,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     635: pop
+     636: goto          653
+     639: aload         13
+     641: instanceof    #145                // class org/objectweb/asm/ConstantDynamic
+     644: ifeq          653
+     647: aload         4
+     649: aload_3
+     650: invokestatic  #147                // Method unsupported:([ILjava/util/Set;)V
+     653: iinc          12, 1
+     656: goto          554
+     659: aload         7
+     661: invokevirtual #160                // Method org/objectweb/asm/tree/AbstractInsnNode.getNext:()Lorg/objectweb/asm/tree/AbstractInsnNode;
+     664: astore        7
+     666: goto          65
+     669: goto          33
+     672: aload_3
+     673: invokestatic  #165                // InterfaceMethod java/util/List.copyOf:(Ljava/util/Collection;)Ljava/util/List;
+     676: astore        5
+     678: aload         4
+     680: iconst_3
+     681: iaload
+     682: ifgt          692
+     685: aload         4
+     687: iconst_4
+     688: iaload
+     689: ifle          717
+     692: new           #169                // class net/vulkanmod/glredirect/GlCallRewriter$Result
+     695: dup
+     696: getstatic     #171                // Field net/vulkanmod/glredirect/GlCallRewriter$Outcome.INCOMPLETE:Lnet/vulkanmod/glredirect/GlCallRewriter$Outcome;
+     699: iconst_0
+     700: iconst_0
+     701: iconst_0
+     702: aload         4
+     704: iconst_3
+     705: iaload
+     706: aload         4
+     708: iconst_4
+     709: iaload
+     710: aload         5
+     712: iconst_0
+     713: invokespecial #177                // Method net/vulkanmod/glredirect/GlCallRewriter$Result."<init>":(Lnet/vulkanmod/glredirect/GlCallRewriter$Outcome;IIIIILjava/util/List;I)V
+     716: areturn
+     717: aload_2
+     718: invokeinterface #180,  1          // InterfaceMethod java/util/List.isEmpty:()Z
+     723: ifeq          745
+     726: new           #169                // class net/vulkanmod/glredirect/GlCallRewriter$Result
+     729: dup
+     730: getstatic     #183                // Field net/vulkanmod/glredirect/GlCallRewriter$Outcome.NO_GL:Lnet/vulkanmod/glredirect/GlCallRewriter$Outcome;
+     733: iconst_0
+     734: iconst_0
+     735: iconst_0
+     736: iconst_0
+     737: iconst_0
+     738: aload         5
+     740: iconst_0
+     741: invokespecial #177                // Method net/vulkanmod/glredirect/GlCallRewriter$Result."<init>":(Lnet/vulkanmod/glredirect/GlCallRewriter$Outcome;IIIIILjava/util/List;I)V
+     744: areturn
+     745: aload_2
+     746: invokedynamic #186,  0            // InvokeDynamic #7:accept:()Ljava/util/function/Consumer;
+     751: invokeinterface #190,  2          // InterfaceMethod java/util/List.forEach:(Ljava/util/function/Consumer;)V
+     756: new           #169                // class net/vulkanmod/glredirect/GlCallRewriter$Result
+     759: dup
+     760: getstatic     #194                // Field net/vulkanmod/glredirect/GlCallRewriter$Outcome.REWRITTEN:Lnet/vulkanmod/glredirect/GlCallRewriter$Outcome;
+     763: aload         4
+     765: iconst_0
+     766: iaload
+     767: aload         4
+     769: iconst_1
+     770: iaload
+     771: aload         4
+     773: iconst_2
+     774: iaload
+     775: iconst_0
+     776: iconst_0
+     777: aload         5
+     779: aload         4
+     781: iconst_5
+     782: iaload
+     783: invokespecial #177                // Method net/vulkanmod/glredirect/GlCallRewriter$Result."<init>":(Lnet/vulkanmod/glredirect/GlCallRewriter$Outcome;IIIIILjava/util/List;I)V
+     786: areturn
+
+  private org.objectweb.asm.Handle handle(org.objectweb.asm.Handle, int[], java.util.Set<java.lang.String>);
+    Code:
+       0: aload_1
+       1: invokevirtual #197                // Method org/objectweb/asm/Handle.getOwner:()Ljava/lang/String;
+       4: astore        4
+       6: aload_0
+       7: getfield      #7                  // Field rules:Lnet/vulkanmod/glredirect/GlRedirectRules;
+      10: aload         4
+      12: aload_1
+      13: invokevirtual #201                // Method org/objectweb/asm/Handle.getName:()Ljava/lang/String;
+      16: aload_1
+      17: invokevirtual #204                // Method org/objectweb/asm/Handle.getDesc:()Ljava/lang/String;
+      20: invokevirtual #65                 // Method net/vulkanmod/glredirect/GlRedirectRules.isRedirectSite:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+      23: ifne          28
+      26: aconst_null
+      27: areturn
+      28: aload_1
+      29: invokevirtual #207                // Method org/objectweb/asm/Handle.getTag:()I
+      32: bipush        6
+      34: if_icmpne     85
+      37: aload_1
+      38: invokevirtual #210                // Method org/objectweb/asm/Handle.isInterface:()Z
+      41: ifne          85
+      44: aload_0
+      45: getfield      #7                  // Field rules:Lnet/vulkanmod/glredirect/GlRedirectRules;
+      48: aload         4
+      50: aload_1
+      51: invokevirtual #201                // Method org/objectweb/asm/Handle.getName:()Ljava/lang/String;
+      54: aload_1
+      55: invokevirtual #204                // Method org/objectweb/asm/Handle.getDesc:()Ljava/lang/String;
+      58: invokevirtual #81                 // Method net/vulkanmod/glredirect/GlRedirectRules.isMapped:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+      61: ifeq          85
+      64: new           #136                // class org/objectweb/asm/Handle
+      67: dup
+      68: bipush        6
+      70: ldc           #213                // String net/vulkanmod/integration/opengl/GlCallsiteDispatch
+      72: aload_1
+      73: invokevirtual #201                // Method org/objectweb/asm/Handle.getName:()Ljava/lang/String;
+      76: aload_1
+      77: invokevirtual #204                // Method org/objectweb/asm/Handle.getDesc:()Ljava/lang/String;
+      80: iconst_0
+      81: invokespecial #215                // Method org/objectweb/asm/Handle."<init>":(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
+      84: areturn
+      85: aload_1
+      86: invokevirtual #207                // Method org/objectweb/asm/Handle.getTag:()I
+      89: bipush        6
+      91: if_icmpne     123
+      94: aload_1
+      95: invokevirtual #210                // Method org/objectweb/asm/Handle.isInterface:()Z
+      98: ifne          123
+     101: aload_0
+     102: getfield      #7                  // Field rules:Lnet/vulkanmod/glredirect/GlRedirectRules;
+     105: aload         4
+     107: aload_1
+     108: invokevirtual #201                // Method org/objectweb/asm/Handle.getName:()Ljava/lang/String;
+     111: aload_1
+     112: invokevirtual #204                // Method org/objectweb/asm/Handle.getDesc:()Ljava/lang/String;
+     115: invokevirtual #92                 // Method net/vulkanmod/glredirect/GlRedirectRules.isSourceCovered:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+     118: ifeq          123
+     121: aconst_null
+     122: areturn
+     123: aload_2
+     124: aload_3
+     125: aload         4
+     127: aload_1
+     128: invokevirtual #201                // Method org/objectweb/asm/Handle.getName:()Ljava/lang/String;
+     131: aload_1
+     132: invokevirtual #204                // Method org/objectweb/asm/Handle.getDesc:()Ljava/lang/String;
+     135: invokedynamic #95,  0             // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+     140: invokestatic  #99                 // Method miss:([ILjava/util/Set;Ljava/lang/String;)V
+     143: aconst_null
+     144: areturn
+
+  private static void miss(int[], java.util.Set<java.lang.String>, java.lang.String);
+    Code:
+       0: aload_0
+       1: iconst_3
+       2: dup2
+       3: iaload
+       4: iconst_1
+       5: iadd
+       6: iastore
+       7: aload_1
+       8: invokeinterface #218,  1          // InterfaceMethod java/util/Set.size:()I
+      13: bipush        32
+      15: if_icmpge     26
+      18: aload_1
+      19: aload_2
+      20: invokeinterface #223,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      25: pop
+      26: return
+
+  private static void unsupported(int[], java.util.Set<java.lang.String>);
+    Code:
+       0: aload_0
+       1: iconst_4
+       2: dup2
+       3: iaload
+       4: iconst_1
+       5: iadd
+       6: iastore
+       7: aload_1
+       8: invokeinterface #218,  1          // InterfaceMethod java/util/Set.size:()I
+      13: bipush        32
+      15: if_icmpge     27
+      18: aload_1
+      19: ldc           #224                // String [ConstantDynamic]
+      21: invokeinterface #223,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      26: pop
+      27: return
+
+  private static void lambda$rewrite$4(org.objectweb.asm.tree.InvokeDynamicInsnNode, int, org.objectweb.asm.Handle);
+    Code:
+       0: aload_0
+       1: getfield      #153                // Field org/objectweb/asm/tree/InvokeDynamicInsnNode.bsmArgs:[Ljava/lang/Object;
+       4: iload_1
+       5: aload_2
+       6: aastore
+       7: return
+
+  private static void lambda$rewrite$3(org.objectweb.asm.tree.LdcInsnNode, org.objectweb.asm.Handle);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #132                // Field org/objectweb/asm/tree/LdcInsnNode.cst:Ljava/lang/Object;
+       5: return
+
+  private static void lambda$rewrite$2(org.objectweb.asm.tree.InsnList, org.objectweb.asm.tree.FieldInsnNode, boolean);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: new           #226                // class org/objectweb/asm/tree/InsnNode
+       5: dup
+       6: bipush        87
+       8: invokespecial #228                // Method org/objectweb/asm/tree/InsnNode."<init>":(I)V
+      11: invokevirtual #231                // Method org/objectweb/asm/tree/InsnList.insertBefore:(Lorg/objectweb/asm/tree/AbstractInsnNode;Lorg/objectweb/asm/tree/AbstractInsnNode;)V
+      14: aload_0
+      15: aload_1
+      16: new           #226                // class org/objectweb/asm/tree/InsnNode
+      19: dup
+      20: iload_2
+      21: ifeq          29
+      24: bipush        10
+      26: goto          31
+      29: bipush        9
+      31: invokespecial #228                // Method org/objectweb/asm/tree/InsnNode."<init>":(I)V
+      34: invokevirtual #235                // Method org/objectweb/asm/tree/InsnList.set:(Lorg/objectweb/asm/tree/AbstractInsnNode;Lorg/objectweb/asm/tree/AbstractInsnNode;)V
+      37: return
+
+  private static void lambda$rewrite$1(org.objectweb.asm.tree.InsnList, org.objectweb.asm.tree.FieldInsnNode);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: new           #226                // class org/objectweb/asm/tree/InsnNode
+       5: dup
+       6: bipush        87
+       8: invokespecial #228                // Method org/objectweb/asm/tree/InsnNode."<init>":(I)V
+      11: invokevirtual #231                // Method org/objectweb/asm/tree/InsnList.insertBefore:(Lorg/objectweb/asm/tree/AbstractInsnNode;Lorg/objectweb/asm/tree/AbstractInsnNode;)V
+      14: aload_0
+      15: aload_1
+      16: new           #130                // class org/objectweb/asm/tree/LdcInsnNode
+      19: dup
+      20: aload_1
+      21: getfield      #118                // Field org/objectweb/asm/tree/FieldInsnNode.name:Ljava/lang/String;
+      24: invokespecial #238                // Method org/objectweb/asm/tree/LdcInsnNode."<init>":(Ljava/lang/Object;)V
+      27: invokevirtual #231                // Method org/objectweb/asm/tree/InsnList.insertBefore:(Lorg/objectweb/asm/tree/AbstractInsnNode;Lorg/objectweb/asm/tree/AbstractInsnNode;)V
+      30: aload_0
+      31: aload_1
+      32: new           #53                 // class org/objectweb/asm/tree/MethodInsnNode
+      35: dup
+      36: sipush        184
+      39: ldc           #213                // String net/vulkanmod/integration/opengl/GlCallsiteDispatch
+      41: ldc           #241                // String capability
+      43: ldc           #243                // String (Ljava/lang/String;)Z
+      45: iconst_0
+      46: invokespecial #244                // Method org/objectweb/asm/tree/MethodInsnNode."<init>":(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
+      49: invokevirtual #235                // Method org/objectweb/asm/tree/InsnList.set:(Lorg/objectweb/asm/tree/AbstractInsnNode;Lorg/objectweb/asm/tree/AbstractInsnNode;)V
+      52: return
+
+  private static void lambda$rewrite$0(org.objectweb.asm.tree.MethodInsnNode);
+    Code:
+       0: aload_0
+       1: ldc           #213                // String net/vulkanmod/integration/opengl/GlCallsiteDispatch
+       3: putfield      #55                 // Field org/objectweb/asm/tree/MethodInsnNode.owner:Ljava/lang/String;
+       6: return
+}

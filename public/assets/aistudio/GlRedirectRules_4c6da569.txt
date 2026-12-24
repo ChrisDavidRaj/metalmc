@@ -1,0 +1,1069 @@
+Compiled from "GlRedirectRules.java"
+public final class net.vulkanmod.glredirect.GlRedirectRules {
+  public static final java.lang.String DISPATCH;
+
+  public static final java.lang.String GL_PREFIX;
+
+  public static final java.lang.String GL_STATE_MANAGER;
+
+  public static final java.lang.String GL_FAMILY;
+
+  public static final java.lang.String GL_CAPABILITIES;
+
+  public static final java.lang.String CAPABILITY_METHOD;
+
+  public static final java.lang.String CAPABILITY_DESCRIPTOR;
+
+  public static final java.lang.String MAPPINGS_RESOURCE;
+
+  public static final java.lang.String EXCLUSIONS_RESOURCE;
+
+  public static final java.util.List<java.lang.String> BUILTIN_EXCLUDED_PREFIXES;
+
+  private static final java.util.regex.Pattern ID;
+
+  private static final java.util.regex.Pattern PREFIX;
+
+  private static final net.vulkanmod.glredirect.GlRedirectRules$Exclusion BUILTIN;
+
+  private static final java.util.regex.Pattern MOD_ID;
+
+  private final java.util.Set<java.lang.String> mappings;
+
+  private final java.util.Map<java.lang.String, java.util.Map<java.lang.String, java.util.Set<java.lang.String>>> byOwner;
+
+  private final java.util.Set<java.lang.String> mappedGlNames;
+
+  private final java.util.Set<java.lang.String> glStateManagerNames;
+
+  private final java.util.List<net.vulkanmod.glredirect.GlRedirectRules$Exclusion> exclusions;
+
+  private final java.util.Set<java.lang.String> sourceCovered;
+
+  private net.vulkanmod.glredirect.GlRedirectRules(java.util.Set<java.lang.String>, java.util.Set<java.lang.String>, java.util.List<net.vulkanmod.glredirect.GlRedirectRules$Exclusion>, java.util.Set<java.lang.String>);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #7                  // Field mappings:Ljava/util/Set;
+       9: new           #13                 // class java/util/HashSet
+      12: dup
+      13: invokespecial #15                 // Method java/util/HashSet."<init>":()V
+      16: astore        5
+      18: new           #16                 // class java/util/HashMap
+      21: dup
+      22: invokespecial #18                 // Method java/util/HashMap."<init>":()V
+      25: astore        6
+      27: aload_1
+      28: invokeinterface #19,  1           // InterfaceMethod java/util/Set.iterator:()Ljava/util/Iterator;
+      33: astore        7
+      35: aload         7
+      37: invokeinterface #25,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      42: ifeq          140
+      45: aload         7
+      47: invokeinterface #31,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      52: checkcast     #35                 // class java/lang/String
+      55: astore        8
+      57: aload         8
+      59: ldc           #37                 // String #
+      61: iconst_m1
+      62: invokevirtual #39                 // Method java/lang/String.split:(Ljava/lang/String;I)[Ljava/lang/String;
+      65: astore        9
+      67: aload         9
+      69: iconst_0
+      70: aaload
+      71: ldc           #43                 // String org/lwjgl/opengl/
+      73: invokevirtual #45                 // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+      76: ifeq          91
+      79: aload         5
+      81: aload         9
+      83: iconst_1
+      84: aaload
+      85: invokeinterface #49,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      90: pop
+      91: aload         6
+      93: aload         9
+      95: iconst_0
+      96: aaload
+      97: invokedynamic #53,  0             // InvokeDynamic #0:apply:()Ljava/util/function/Function;
+     102: invokeinterface #57,  3           // InterfaceMethod java/util/Map.computeIfAbsent:(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;
+     107: checkcast     #58                 // class java/util/Map
+     110: aload         9
+     112: iconst_1
+     113: aaload
+     114: invokedynamic #63,  0             // InvokeDynamic #1:apply:()Ljava/util/function/Function;
+     119: invokeinterface #57,  3           // InterfaceMethod java/util/Map.computeIfAbsent:(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;
+     124: checkcast     #20                 // class java/util/Set
+     127: aload         9
+     129: iconst_2
+     130: aaload
+     131: invokeinterface #49,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     136: pop
+     137: goto          35
+     140: aload_0
+     141: aload         6
+     143: putfield      #64                 // Field byOwner:Ljava/util/Map;
+     146: aload_0
+     147: aload         5
+     149: invokestatic  #68                 // InterfaceMethod java/util/Set.copyOf:(Ljava/util/Collection;)Ljava/util/Set;
+     152: putfield      #72                 // Field mappedGlNames:Ljava/util/Set;
+     155: aload_0
+     156: aload_2
+     157: putfield      #75                 // Field glStateManagerNames:Ljava/util/Set;
+     160: aload_0
+     161: aload_3
+     162: putfield      #78                 // Field exclusions:Ljava/util/List;
+     165: aload_0
+     166: aload         4
+     168: putfield      #82                 // Field sourceCovered:Ljava/util/Set;
+     171: return
+
+  public net.vulkanmod.glredirect.GlRedirectRules withSourceCovered(java.util.Set<java.lang.String>);
+    Code:
+       0: aload_1
+       1: invokeinterface #19,  1           // InterfaceMethod java/util/Set.iterator:()Ljava/util/Iterator;
+       6: astore_2
+       7: aload_2
+       8: invokeinterface #25,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      13: ifeq          64
+      16: aload_2
+      17: invokeinterface #31,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      22: checkcast     #35                 // class java/lang/String
+      25: astore_3
+      26: aload_3
+      27: ldc           #43                 // String org/lwjgl/opengl/
+      29: invokevirtual #45                 // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+      32: ifeq          47
+      35: aload_3
+      36: ldc           #37                 // String #
+      38: iconst_m1
+      39: invokevirtual #39                 // Method java/lang/String.split:(Ljava/lang/String;I)[Ljava/lang/String;
+      42: arraylength
+      43: iconst_3
+      44: if_icmpeq     61
+      47: new           #85                 // class java/lang/IllegalArgumentException
+      50: dup
+      51: aload_3
+      52: invokedynamic #87,  0             // InvokeDynamic #2:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      57: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      60: athrow
+      61: goto          7
+      64: new           #8                  // class net/vulkanmod/glredirect/GlRedirectRules
+      67: dup
+      68: aload_0
+      69: getfield      #7                  // Field mappings:Ljava/util/Set;
+      72: aload_0
+      73: getfield      #75                 // Field glStateManagerNames:Ljava/util/Set;
+      76: aload_0
+      77: getfield      #78                 // Field exclusions:Ljava/util/List;
+      80: aload_1
+      81: invokestatic  #68                 // InterfaceMethod java/util/Set.copyOf:(Ljava/util/Collection;)Ljava/util/Set;
+      84: invokespecial #94                 // Method "<init>":(Ljava/util/Set;Ljava/util/Set;Ljava/util/List;Ljava/util/Set;)V
+      87: areturn
+
+  public boolean isSourceCovered(java.lang.String, java.lang.String, java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #82                 // Field sourceCovered:Ljava/util/Set;
+       4: invokeinterface #97,  1           // InterfaceMethod java/util/Set.isEmpty:()Z
+       9: ifne          34
+      12: aload_0
+      13: getfield      #82                 // Field sourceCovered:Ljava/util/Set;
+      16: aload_1
+      17: aload_2
+      18: aload_3
+      19: invokestatic  #100                // Method key:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      22: invokeinterface #104,  2          // InterfaceMethod java/util/Set.contains:(Ljava/lang/Object;)Z
+      27: ifeq          34
+      30: iconst_1
+      31: goto          35
+      34: iconst_0
+      35: ireturn
+
+  public int sourceCoveredCount();
+    Code:
+       0: aload_0
+       1: getfield      #82                 // Field sourceCovered:Ljava/util/Set;
+       4: invokeinterface #107,  1          // InterfaceMethod java/util/Set.size:()I
+       9: ireturn
+
+  public static net.vulkanmod.glredirect.GlRedirectRules loadBundled() throws java.io.IOException;
+    Code:
+       0: ldc           #111                // String /glredirect/vulkanmod_gl_redirect_mappings.json
+       2: invokestatic  #113                // Method resource:(Ljava/lang/String;)Ljava/lang/String;
+       5: ldc           #116                // String /glredirect/vulkanmod_gl_redirect_exclusions.json
+       7: invokestatic  #113                // Method resource:(Ljava/lang/String;)Ljava/lang/String;
+      10: invokestatic  #118                // Method load:(Ljava/lang/String;Ljava/lang/String;)Lnet/vulkanmod/glredirect/GlRedirectRules;
+      13: areturn
+
+  private static java.lang.String resource(java.lang.String) throws java.io.IOException;
+    Code:
+       0: ldc           #8                  // class net/vulkanmod/glredirect/GlRedirectRules
+       2: aload_0
+       3: invokevirtual #122                // Method java/lang/Class.getResourceAsStream:(Ljava/lang/String;)Ljava/io/InputStream;
+       6: astore_1
+       7: aload_1
+       8: ifnonnull     25
+      11: new           #128                // class java/io/IOException
+      14: dup
+      15: aload_0
+      16: invokedynamic #130,  0            // InvokeDynamic #3:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      21: invokespecial #131                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+      24: athrow
+      25: new           #35                 // class java/lang/String
+      28: dup
+      29: aload_1
+      30: invokevirtual #132                // Method java/io/InputStream.readAllBytes:()[B
+      33: getstatic     #138                // Field java/nio/charset/StandardCharsets.UTF_8:Ljava/nio/charset/Charset;
+      36: invokespecial #144                // Method java/lang/String."<init>":([BLjava/nio/charset/Charset;)V
+      39: astore_2
+      40: aload_1
+      41: ifnull        48
+      44: aload_1
+      45: invokevirtual #147                // Method java/io/InputStream.close:()V
+      48: aload_2
+      49: areturn
+      50: astore_2
+      51: aload_1
+      52: ifnull        68
+      55: aload_1
+      56: invokevirtual #147                // Method java/io/InputStream.close:()V
+      59: goto          68
+      62: astore_3
+      63: aload_2
+      64: aload_3
+      65: invokevirtual #152                // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+      68: aload_2
+      69: athrow
+    Exception table:
+       from    to  target type
+           7    40    50   Class java/lang/Throwable
+          55    59    62   Class java/lang/Throwable
+
+  public static net.vulkanmod.glredirect.GlRedirectRules load(java.lang.String, java.lang.String);
+    Code:
+       0: aload_0
+       1: invokestatic  #156                // Method net/vulkanmod/glredirect/MiniJson.parse:(Ljava/lang/String;)Ljava/lang/Object;
+       4: ldc           #162                // String mappings document
+       6: invokestatic  #164                // Method object:(Ljava/lang/Object;Ljava/lang/String;)Ljava/util/Map;
+       9: astore_2
+      10: aload_2
+      11: ldc           #168                // String schema_version
+      13: ldc           #170                // String mappings
+      15: invokestatic  #171                // InterfaceMethod java/util/Set.of:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;
+      18: ldc           #162                // String mappings document
+      20: invokestatic  #175                // Method exactKeys:(Ljava/util/Map;Ljava/util/Set;Ljava/lang/String;)V
+      23: lconst_1
+      24: invokestatic  #179                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+      27: aload_2
+      28: ldc           #168                // String schema_version
+      30: invokeinterface #185,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      35: invokevirtual #189                // Method java/lang/Long.equals:(Ljava/lang/Object;)Z
+      38: ifne          51
+      41: new           #85                 // class java/lang/IllegalArgumentException
+      44: dup
+      45: ldc           #192                // String unsupported mappings schema
+      47: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      50: athrow
+      51: new           #194                // class java/util/LinkedHashSet
+      54: dup
+      55: invokespecial #196                // Method java/util/LinkedHashSet."<init>":()V
+      58: astore_3
+      59: new           #13                 // class java/util/HashSet
+      62: dup
+      63: invokespecial #15                 // Method java/util/HashSet."<init>":()V
+      66: astore        4
+      68: aload_2
+      69: ldc           #170                // String mappings
+      71: invokeinterface #185,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      76: ldc           #170                // String mappings
+      78: invokestatic  #197                // Method list:(Ljava/lang/Object;Ljava/lang/String;)Ljava/util/List;
+      81: invokeinterface #201,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      86: astore        5
+      88: aload         5
+      90: invokeinterface #25,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      95: ifeq          324
+      98: aload         5
+     100: invokeinterface #31,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     105: astore        6
+     107: aload         6
+     109: ldc           #204                // String mapping
+     111: invokestatic  #164                // Method object:(Ljava/lang/Object;Ljava/lang/String;)Ljava/util/Map;
+     114: astore        7
+     116: aload         7
+     118: ldc           #206                // String source_owner
+     120: ldc           #208                // String name
+     122: ldc           #210                // String descriptor
+     124: ldc           #212                // String target_owner
+     126: ldc           #214                // String target_name
+     128: invokestatic  #216                // InterfaceMethod java/util/Set.of:(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;
+     131: ldc           #204                // String mapping
+     133: invokestatic  #175                // Method exactKeys:(Ljava/util/Map;Ljava/util/Set;Ljava/lang/String;)V
+     136: aload         7
+     138: ldc           #206                // String source_owner
+     140: invokestatic  #219                // Method string:(Ljava/util/Map;Ljava/lang/String;)Ljava/lang/String;
+     143: astore        8
+     145: aload         7
+     147: ldc           #208                // String name
+     149: invokestatic  #219                // Method string:(Ljava/util/Map;Ljava/lang/String;)Ljava/lang/String;
+     152: astore        9
+     154: aload         7
+     156: ldc           #210                // String descriptor
+     158: invokestatic  #219                // Method string:(Ljava/util/Map;Ljava/lang/String;)Ljava/lang/String;
+     161: astore        10
+     163: aload         8
+     165: ldc           #43                 // String org/lwjgl/opengl/
+     167: invokevirtual #45                 // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+     170: ifne          198
+     173: aload         8
+     175: ldc           #223                // String com/mojang/blaze3d/platform/GlStateManager
+     177: invokevirtual #225                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     180: ifne          198
+     183: new           #85                 // class java/lang/IllegalArgumentException
+     186: dup
+     187: aload         8
+     189: invokedynamic #226,  0            // InvokeDynamic #4:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     194: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     197: athrow
+     198: ldc           #227                // String net/vulkanmod/integration/opengl/GlCallsiteDispatch
+     200: aload         7
+     202: ldc           #212                // String target_owner
+     204: invokestatic  #219                // Method string:(Ljava/util/Map;Ljava/lang/String;)Ljava/lang/String;
+     207: invokevirtual #225                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     210: ifeq          228
+     213: aload         9
+     215: aload         7
+     217: ldc           #214                // String target_name
+     219: invokestatic  #219                // Method string:(Ljava/util/Map;Ljava/lang/String;)Ljava/lang/String;
+     222: invokevirtual #225                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     225: ifne          243
+     228: new           #85                 // class java/lang/IllegalArgumentException
+     231: dup
+     232: aload         9
+     234: invokedynamic #229,  0            // InvokeDynamic #5:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     239: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     242: athrow
+     243: aload         10
+     245: ldc           #230                // String (
+     247: invokevirtual #45                 // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+     250: ifne          268
+     253: new           #85                 // class java/lang/IllegalArgumentException
+     256: dup
+     257: aload         10
+     259: invokedynamic #232,  0            // InvokeDynamic #6:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     264: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     267: athrow
+     268: aload_3
+     269: aload         8
+     271: aload         9
+     273: aload         10
+     275: invokestatic  #100                // Method key:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+     278: invokeinterface #49,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     283: ifne          301
+     286: new           #85                 // class java/lang/IllegalArgumentException
+     289: dup
+     290: aload         9
+     292: invokedynamic #233,  0            // InvokeDynamic #7:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     297: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     300: athrow
+     301: aload         8
+     303: ldc           #223                // String com/mojang/blaze3d/platform/GlStateManager
+     305: invokevirtual #225                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     308: ifeq          321
+     311: aload         4
+     313: aload         9
+     315: invokeinterface #49,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     320: pop
+     321: goto          88
+     324: aload_3
+     325: invokeinterface #97,  1           // InterfaceMethod java/util/Set.isEmpty:()Z
+     330: ifeq          343
+     333: new           #85                 // class java/lang/IllegalArgumentException
+     336: dup
+     337: ldc           #234                // String empty mappings
+     339: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     342: athrow
+     343: aload_1
+     344: invokestatic  #156                // Method net/vulkanmod/glredirect/MiniJson.parse:(Ljava/lang/String;)Ljava/lang/Object;
+     347: ldc           #236                // String exclusions document
+     349: invokestatic  #164                // Method object:(Ljava/lang/Object;Ljava/lang/String;)Ljava/util/Map;
+     352: astore        5
+     354: aload         5
+     356: ldc           #168                // String schema_version
+     358: ldc           #238                // String exclusions
+     360: invokestatic  #171                // InterfaceMethod java/util/Set.of:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;
+     363: ldc           #236                // String exclusions document
+     365: invokestatic  #175                // Method exactKeys:(Ljava/util/Map;Ljava/util/Set;Ljava/lang/String;)V
+     368: lconst_1
+     369: invokestatic  #179                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     372: aload         5
+     374: ldc           #168                // String schema_version
+     376: invokeinterface #185,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+     381: invokevirtual #189                // Method java/lang/Long.equals:(Ljava/lang/Object;)Z
+     384: ifne          397
+     387: new           #85                 // class java/lang/IllegalArgumentException
+     390: dup
+     391: ldc           #239                // String unsupported exclusions schema
+     393: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     396: athrow
+     397: new           #241                // class java/util/ArrayList
+     400: dup
+     401: invokespecial #243                // Method java/util/ArrayList."<init>":()V
+     404: astore        6
+     406: aload         6
+     408: getstatic     #244                // Field BUILTIN:Lnet/vulkanmod/glredirect/GlRedirectRules$Exclusion;
+     411: invokeinterface #248,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     416: pop
+     417: new           #13                 // class java/util/HashSet
+     420: dup
+     421: getstatic     #244                // Field BUILTIN:Lnet/vulkanmod/glredirect/GlRedirectRules$Exclusion;
+     424: invokevirtual #249                // Method net/vulkanmod/glredirect/GlRedirectRules$Exclusion.id:()Ljava/lang/String;
+     427: invokestatic  #255                // InterfaceMethod java/util/Set.of:(Ljava/lang/Object;)Ljava/util/Set;
+     430: invokespecial #258                // Method java/util/HashSet."<init>":(Ljava/util/Collection;)V
+     433: astore        7
+     435: new           #13                 // class java/util/HashSet
+     438: dup
+     439: invokespecial #15                 // Method java/util/HashSet."<init>":()V
+     442: astore        8
+     444: aload         5
+     446: ldc           #238                // String exclusions
+     448: invokeinterface #185,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+     453: ldc           #238                // String exclusions
+     455: invokestatic  #197                // Method list:(Ljava/lang/Object;Ljava/lang/String;)Ljava/util/List;
+     458: invokeinterface #201,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     463: astore        9
+     465: aload         9
+     467: invokeinterface #25,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     472: ifeq          880
+     475: aload         9
+     477: invokeinterface #31,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     482: astore        10
+     484: aload         10
+     486: ldc_w         #261                // String exclusion
+     489: invokestatic  #164                // Method object:(Ljava/lang/Object;Ljava/lang/String;)Ljava/util/Map;
+     492: astore        11
+     494: aload         11
+     496: ldc_w         #263                // String id
+     499: ldc_w         #264                // String reason
+     502: ldc_w         #266                // String mods
+     505: ldc_w         #268                // String prefixes
+     508: invokestatic  #270                // InterfaceMethod java/util/Set.of:(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;
+     511: ldc_w         #261                // String exclusion
+     514: invokestatic  #175                // Method exactKeys:(Ljava/util/Map;Ljava/util/Set;Ljava/lang/String;)V
+     517: aload         11
+     519: ldc_w         #263                // String id
+     522: invokestatic  #219                // Method string:(Ljava/util/Map;Ljava/lang/String;)Ljava/lang/String;
+     525: astore        12
+     527: getstatic     #273                // Field ID:Ljava/util/regex/Pattern;
+     530: aload         12
+     532: invokevirtual #277                // Method java/util/regex/Pattern.matcher:(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
+     535: invokevirtual #283                // Method java/util/regex/Matcher.matches:()Z
+     538: ifeq          553
+     541: aload         7
+     543: aload         12
+     545: invokeinterface #49,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     550: ifne          568
+     553: new           #85                 // class java/lang/IllegalArgumentException
+     556: dup
+     557: aload         12
+     559: invokedynamic #288,  0            // InvokeDynamic #8:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     564: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     567: athrow
+     568: new           #241                // class java/util/ArrayList
+     571: dup
+     572: invokespecial #243                // Method java/util/ArrayList."<init>":()V
+     575: astore        13
+     577: aload         11
+     579: ldc_w         #268                // String prefixes
+     582: invokeinterface #185,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+     587: ldc_w         #268                // String prefixes
+     590: invokestatic  #197                // Method list:(Ljava/lang/Object;Ljava/lang/String;)Ljava/util/List;
+     593: invokeinterface #201,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     598: astore        14
+     600: aload         14
+     602: invokeinterface #25,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     607: ifeq          679
+     610: aload         14
+     612: invokeinterface #31,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     617: astore        15
+     619: aload         15
+     621: instanceof    #35                 // class java/lang/String
+     624: ifeq          648
+     627: aload         15
+     629: checkcast     #35                 // class java/lang/String
+     632: astore        16
+     634: getstatic     #289                // Field PREFIX:Ljava/util/regex/Pattern;
+     637: aload         16
+     639: invokevirtual #277                // Method java/util/regex/Pattern.matcher:(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
+     642: invokevirtual #283                // Method java/util/regex/Matcher.matches:()Z
+     645: ifne          666
+     648: new           #85                 // class java/lang/IllegalArgumentException
+     651: dup
+     652: aload         15
+     654: invokestatic  #292                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+     657: invokedynamic #295,  0            // InvokeDynamic #9:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     662: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     665: athrow
+     666: aload         13
+     668: aload         16
+     670: invokeinterface #248,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     675: pop
+     676: goto          600
+     679: aload         13
+     681: invokeinterface #296,  1          // InterfaceMethod java/util/List.isEmpty:()Z
+     686: ifeq          704
+     689: new           #85                 // class java/lang/IllegalArgumentException
+     692: dup
+     693: aload         12
+     695: invokedynamic #297,  0            // InvokeDynamic #10:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     700: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     703: athrow
+     704: new           #241                // class java/util/ArrayList
+     707: dup
+     708: invokespecial #243                // Method java/util/ArrayList."<init>":()V
+     711: astore        14
+     713: aload         11
+     715: ldc_w         #266                // String mods
+     718: invokeinterface #185,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+     723: ldc_w         #266                // String mods
+     726: invokestatic  #197                // Method list:(Ljava/lang/Object;Ljava/lang/String;)Ljava/util/List;
+     729: invokeinterface #201,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     734: astore        15
+     736: aload         15
+     738: invokeinterface #25,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     743: ifeq          842
+     746: aload         15
+     748: invokeinterface #31,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     753: astore        16
+     755: aload         16
+     757: instanceof    #35                 // class java/lang/String
+     760: ifeq          784
+     763: aload         16
+     765: checkcast     #35                 // class java/lang/String
+     768: astore        17
+     770: getstatic     #298                // Field MOD_ID:Ljava/util/regex/Pattern;
+     773: aload         17
+     775: invokevirtual #277                // Method java/util/regex/Pattern.matcher:(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
+     778: invokevirtual #283                // Method java/util/regex/Matcher.matches:()Z
+     781: ifne          802
+     784: new           #85                 // class java/lang/IllegalArgumentException
+     787: dup
+     788: aload         16
+     790: invokestatic  #292                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+     793: invokedynamic #301,  0            // InvokeDynamic #11:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     798: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     801: athrow
+     802: aload         8
+     804: aload         17
+     806: invokeinterface #49,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     811: ifne          829
+     814: new           #85                 // class java/lang/IllegalArgumentException
+     817: dup
+     818: aload         17
+     820: invokedynamic #302,  0            // InvokeDynamic #12:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     825: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     828: athrow
+     829: aload         14
+     831: aload         17
+     833: invokeinterface #248,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     838: pop
+     839: goto          736
+     842: aload         6
+     844: new           #250                // class net/vulkanmod/glredirect/GlRedirectRules$Exclusion
+     847: dup
+     848: aload         12
+     850: aload         11
+     852: ldc_w         #264                // String reason
+     855: invokestatic  #219                // Method string:(Ljava/util/Map;Ljava/lang/String;)Ljava/lang/String;
+     858: aload         14
+     860: invokestatic  #303                // InterfaceMethod java/util/List.copyOf:(Ljava/util/Collection;)Ljava/util/List;
+     863: aload         13
+     865: invokestatic  #303                // InterfaceMethod java/util/List.copyOf:(Ljava/util/Collection;)Ljava/util/List;
+     868: invokespecial #306                // Method net/vulkanmod/glredirect/GlRedirectRules$Exclusion."<init>":(Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+     871: invokeinterface #248,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     876: pop
+     877: goto          465
+     880: new           #8                  // class net/vulkanmod/glredirect/GlRedirectRules
+     883: dup
+     884: aload_3
+     885: invokestatic  #309                // Method java/util/Collections.unmodifiableSet:(Ljava/util/Set;)Ljava/util/Set;
+     888: aload         4
+     890: invokestatic  #68                 // InterfaceMethod java/util/Set.copyOf:(Ljava/util/Collection;)Ljava/util/Set;
+     893: aload         6
+     895: invokestatic  #303                // InterfaceMethod java/util/List.copyOf:(Ljava/util/Collection;)Ljava/util/List;
+     898: invokestatic  #315                // InterfaceMethod java/util/Set.of:()Ljava/util/Set;
+     901: invokespecial #94                 // Method "<init>":(Ljava/util/Set;Ljava/util/Set;Ljava/util/List;Ljava/util/Set;)V
+     904: areturn
+
+  static java.lang.String key(java.lang.String, java.lang.String, java.lang.String);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokedynamic #318,  0            // InvokeDynamic #13:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+       8: areturn
+
+  public static boolean isGlOwner(java.lang.String);
+    Code:
+       0: aload_0
+       1: ldc           #43                 // String org/lwjgl/opengl/
+       3: invokevirtual #45                 // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+       6: ifeq          23
+       9: aload_0
+      10: ldc_w         #320                // String org/lwjgl/opengl/GLDebugMessage
+      13: invokevirtual #45                 // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+      16: ifne          23
+      19: iconst_1
+      20: goto          24
+      23: iconst_0
+      24: ireturn
+
+  public boolean isMapped(java.lang.String, java.lang.String, java.lang.String);
+    Code:
+       0: aload_1
+       1: ldc_w         #322                // String org/lwjgl/opengl/GL*
+       4: invokevirtual #225                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+       7: ifeq          12
+      10: iconst_0
+      11: ireturn
+      12: aload_0
+      13: aload_1
+      14: aload_2
+      15: aload_3
+      16: invokevirtual #324                // Method contains:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+      19: ifne          41
+      22: aload_1
+      23: invokestatic  #327                // Method isFamilyMember:(Ljava/lang/String;)Z
+      26: ifeq          45
+      29: aload_0
+      30: ldc_w         #322                // String org/lwjgl/opengl/GL*
+      33: aload_2
+      34: aload_3
+      35: invokevirtual #324                // Method contains:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+      38: ifeq          45
+      41: iconst_1
+      42: goto          46
+      45: iconst_0
+      46: ireturn
+
+  private boolean contains(java.lang.String, java.lang.String, java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #64                 // Field byOwner:Ljava/util/Map;
+       4: aload_1
+       5: invokeinterface #185,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      10: checkcast     #58                 // class java/util/Map
+      13: astore        4
+      15: aload         4
+      17: ifnonnull     22
+      20: iconst_0
+      21: ireturn
+      22: aload         4
+      24: aload_2
+      25: invokeinterface #185,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      30: checkcast     #20                 // class java/util/Set
+      33: astore        5
+      35: aload         5
+      37: ifnull        55
+      40: aload         5
+      42: aload_3
+      43: invokeinterface #104,  2          // InterfaceMethod java/util/Set.contains:(Ljava/lang/Object;)Z
+      48: ifeq          55
+      51: iconst_1
+      52: goto          56
+      55: iconst_0
+      56: ireturn
+
+  static boolean isFamilyMember(java.lang.String);
+    Code:
+       0: ldc           #43                 // String org/lwjgl/opengl/
+       2: invokevirtual #330                // Method java/lang/String.length:()I
+       5: istore_1
+       6: aload_0
+       7: invokevirtual #330                // Method java/lang/String.length:()I
+      10: istore_2
+      11: iload_2
+      12: iload_1
+      13: iconst_4
+      14: iadd
+      15: if_icmpeq     25
+      18: iload_2
+      19: iload_1
+      20: iconst_5
+      21: iadd
+      22: if_icmpne     34
+      25: aload_0
+      26: ldc           #43                 // String org/lwjgl/opengl/
+      28: invokevirtual #45                 // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+      31: ifne          36
+      34: iconst_0
+      35: ireturn
+      36: aload_0
+      37: iload_1
+      38: iconst_2
+      39: iadd
+      40: invokevirtual #333                // Method java/lang/String.charAt:(I)C
+      43: istore_3
+      44: aload_0
+      45: iload_1
+      46: iconst_3
+      47: iadd
+      48: invokevirtual #333                // Method java/lang/String.charAt:(I)C
+      51: istore        4
+      53: aload_0
+      54: iload_1
+      55: invokevirtual #333                // Method java/lang/String.charAt:(I)C
+      58: bipush        71
+      60: if_icmpne     124
+      63: aload_0
+      64: iload_1
+      65: iconst_1
+      66: iadd
+      67: invokevirtual #333                // Method java/lang/String.charAt:(I)C
+      70: bipush        76
+      72: if_icmpne     124
+      75: iload_3
+      76: bipush        49
+      78: if_icmplt     124
+      81: iload_3
+      82: bipush        52
+      84: if_icmpgt     124
+      87: iload         4
+      89: bipush        48
+      91: if_icmplt     124
+      94: iload         4
+      96: bipush        57
+      98: if_icmpgt     124
+     101: iload_2
+     102: iload_1
+     103: iconst_4
+     104: iadd
+     105: if_icmpeq     120
+     108: aload_0
+     109: iload_1
+     110: iconst_4
+     111: iadd
+     112: invokevirtual #333                // Method java/lang/String.charAt:(I)C
+     115: bipush        67
+     117: if_icmpne     124
+     120: iconst_1
+     121: goto          125
+     124: iconst_0
+     125: ireturn
+
+  public static boolean isCapabilityRead(int, java.lang.String, java.lang.String);
+    Code:
+       0: iload_0
+       1: sipush        180
+       4: if_icmpne     31
+       7: ldc_w         #339                // String org/lwjgl/opengl/GLCapabilities
+      10: aload_1
+      11: invokevirtual #225                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      14: ifeq          31
+      17: ldc_w         #341                // String Z
+      20: aload_2
+      21: invokevirtual #225                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      24: ifeq          31
+      27: iconst_1
+      28: goto          32
+      31: iconst_0
+      32: ireturn
+
+  public static boolean isFunctionAddressRead(int, java.lang.String, java.lang.String);
+    Code:
+       0: iload_0
+       1: sipush        180
+       4: if_icmpne     31
+       7: ldc_w         #339                // String org/lwjgl/opengl/GLCapabilities
+      10: aload_1
+      11: invokevirtual #225                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      14: ifeq          31
+      17: ldc_w         #343                // String J
+      20: aload_2
+      21: invokevirtual #225                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      24: ifeq          31
+      27: iconst_1
+      28: goto          32
+      31: iconst_0
+      32: ireturn
+
+  public boolean isFunctionServed(java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #72                 // Field mappedGlNames:Ljava/util/Set;
+       4: aload_1
+       5: invokeinterface #104,  2          // InterfaceMethod java/util/Set.contains:(Ljava/lang/Object;)Z
+      10: ireturn
+
+  public boolean isRedirectSite(java.lang.String, java.lang.String, java.lang.String);
+    Code:
+       0: aload_1
+       1: invokestatic  #345                // Method isGlOwner:(Ljava/lang/String;)Z
+       4: ifne          26
+       7: aload_1
+       8: ldc           #223                // String com/mojang/blaze3d/platform/GlStateManager
+      10: invokevirtual #225                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      13: ifeq          30
+      16: aload_0
+      17: aload_1
+      18: aload_2
+      19: aload_3
+      20: invokevirtual #348                // Method isMapped:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+      23: ifeq          30
+      26: iconst_1
+      27: goto          31
+      30: iconst_0
+      31: ireturn
+
+  public java.util.Set<java.lang.String> glStateManagerNames();
+    Code:
+       0: aload_0
+       1: getfield      #75                 // Field glStateManagerNames:Ljava/util/Set;
+       4: areturn
+
+  public int mappingCount();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field mappings:Ljava/util/Set;
+       4: invokeinterface #107,  1          // InterfaceMethod java/util/Set.size:()I
+       9: ireturn
+
+  public java.util.List<net.vulkanmod.glredirect.GlRedirectRules$Exclusion> exclusions();
+    Code:
+       0: aload_0
+       1: getfield      #78                 // Field exclusions:Ljava/util/List;
+       4: areturn
+
+  public net.vulkanmod.glredirect.GlRedirectRules$Exclusion exclusionForMods(java.util.Collection<java.lang.String>);
+    Code:
+       0: aload_0
+       1: getfield      #78                 // Field exclusions:Ljava/util/List;
+       4: invokeinterface #201,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+       9: astore_2
+      10: aload_2
+      11: invokeinterface #25,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      16: ifeq          81
+      19: aload_2
+      20: invokeinterface #31,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      25: checkcast     #250                // class net/vulkanmod/glredirect/GlRedirectRules$Exclusion
+      28: astore_3
+      29: aload_3
+      30: invokevirtual #351                // Method net/vulkanmod/glredirect/GlRedirectRules$Exclusion.mods:()Ljava/util/List;
+      33: invokeinterface #201,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      38: astore        4
+      40: aload         4
+      42: invokeinterface #25,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      47: ifeq          78
+      50: aload         4
+      52: invokeinterface #31,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      57: checkcast     #35                 // class java/lang/String
+      60: astore        5
+      62: aload_1
+      63: aload         5
+      65: invokeinterface #354,  2          // InterfaceMethod java/util/Collection.contains:(Ljava/lang/Object;)Z
+      70: ifeq          75
+      73: aload_3
+      74: areturn
+      75: goto          40
+      78: goto          10
+      81: aconst_null
+      82: areturn
+
+  public net.vulkanmod.glredirect.GlRedirectRules$Exclusion exclusionFor(java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #78                 // Field exclusions:Ljava/util/List;
+       4: invokeinterface #201,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+       9: astore_2
+      10: aload_2
+      11: invokeinterface #25,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      16: ifeq          79
+      19: aload_2
+      20: invokeinterface #31,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      25: checkcast     #250                // class net/vulkanmod/glredirect/GlRedirectRules$Exclusion
+      28: astore_3
+      29: aload_3
+      30: invokevirtual #357                // Method net/vulkanmod/glredirect/GlRedirectRules$Exclusion.prefixes:()Ljava/util/List;
+      33: invokeinterface #201,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      38: astore        4
+      40: aload         4
+      42: invokeinterface #25,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      47: ifeq          76
+      50: aload         4
+      52: invokeinterface #31,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      57: checkcast     #35                 // class java/lang/String
+      60: astore        5
+      62: aload_1
+      63: aload         5
+      65: invokevirtual #45                 // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+      68: ifeq          73
+      71: aload_3
+      72: areturn
+      73: goto          40
+      76: goto          10
+      79: aconst_null
+      80: areturn
+
+  private static java.util.Map<?, ?> object(java.lang.Object, java.lang.String);
+    Code:
+       0: aload_0
+       1: instanceof    #58                 // class java/util/Map
+       4: ifeq          15
+       7: aload_0
+       8: checkcast     #58                 // class java/util/Map
+      11: astore_2
+      12: goto          29
+      15: new           #85                 // class java/lang/IllegalArgumentException
+      18: dup
+      19: aload_1
+      20: invokedynamic #359,  0            // InvokeDynamic #14:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      25: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      28: athrow
+      29: aload_2
+      30: areturn
+
+  private static java.util.List<?> list(java.lang.Object, java.lang.String);
+    Code:
+       0: aload_0
+       1: instanceof    #202                // class java/util/List
+       4: ifeq          15
+       7: aload_0
+       8: checkcast     #202                // class java/util/List
+      11: astore_2
+      12: goto          29
+      15: new           #85                 // class java/lang/IllegalArgumentException
+      18: dup
+      19: aload_1
+      20: invokedynamic #360,  0            // InvokeDynamic #15:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      25: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      28: athrow
+      29: aload_2
+      30: areturn
+
+  private static java.lang.String string(java.util.Map<?, ?>, java.lang.String);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokeinterface #185,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+       7: astore_3
+       8: aload_3
+       9: instanceof    #35                 // class java/lang/String
+      12: ifeq          23
+      15: aload_3
+      16: checkcast     #35                 // class java/lang/String
+      19: astore_2
+      20: goto          37
+      23: new           #85                 // class java/lang/IllegalArgumentException
+      26: dup
+      27: aload_1
+      28: invokedynamic #361,  0            // InvokeDynamic #16:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      33: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      36: athrow
+      37: aload_2
+      38: areturn
+
+  private static void exactKeys(java.util.Map<?, ?>, java.util.Set<java.lang.String>, java.lang.String);
+    Code:
+       0: aload_0
+       1: invokeinterface #362,  1          // InterfaceMethod java/util/Map.keySet:()Ljava/util/Set;
+       6: aload_1
+       7: invokeinterface #365,  2          // InterfaceMethod java/util/Set.equals:(Ljava/lang/Object;)Z
+      12: ifne          33
+      15: new           #85                 // class java/lang/IllegalArgumentException
+      18: dup
+      19: aload_2
+      20: aload_1
+      21: invokestatic  #292                // Method java/lang/String.valueOf:(Ljava/lang/Object;)Ljava/lang/String;
+      24: invokedynamic #366,  0            // InvokeDynamic #17:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      29: invokespecial #91                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      32: athrow
+      33: return
+
+  private static java.util.Set lambda$new$1(java.lang.String);
+    Code:
+       0: new           #13                 // class java/util/HashSet
+       3: dup
+       4: invokespecial #15                 // Method java/util/HashSet."<init>":()V
+       7: areturn
+
+  private static java.util.Map lambda$new$0(java.lang.String);
+    Code:
+       0: new           #16                 // class java/util/HashMap
+       3: dup
+       4: invokespecial #18                 // Method java/util/HashMap."<init>":()V
+       7: areturn
+
+  static {};
+    Code:
+       0: bipush        12
+       2: anewarray     #35                 // class java/lang/String
+       5: dup
+       6: iconst_0
+       7: ldc_w         #369                // String java.
+      10: aastore
+      11: dup
+      12: iconst_1
+      13: ldc_w         #371                // String javax.
+      16: aastore
+      17: dup
+      18: iconst_2
+      19: ldc_w         #373                // String jdk.
+      22: aastore
+      23: dup
+      24: iconst_3
+      25: ldc_w         #375                // String sun.
+      28: aastore
+      29: dup
+      30: iconst_4
+      31: ldc_w         #377                // String com.sun.
+      34: aastore
+      35: dup
+      36: iconst_5
+      37: ldc_w         #379                // String org.lwjgl.
+      40: aastore
+      41: dup
+      42: bipush        6
+      44: ldc_w         #381                // String net.minecraft.
+      47: aastore
+      48: dup
+      49: bipush        7
+      51: ldc_w         #383                // String net.minecraftforge.
+      54: aastore
+      55: dup
+      56: bipush        8
+      58: ldc_w         #385                // String net.vulkanmod.
+      61: aastore
+      62: dup
+      63: bipush        9
+      65: ldc_w         #387                // String org.spongepowered.
+      68: aastore
+      69: dup
+      70: bipush        10
+      72: ldc_w         #389                // String cpw.mods.
+      75: aastore
+      76: dup
+      77: bipush        11
+      79: ldc_w         #391                // String com.mojang.
+      82: aastore
+      83: invokestatic  #393                // InterfaceMethod java/util/List.of:([Ljava/lang/Object;)Ljava/util/List;
+      86: putstatic     #396                // Field BUILTIN_EXCLUDED_PREFIXES:Ljava/util/List;
+      89: ldc_w         #399                // String [a-z0-9_.-]+
+      92: invokestatic  #401                // Method java/util/regex/Pattern.compile:(Ljava/lang/String;)Ljava/util/regex/Pattern;
+      95: putstatic     #273                // Field ID:Ljava/util/regex/Pattern;
+      98: ldc_w         #405                // String [A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*\\.
+     101: invokestatic  #401                // Method java/util/regex/Pattern.compile:(Ljava/lang/String;)Ljava/util/regex/Pattern;
+     104: putstatic     #289                // Field PREFIX:Ljava/util/regex/Pattern;
+     107: new           #250                // class net/vulkanmod/glredirect/GlRedirectRules$Exclusion
+     110: dup
+     111: ldc_w         #407                // String builtin
+     114: ldc_w         #409                // String platform, renderer or launcher code
+     117: invokestatic  #411                // InterfaceMethod java/util/List.of:()Ljava/util/List;
+     120: getstatic     #396                // Field BUILTIN_EXCLUDED_PREFIXES:Ljava/util/List;
+     123: invokespecial #306                // Method net/vulkanmod/glredirect/GlRedirectRules$Exclusion."<init>":(Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+     126: putstatic     #244                // Field BUILTIN:Lnet/vulkanmod/glredirect/GlRedirectRules$Exclusion;
+     129: ldc_w         #413                // String [a-z][a-z0-9_]{1,63}
+     132: invokestatic  #401                // Method java/util/regex/Pattern.compile:(Ljava/lang/String;)Ljava/util/regex/Pattern;
+     135: putstatic     #298                // Field MOD_ID:Ljava/util/regex/Pattern;
+     138: return
+}

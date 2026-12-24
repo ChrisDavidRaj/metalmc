@@ -1,0 +1,85 @@
+Compiled from "GlCandidateScanner.java"
+final class net.vulkanmod.glredirect.GlCandidateScanner$Collector {
+  final java.util.Set<java.lang.String> candidates;
+
+  final java.util.Map<java.lang.String, java.lang.String> mixinExcluded;
+
+  final java.util.Map<java.lang.String, java.lang.String> excluded;
+
+  final java.util.Set<java.lang.String> typeCandidates;
+
+  final java.util.List<net.vulkanmod.glredirect.GlCandidateScanner$Incomplete> incomplete;
+
+  int classes;
+
+  final net.vulkanmod.glredirect.GlCandidateScanner this$0;
+
+  private net.vulkanmod.glredirect.GlCandidateScanner$Collector(net.vulkanmod.glredirect.GlCandidateScanner);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field this$0:Lnet/vulkanmod/glredirect/GlCandidateScanner;
+       5: aload_0
+       6: invokespecial #7                  // Method java/lang/Object."<init>":()V
+       9: aload_0
+      10: new           #13                 // class java/util/LinkedHashSet
+      13: dup
+      14: invokespecial #15                 // Method java/util/LinkedHashSet."<init>":()V
+      17: putfield      #16                 // Field candidates:Ljava/util/Set;
+      20: aload_0
+      21: new           #20                 // class java/util/LinkedHashMap
+      24: dup
+      25: invokespecial #22                 // Method java/util/LinkedHashMap."<init>":()V
+      28: putfield      #23                 // Field mixinExcluded:Ljava/util/Map;
+      31: aload_0
+      32: new           #20                 // class java/util/LinkedHashMap
+      35: dup
+      36: invokespecial #22                 // Method java/util/LinkedHashMap."<init>":()V
+      39: putfield      #27                 // Field excluded:Ljava/util/Map;
+      42: aload_0
+      43: new           #13                 // class java/util/LinkedHashSet
+      46: dup
+      47: invokespecial #15                 // Method java/util/LinkedHashSet."<init>":()V
+      50: putfield      #30                 // Field typeCandidates:Ljava/util/Set;
+      53: aload_0
+      54: new           #33                 // class java/util/ArrayList
+      57: dup
+      58: invokespecial #35                 // Method java/util/ArrayList."<init>":()V
+      61: putfield      #36                 // Field incomplete:Ljava/util/List;
+      64: return
+
+  void add(byte[]);
+    Code:
+       0: aload_0
+       1: dup
+       2: getfield      #40                 // Field classes:I
+       5: iconst_1
+       6: iadd
+       7: putfield      #40                 // Field classes:I
+      10: aload_0
+      11: getfield      #1                  // Field this$0:Lnet/vulkanmod/glredirect/GlCandidateScanner;
+      14: aload_1
+      15: aload_0
+      16: invokevirtual #44                 // Method net/vulkanmod/glredirect/GlCandidateScanner.scanClass:([BLnet/vulkanmod/glredirect/GlCandidateScanner$Collector;)V
+      19: return
+
+  net.vulkanmod.glredirect.GlCandidateScanner$Result result();
+    Code:
+       0: new           #50                 // class net/vulkanmod/glredirect/GlCandidateScanner$Result
+       3: dup
+       4: aload_0
+       5: getfield      #16                 // Field candidates:Ljava/util/Set;
+       8: aload_0
+       9: getfield      #23                 // Field mixinExcluded:Ljava/util/Map;
+      12: aload_0
+      13: getfield      #27                 // Field excluded:Ljava/util/Map;
+      16: aload_0
+      17: getfield      #40                 // Field classes:I
+      20: aload_0
+      21: getfield      #30                 // Field typeCandidates:Ljava/util/Set;
+      24: aload_0
+      25: getfield      #36                 // Field incomplete:Ljava/util/List;
+      28: invokestatic  #52                 // InterfaceMethod java/util/List.copyOf:(Ljava/util/Collection;)Ljava/util/List;
+      31: invokespecial #58                 // Method net/vulkanmod/glredirect/GlCandidateScanner$Result."<init>":(Ljava/util/Set;Ljava/util/Map;Ljava/util/Map;ILjava/util/Set;Ljava/util/List;)V
+      34: areturn
+}

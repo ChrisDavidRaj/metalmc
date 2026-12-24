@@ -1,0 +1,420 @@
+Compiled from "GlSourceCoverage.java"
+public final class net.vulkanmod.glredirect.GlSourceCoverage {
+  private static final java.lang.String MIXIN;
+
+  private static final java.lang.String OVERWRITE;
+
+  private final java.util.Map<java.lang.String, java.lang.String> superNames;
+
+  private final java.util.Map<java.lang.String, java.util.Set<java.lang.String>> declaredStatics;
+
+  private final java.util.Set<java.lang.String> overwritten;
+
+  public net.vulkanmod.glredirect.GlSourceCoverage();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: new           #7                  // class java/util/HashMap
+       8: dup
+       9: invokespecial #9                  // Method java/util/HashMap."<init>":()V
+      12: putfield      #10                 // Field superNames:Ljava/util/Map;
+      15: aload_0
+      16: new           #7                  // class java/util/HashMap
+      19: dup
+      20: invokespecial #9                  // Method java/util/HashMap."<init>":()V
+      23: putfield      #16                 // Field declaredStatics:Ljava/util/Map;
+      26: aload_0
+      27: new           #19                 // class java/util/LinkedHashSet
+      30: dup
+      31: invokespecial #21                 // Method java/util/LinkedHashSet."<init>":()V
+      34: putfield      #22                 // Field overwritten:Ljava/util/Set;
+      37: return
+
+  public void addLwjglClass(byte[]);
+    Code:
+       0: new           #26                 // class org/objectweb/asm/tree/ClassNode
+       3: dup
+       4: invokespecial #28                 // Method org/objectweb/asm/tree/ClassNode."<init>":()V
+       7: astore_2
+       8: new           #29                 // class org/objectweb/asm/ClassReader
+      11: dup
+      12: aload_1
+      13: invokespecial #31                 // Method org/objectweb/asm/ClassReader."<init>":([B)V
+      16: aload_2
+      17: bipush        7
+      19: invokevirtual #34                 // Method org/objectweb/asm/ClassReader.accept:(Lorg/objectweb/asm/ClassVisitor;I)V
+      22: aload_2
+      23: getfield      #38                 // Field org/objectweb/asm/tree/ClassNode.name:Ljava/lang/String;
+      26: invokestatic  #42                 // Method net/vulkanmod/glredirect/GlRedirectRules.isGlOwner:(Ljava/lang/String;)Z
+      29: ifne          33
+      32: return
+      33: aload_0
+      34: getfield      #10                 // Field superNames:Ljava/util/Map;
+      37: aload_2
+      38: getfield      #38                 // Field org/objectweb/asm/tree/ClassNode.name:Ljava/lang/String;
+      41: aload_2
+      42: getfield      #48                 // Field org/objectweb/asm/tree/ClassNode.superName:Ljava/lang/String;
+      45: invokeinterface #51,  3           // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      50: pop
+      51: new           #57                 // class java/util/HashSet
+      54: dup
+      55: invokespecial #59                 // Method java/util/HashSet."<init>":()V
+      58: astore_3
+      59: aload_2
+      60: getfield      #60                 // Field org/objectweb/asm/tree/ClassNode.methods:Ljava/util/List;
+      63: invokeinterface #64,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      68: astore        4
+      70: aload         4
+      72: invokeinterface #70,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      77: ifeq          128
+      80: aload         4
+      82: invokeinterface #76,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      87: checkcast     #80                 // class org/objectweb/asm/tree/MethodNode
+      90: astore        5
+      92: aload         5
+      94: getfield      #82                 // Field org/objectweb/asm/tree/MethodNode.access:I
+      97: bipush        8
+      99: iand
+     100: ifeq          125
+     103: aload_3
+     104: aload         5
+     106: getfield      #88                 // Field org/objectweb/asm/tree/MethodNode.name:Ljava/lang/String;
+     109: aload         5
+     111: getfield      #89                 // Field org/objectweb/asm/tree/MethodNode.desc:Ljava/lang/String;
+     114: invokedynamic #92,  0             // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+     119: invokeinterface #96,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     124: pop
+     125: goto          70
+     128: aload_0
+     129: getfield      #16                 // Field declaredStatics:Ljava/util/Map;
+     132: aload_2
+     133: getfield      #38                 // Field org/objectweb/asm/tree/ClassNode.name:Ljava/lang/String;
+     136: aload_3
+     137: invokeinterface #51,  3           // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+     142: pop
+     143: return
+
+  public void addOwnMixin(byte[]);
+    Code:
+       0: new           #26                 // class org/objectweb/asm/tree/ClassNode
+       3: dup
+       4: invokespecial #28                 // Method org/objectweb/asm/tree/ClassNode."<init>":()V
+       7: astore_2
+       8: new           #29                 // class org/objectweb/asm/ClassReader
+      11: dup
+      12: aload_1
+      13: invokespecial #31                 // Method org/objectweb/asm/ClassReader."<init>":([B)V
+      16: aload_2
+      17: bipush        7
+      19: invokevirtual #34                 // Method org/objectweb/asm/ClassReader.accept:(Lorg/objectweb/asm/ClassVisitor;I)V
+      22: new           #102                // class java/util/ArrayList
+      25: dup
+      26: invokespecial #104                // Method java/util/ArrayList."<init>":()V
+      29: astore_3
+      30: aload_2
+      31: getfield      #105                // Field org/objectweb/asm/tree/ClassNode.invisibleAnnotations:Ljava/util/List;
+      34: aload_2
+      35: getfield      #108                // Field org/objectweb/asm/tree/ClassNode.visibleAnnotations:Ljava/util/List;
+      38: invokestatic  #111                // Method annotations:(Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+      41: invokeinterface #64,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      46: astore        4
+      48: aload         4
+      50: invokeinterface #70,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      55: ifeq          277
+      58: aload         4
+      60: invokeinterface #76,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      65: checkcast     #115                // class org/objectweb/asm/tree/AnnotationNode
+      68: astore        5
+      70: ldc           #117                // String Lorg/spongepowered/asm/mixin/Mixin;
+      72: aload         5
+      74: getfield      #119                // Field org/objectweb/asm/tree/AnnotationNode.desc:Ljava/lang/String;
+      77: invokevirtual #120                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      80: ifeq          48
+      83: aload         5
+      85: getfield      #125                // Field org/objectweb/asm/tree/AnnotationNode.values:Ljava/util/List;
+      88: ifnonnull     94
+      91: goto          48
+      94: iconst_0
+      95: istore        6
+      97: iload         6
+      99: iconst_1
+     100: iadd
+     101: aload         5
+     103: getfield      #125                // Field org/objectweb/asm/tree/AnnotationNode.values:Ljava/util/List;
+     106: invokeinterface #128,  1          // InterfaceMethod java/util/List.size:()I
+     111: if_icmpge     274
+     114: aload         5
+     116: getfield      #125                // Field org/objectweb/asm/tree/AnnotationNode.values:Ljava/util/List;
+     119: iload         6
+     121: invokeinterface #132,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     126: astore        7
+     128: aload         5
+     130: getfield      #125                // Field org/objectweb/asm/tree/AnnotationNode.values:Ljava/util/List;
+     133: iload         6
+     135: iconst_1
+     136: iadd
+     137: invokeinterface #132,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     142: astore        9
+     144: aload         9
+     146: instanceof    #65                 // class java/util/List
+     149: ifeq          268
+     152: aload         9
+     154: checkcast     #65                 // class java/util/List
+     157: astore        8
+     159: aload         8
+     161: invokeinterface #64,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     166: astore        9
+     168: aload         9
+     170: invokeinterface #70,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     175: ifeq          268
+     178: aload         9
+     180: invokeinterface #76,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     185: astore        10
+     187: ldc           #136                // String value
+     189: aload         7
+     191: invokevirtual #120                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     194: ifeq          224
+     197: aload         10
+     199: instanceof    #138                // class org/objectweb/asm/Type
+     202: ifeq          224
+     205: aload         10
+     207: checkcast     #138                // class org/objectweb/asm/Type
+     210: astore        11
+     212: aload_3
+     213: aload         11
+     215: invokevirtual #140                // Method org/objectweb/asm/Type.getInternalName:()Ljava/lang/String;
+     218: invokeinterface #144,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     223: pop
+     224: ldc           #145                // String targets
+     226: aload         7
+     228: invokevirtual #120                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     231: ifeq          265
+     234: aload         10
+     236: instanceof    #121                // class java/lang/String
+     239: ifeq          265
+     242: aload         10
+     244: checkcast     #121                // class java/lang/String
+     247: astore        11
+     249: aload_3
+     250: aload         11
+     252: bipush        46
+     254: bipush        47
+     256: invokevirtual #147                // Method java/lang/String.replace:(CC)Ljava/lang/String;
+     259: invokeinterface #144,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     264: pop
+     265: goto          168
+     268: iinc          6, 2
+     271: goto          97
+     274: goto          48
+     277: aload_3
+     278: invokedynamic #151,  0            // InvokeDynamic #1:test:()Ljava/util/function/Predicate;
+     283: invokeinterface #155,  2          // InterfaceMethod java/util/List.removeIf:(Ljava/util/function/Predicate;)Z
+     288: pop
+     289: aload_3
+     290: invokeinterface #159,  1          // InterfaceMethod java/util/List.isEmpty:()Z
+     295: ifeq          299
+     298: return
+     299: aload_2
+     300: getfield      #60                 // Field org/objectweb/asm/tree/ClassNode.methods:Ljava/util/List;
+     303: invokeinterface #64,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     308: astore        4
+     310: aload         4
+     312: invokeinterface #70,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     317: ifeq          479
+     320: aload         4
+     322: invokeinterface #76,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     327: checkcast     #80                 // class org/objectweb/asm/tree/MethodNode
+     330: astore        5
+     332: aload         5
+     334: getfield      #82                 // Field org/objectweb/asm/tree/MethodNode.access:I
+     337: bipush        8
+     339: iand
+     340: ifne          346
+     343: goto          310
+     346: iconst_0
+     347: istore        6
+     349: aload         5
+     351: getfield      #162                // Field org/objectweb/asm/tree/MethodNode.invisibleAnnotations:Ljava/util/List;
+     354: aload         5
+     356: getfield      #163                // Field org/objectweb/asm/tree/MethodNode.visibleAnnotations:Ljava/util/List;
+     359: invokestatic  #111                // Method annotations:(Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+     362: invokeinterface #64,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     367: astore        7
+     369: aload         7
+     371: invokeinterface #70,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     376: ifeq          410
+     379: aload         7
+     381: invokeinterface #76,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     386: checkcast     #115                // class org/objectweb/asm/tree/AnnotationNode
+     389: astore        8
+     391: ldc           #164                // String Lorg/spongepowered/asm/mixin/Overwrite;
+     393: aload         8
+     395: getfield      #119                // Field org/objectweb/asm/tree/AnnotationNode.desc:Ljava/lang/String;
+     398: invokevirtual #120                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     401: ifeq          407
+     404: iconst_1
+     405: istore        6
+     407: goto          369
+     410: iload         6
+     412: ifne          418
+     415: goto          310
+     418: aload_3
+     419: invokeinterface #64,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     424: astore        7
+     426: aload         7
+     428: invokeinterface #70,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     433: ifeq          476
+     436: aload         7
+     438: invokeinterface #76,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     443: checkcast     #121                // class java/lang/String
+     446: astore        8
+     448: aload_0
+     449: getfield      #22                 // Field overwritten:Ljava/util/Set;
+     452: aload         8
+     454: aload         5
+     456: getfield      #88                 // Field org/objectweb/asm/tree/MethodNode.name:Ljava/lang/String;
+     459: aload         5
+     461: getfield      #89                 // Field org/objectweb/asm/tree/MethodNode.desc:Ljava/lang/String;
+     464: invokestatic  #166                // Method net/vulkanmod/glredirect/GlRedirectRules.key:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+     467: invokeinterface #96,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     472: pop
+     473: goto          426
+     476: goto          310
+     479: return
+
+  public java.util.Set<java.lang.String> overwritten();
+    Code:
+       0: aload_0
+       1: getfield      #22                 // Field overwritten:Ljava/util/Set;
+       4: invokestatic  #170                // InterfaceMethod java/util/Set.copyOf:(Ljava/util/Collection;)Ljava/util/Set;
+       7: areturn
+
+  public java.util.Set<java.lang.String> coveredCallSites();
+    Code:
+       0: new           #19                 // class java/util/LinkedHashSet
+       3: dup
+       4: invokespecial #21                 // Method java/util/LinkedHashSet."<init>":()V
+       7: astore_1
+       8: aload_0
+       9: getfield      #16                 // Field declaredStatics:Ljava/util/Map;
+      12: invokeinterface #174,  1          // InterfaceMethod java/util/Map.entrySet:()Ljava/util/Set;
+      17: invokeinterface #178,  1          // InterfaceMethod java/util/Set.iterator:()Ljava/util/Iterator;
+      22: astore_2
+      23: aload_2
+      24: invokeinterface #70,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      29: ifeq          243
+      32: aload_2
+      33: invokeinterface #76,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      38: checkcast     #179                // class java/util/Map$Entry
+      41: astore_3
+      42: new           #57                 // class java/util/HashSet
+      45: dup
+      46: invokespecial #59                 // Method java/util/HashSet."<init>":()V
+      49: astore        4
+      51: aload_3
+      52: invokeinterface #181,  1          // InterfaceMethod java/util/Map$Entry.getKey:()Ljava/lang/Object;
+      57: checkcast     #121                // class java/lang/String
+      60: astore        5
+      62: aload         5
+      64: ifnull        240
+      67: aload_0
+      68: getfield      #16                 // Field declaredStatics:Ljava/util/Map;
+      71: aload         5
+      73: invokeinterface #184,  2          // InterfaceMethod java/util/Map.containsKey:(Ljava/lang/Object;)Z
+      78: ifeq          240
+      81: aload_0
+      82: getfield      #16                 // Field declaredStatics:Ljava/util/Map;
+      85: aload         5
+      87: invokeinterface #187,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      92: checkcast     #97                 // class java/util/Set
+      95: invokeinterface #178,  1          // InterfaceMethod java/util/Set.iterator:()Ljava/util/Iterator;
+     100: astore        6
+     102: aload         6
+     104: invokeinterface #70,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     109: ifeq          221
+     112: aload         6
+     114: invokeinterface #76,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     119: checkcast     #121                // class java/lang/String
+     122: astore        7
+     124: aload         4
+     126: aload         7
+     128: invokeinterface #96,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     133: ifne          139
+     136: goto          102
+     139: aload         7
+     141: bipush        40
+     143: invokevirtual #190                // Method java/lang/String.indexOf:(I)I
+     146: istore        8
+     148: aload         5
+     150: aload         7
+     152: iconst_0
+     153: iload         8
+     155: invokevirtual #194                // Method java/lang/String.substring:(II)Ljava/lang/String;
+     158: aload         7
+     160: iload         8
+     162: invokevirtual #198                // Method java/lang/String.substring:(I)Ljava/lang/String;
+     165: invokestatic  #166                // Method net/vulkanmod/glredirect/GlRedirectRules.key:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+     168: astore        9
+     170: aload_0
+     171: getfield      #22                 // Field overwritten:Ljava/util/Set;
+     174: aload         9
+     176: invokeinterface #201,  2          // InterfaceMethod java/util/Set.contains:(Ljava/lang/Object;)Z
+     181: ifeq          218
+     184: aload_1
+     185: aload_3
+     186: invokeinterface #181,  1          // InterfaceMethod java/util/Map$Entry.getKey:()Ljava/lang/Object;
+     191: checkcast     #121                // class java/lang/String
+     194: aload         7
+     196: iconst_0
+     197: iload         8
+     199: invokevirtual #194                // Method java/lang/String.substring:(II)Ljava/lang/String;
+     202: aload         7
+     204: iload         8
+     206: invokevirtual #198                // Method java/lang/String.substring:(I)Ljava/lang/String;
+     209: invokestatic  #166                // Method net/vulkanmod/glredirect/GlRedirectRules.key:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+     212: invokeinterface #96,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     217: pop
+     218: goto          102
+     221: aload_0
+     222: getfield      #10                 // Field superNames:Ljava/util/Map;
+     225: aload         5
+     227: invokeinterface #187,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+     232: checkcast     #121                // class java/lang/String
+     235: astore        5
+     237: goto          62
+     240: goto          23
+     243: aload_1
+     244: areturn
+
+  private static java.util.List<org.objectweb.asm.tree.AnnotationNode> annotations(java.util.List<org.objectweb.asm.tree.AnnotationNode>, java.util.List<org.objectweb.asm.tree.AnnotationNode>);
+    Code:
+       0: new           #102                // class java/util/ArrayList
+       3: dup
+       4: invokespecial #104                // Method java/util/ArrayList."<init>":()V
+       7: astore_2
+       8: aload_0
+       9: ifnull        20
+      12: aload_2
+      13: aload_0
+      14: invokeinterface #204,  2          // InterfaceMethod java/util/List.addAll:(Ljava/util/Collection;)Z
+      19: pop
+      20: aload_1
+      21: ifnull        32
+      24: aload_2
+      25: aload_1
+      26: invokeinterface #204,  2          // InterfaceMethod java/util/List.addAll:(Ljava/util/Collection;)Z
+      31: pop
+      32: aload_2
+      33: areturn
+
+  private static boolean lambda$addOwnMixin$0(java.lang.String);
+    Code:
+       0: aload_0
+       1: invokestatic  #42                 // Method net/vulkanmod/glredirect/GlRedirectRules.isGlOwner:(Ljava/lang/String;)Z
+       4: ifne          11
+       7: iconst_1
+       8: goto          12
+      11: iconst_0
+      12: ireturn
+}

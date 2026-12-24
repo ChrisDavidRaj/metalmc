@@ -1,0 +1,4 @@
+Compiled from "EarlyLoadingAnimation.java"
+interface net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Painter {
+  public abstract void paint(net.minecraftforge.fml.earlydisplay.SimpleBufferBuilder, net.minecraftforge.fml.earlydisplay.RenderElement$DisplayContext);
+}

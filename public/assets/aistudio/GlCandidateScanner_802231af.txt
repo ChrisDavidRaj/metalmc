@@ -1,0 +1,891 @@
+Compiled from "GlCandidateScanner.java"
+public final class net.vulkanmod.glredirect.GlCandidateScanner {
+  private static final java.lang.String MIXIN;
+
+  private static final java.lang.String MIXIN_PSEUDO_TARGETS;
+
+  private final net.vulkanmod.glredirect.GlRedirectRules rules;
+
+  private final net.vulkanmod.glredirect.GlCallRewriter rewriter;
+
+  private final java.util.List<java.lang.String> gsmSelectors;
+
+  private final java.util.List<java.lang.String> typeMarkers;
+
+  private static final int GL;
+
+  private static final int TYPE;
+
+  public net.vulkanmod.glredirect.GlCandidateScanner(net.vulkanmod.glredirect.GlRedirectRules);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokestatic  #1                  // InterfaceMethod java/util/List.of:()Ljava/util/List;
+       5: invokespecial #7                  // Method "<init>":(Lnet/vulkanmod/glredirect/GlRedirectRules;Ljava/util/Collection;)V
+       8: return
+
+  net.vulkanmod.glredirect.GlCandidateScanner(net.vulkanmod.glredirect.GlRedirectRules, java.util.Collection<java.lang.String>);
+    Code:
+       0: aload_0
+       1: invokespecial #13                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #18                 // Field rules:Lnet/vulkanmod/glredirect/GlRedirectRules;
+       9: aload_0
+      10: new           #22                 // class net/vulkanmod/glredirect/GlCallRewriter
+      13: dup
+      14: aload_1
+      15: invokespecial #24                 // Method net/vulkanmod/glredirect/GlCallRewriter."<init>":(Lnet/vulkanmod/glredirect/GlRedirectRules;)V
+      18: putfield      #27                 // Field rewriter:Lnet/vulkanmod/glredirect/GlCallRewriter;
+      21: aload_0
+      22: aload_1
+      23: invokevirtual #31                 // Method net/vulkanmod/glredirect/GlRedirectRules.glStateManagerNames:()Ljava/util/Set;
+      26: invokestatic  #37                 // InterfaceMethod java/util/List.copyOf:(Ljava/util/Collection;)Ljava/util/List;
+      29: putfield      #41                 // Field gsmSelectors:Ljava/util/List;
+      32: aload_0
+      33: aload_2
+      34: invokestatic  #37                 // InterfaceMethod java/util/List.copyOf:(Ljava/util/Collection;)Ljava/util/List;
+      37: putfield      #45                 // Field typeMarkers:Ljava/util/List;
+      40: return
+
+  public net.vulkanmod.glredirect.GlCandidateScanner$Result scan(java.nio.file.Path) throws java.io.IOException;
+    Code:
+       0: new           #48                 // class net/vulkanmod/glredirect/GlCandidateScanner$Collector
+       3: dup
+       4: aload_0
+       5: invokespecial #50                 // Method net/vulkanmod/glredirect/GlCandidateScanner$Collector."<init>":(Lnet/vulkanmod/glredirect/GlCandidateScanner;)V
+       8: astore_2
+       9: aload_1
+      10: iconst_0
+      11: anewarray     #53                 // class java/nio/file/FileVisitOption
+      14: invokestatic  #55                 // Method java/nio/file/Files.walk:(Ljava/nio/file/Path;[Ljava/nio/file/FileVisitOption;)Ljava/util/stream/Stream;
+      17: astore        4
+      19: aload         4
+      21: invokedynamic #61,  0             // InvokeDynamic #0:test:()Ljava/util/function/Predicate;
+      26: invokeinterface #65,  2           // InterfaceMethod java/util/stream/Stream.filter:(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;
+      31: invokeinterface #71,  1           // InterfaceMethod java/util/stream/Stream.toList:()Ljava/util/List;
+      36: astore_3
+      37: aload         4
+      39: ifnull        81
+      42: aload         4
+      44: invokeinterface #74,  1           // InterfaceMethod java/util/stream/Stream.close:()V
+      49: goto          81
+      52: astore        5
+      54: aload         4
+      56: ifnull        78
+      59: aload         4
+      61: invokeinterface #74,  1           // InterfaceMethod java/util/stream/Stream.close:()V
+      66: goto          78
+      69: astore        6
+      71: aload         5
+      73: aload         6
+      75: invokevirtual #79                 // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+      78: aload         5
+      80: athrow
+      81: aload_3
+      82: invokeinterface #83,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      87: astore        4
+      89: aload         4
+      91: invokeinterface #87,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      96: ifeq          168
+      99: aload         4
+     101: invokeinterface #93,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     106: checkcast     #97                 // class java/nio/file/Path
+     109: astore        5
+     111: aload_1
+     112: aload         5
+     114: invokeinterface #99,  2           // InterfaceMethod java/nio/file/Path.relativize:(Ljava/nio/file/Path;)Ljava/nio/file/Path;
+     119: invokeinterface #103,  1          // InterfaceMethod java/nio/file/Path.toString:()Ljava/lang/String;
+     124: bipush        92
+     126: bipush        47
+     128: invokevirtual #107                // Method java/lang/String.replace:(CC)Ljava/lang/String;
+     131: astore        6
+     133: aload         6
+     135: ldc           #113                // String META-INF/
+     137: invokevirtual #115                // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+     140: ifne          89
+     143: aload         6
+     145: ldc           #119                // String module-info.class
+     147: invokevirtual #121                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+     150: ifeq          156
+     153: goto          89
+     156: aload_2
+     157: aload         5
+     159: invokestatic  #124                // Method java/nio/file/Files.readAllBytes:(Ljava/nio/file/Path;)[B
+     162: invokevirtual #128                // Method net/vulkanmod/glredirect/GlCandidateScanner$Collector.add:([B)V
+     165: goto          89
+     168: aload_2
+     169: invokevirtual #132                // Method net/vulkanmod/glredirect/GlCandidateScanner$Collector.result:()Lnet/vulkanmod/glredirect/GlCandidateScanner$Result;
+     172: areturn
+    Exception table:
+       from    to  target type
+          19    37    52   Class java/lang/Throwable
+          59    66    69   Class java/lang/Throwable
+
+  public net.vulkanmod.glredirect.GlCandidateScanner$Result scanJar(java.nio.file.Path, java.util.function.BiPredicate<java.lang.String, java.lang.String>) throws java.io.IOException;
+    Code:
+       0: new           #136                // class net/vulkanmod/glredirect/GlCandidateScanner$PathFilterCheck
+       3: dup
+       4: aload_1
+       5: aload_2
+       6: invokespecial #138                // Method net/vulkanmod/glredirect/GlCandidateScanner$PathFilterCheck."<init>":(Ljava/nio/file/Path;Ljava/util/function/BiPredicate;)V
+       9: astore_3
+      10: new           #48                 // class net/vulkanmod/glredirect/GlCandidateScanner$Collector
+      13: dup
+      14: aload_0
+      15: invokespecial #50                 // Method net/vulkanmod/glredirect/GlCandidateScanner$Collector."<init>":(Lnet/vulkanmod/glredirect/GlCandidateScanner;)V
+      18: astore        4
+      20: new           #141                // class java/util/zip/ZipFile
+      23: dup
+      24: aload_1
+      25: invokeinterface #143,  1          // InterfaceMethod java/nio/file/Path.toFile:()Ljava/io/File;
+      30: invokespecial #147                // Method java/util/zip/ZipFile."<init>":(Ljava/io/File;)V
+      33: astore        5
+      35: aload         5
+      37: invokevirtual #150                // Method java/util/zip/ZipFile.stream:()Ljava/util/stream/Stream;
+      40: invokeinterface #71,  1           // InterfaceMethod java/util/stream/Stream.toList:()Ljava/util/List;
+      45: astore        6
+      47: aload         6
+      49: invokeinterface #83,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      54: astore        7
+      56: aload         7
+      58: invokeinterface #87,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      63: ifeq          103
+      66: aload         7
+      68: invokeinterface #93,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      73: checkcast     #154                // class java/util/zip/ZipEntry
+      76: astore        8
+      78: aload         8
+      80: invokevirtual #156                // Method java/util/zip/ZipEntry.getName:()Ljava/lang/String;
+      83: invokestatic  #159                // Method isPlainEntryName:(Ljava/lang/String;)Z
+      86: ifne          100
+      89: aconst_null
+      90: astore        9
+      92: aload         5
+      94: invokevirtual #162                // Method java/util/zip/ZipFile.close:()V
+      97: aload         9
+      99: areturn
+     100: goto          56
+     103: aload         6
+     105: invokeinterface #83,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     110: astore        7
+     112: aload         7
+     114: invokeinterface #87,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     119: ifeq          208
+     122: aload         7
+     124: invokeinterface #93,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     129: checkcast     #154                // class java/util/zip/ZipEntry
+     132: astore        8
+     134: aload         8
+     136: aload_3
+     137: invokestatic  #163                // Method isScannedEntry:(Ljava/util/zip/ZipEntry;Lnet/vulkanmod/glredirect/GlCandidateScanner$PathFilterCheck;)Z
+     140: ifne          146
+     143: goto          112
+     146: aload         5
+     148: aload         8
+     150: invokevirtual #167                // Method java/util/zip/ZipFile.getInputStream:(Ljava/util/zip/ZipEntry;)Ljava/io/InputStream;
+     153: astore        9
+     155: aload         4
+     157: aload         9
+     159: invokevirtual #171                // Method java/io/InputStream.readAllBytes:()[B
+     162: invokevirtual #128                // Method net/vulkanmod/glredirect/GlCandidateScanner$Collector.add:([B)V
+     165: aload         9
+     167: ifnull        205
+     170: aload         9
+     172: invokevirtual #176                // Method java/io/InputStream.close:()V
+     175: goto          205
+     178: astore        10
+     180: aload         9
+     182: ifnull        202
+     185: aload         9
+     187: invokevirtual #176                // Method java/io/InputStream.close:()V
+     190: goto          202
+     193: astore        11
+     195: aload         10
+     197: aload         11
+     199: invokevirtual #79                 // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     202: aload         10
+     204: athrow
+     205: goto          112
+     208: aload         5
+     210: invokevirtual #162                // Method java/util/zip/ZipFile.close:()V
+     213: goto          238
+     216: astore        6
+     218: aload         5
+     220: invokevirtual #162                // Method java/util/zip/ZipFile.close:()V
+     223: goto          235
+     226: astore        7
+     228: aload         6
+     230: aload         7
+     232: invokevirtual #79                 // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     235: aload         6
+     237: athrow
+     238: aload         4
+     240: invokevirtual #132                // Method net/vulkanmod/glredirect/GlCandidateScanner$Collector.result:()Lnet/vulkanmod/glredirect/GlCandidateScanner$Result;
+     243: areturn
+    Exception table:
+       from    to  target type
+         155   165   178   Class java/lang/Throwable
+         185   190   193   Class java/lang/Throwable
+          35    92   216   Class java/lang/Throwable
+         100   208   216   Class java/lang/Throwable
+         218   223   226   Class java/lang/Throwable
+
+  public net.vulkanmod.glredirect.GlCandidateScanner$Result scanNestedJar(java.nio.file.Path, java.util.function.BiPredicate<java.lang.String, java.lang.String>) throws java.io.IOException;
+    Code:
+       0: new           #136                // class net/vulkanmod/glredirect/GlCandidateScanner$PathFilterCheck
+       3: dup
+       4: aload_1
+       5: aload_2
+       6: invokespecial #138                // Method net/vulkanmod/glredirect/GlCandidateScanner$PathFilterCheck."<init>":(Ljava/nio/file/Path;Ljava/util/function/BiPredicate;)V
+       9: astore_3
+      10: new           #48                 // class net/vulkanmod/glredirect/GlCandidateScanner$Collector
+      13: dup
+      14: aload_0
+      15: invokespecial #50                 // Method net/vulkanmod/glredirect/GlCandidateScanner$Collector."<init>":(Lnet/vulkanmod/glredirect/GlCandidateScanner;)V
+      18: astore        4
+      20: new           #177                // class java/util/HashSet
+      23: dup
+      24: invokespecial #179                // Method java/util/HashSet."<init>":()V
+      27: astore        5
+      29: aload_1
+      30: iconst_0
+      31: anewarray     #180                // class java/nio/file/OpenOption
+      34: invokestatic  #182                // Method java/nio/file/Files.newInputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/InputStream;
+      37: astore        6
+      39: new           #186                // class java/util/zip/ZipInputStream
+      42: dup
+      43: aload         6
+      45: invokespecial #188                // Method java/util/zip/ZipInputStream."<init>":(Ljava/io/InputStream;)V
+      48: astore        7
+      50: aload         7
+      52: invokevirtual #191                // Method java/util/zip/ZipInputStream.getNextEntry:()Ljava/util/zip/ZipEntry;
+      55: dup
+      56: astore        8
+      58: ifnull        130
+      61: aload         8
+      63: invokevirtual #156                // Method java/util/zip/ZipEntry.getName:()Ljava/lang/String;
+      66: invokestatic  #159                // Method isPlainEntryName:(Ljava/lang/String;)Z
+      69: ifeq          87
+      72: aload         5
+      74: aload         8
+      76: invokevirtual #156                // Method java/util/zip/ZipEntry.getName:()Ljava/lang/String;
+      79: invokeinterface #195,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+      84: ifne          108
+      87: aconst_null
+      88: astore        9
+      90: aload         7
+      92: invokevirtual #200                // Method java/util/zip/ZipInputStream.close:()V
+      95: aload         6
+      97: ifnull        105
+     100: aload         6
+     102: invokevirtual #176                // Method java/io/InputStream.close:()V
+     105: aload         9
+     107: areturn
+     108: aload         8
+     110: aload_3
+     111: invokestatic  #163                // Method isScannedEntry:(Ljava/util/zip/ZipEntry;Lnet/vulkanmod/glredirect/GlCandidateScanner$PathFilterCheck;)Z
+     114: ifeq          50
+     117: aload         4
+     119: aload         7
+     121: invokevirtual #201                // Method java/util/zip/ZipInputStream.readAllBytes:()[B
+     124: invokevirtual #128                // Method net/vulkanmod/glredirect/GlCandidateScanner$Collector.add:([B)V
+     127: goto          50
+     130: aload         7
+     132: invokevirtual #200                // Method java/util/zip/ZipInputStream.close:()V
+     135: goto          160
+     138: astore        8
+     140: aload         7
+     142: invokevirtual #200                // Method java/util/zip/ZipInputStream.close:()V
+     145: goto          157
+     148: astore        9
+     150: aload         8
+     152: aload         9
+     154: invokevirtual #79                 // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     157: aload         8
+     159: athrow
+     160: aload         6
+     162: ifnull        200
+     165: aload         6
+     167: invokevirtual #176                // Method java/io/InputStream.close:()V
+     170: goto          200
+     173: astore        7
+     175: aload         6
+     177: ifnull        197
+     180: aload         6
+     182: invokevirtual #176                // Method java/io/InputStream.close:()V
+     185: goto          197
+     188: astore        8
+     190: aload         7
+     192: aload         8
+     194: invokevirtual #79                 // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     197: aload         7
+     199: athrow
+     200: goto          207
+     203: astore        6
+     205: aconst_null
+     206: areturn
+     207: aload         4
+     209: invokevirtual #132                // Method net/vulkanmod/glredirect/GlCandidateScanner$Collector.result:()Lnet/vulkanmod/glredirect/GlCandidateScanner$Result;
+     212: areturn
+    Exception table:
+       from    to  target type
+          50    90   138   Class java/lang/Throwable
+         108   130   138   Class java/lang/Throwable
+         140   145   148   Class java/lang/Throwable
+          39    95   173   Class java/lang/Throwable
+         108   160   173   Class java/lang/Throwable
+         180   185   188   Class java/lang/Throwable
+          29   105   203   Class java/util/zip/ZipException
+         108   200   203   Class java/util/zip/ZipException
+
+  private static boolean isScannedEntry(java.util.zip.ZipEntry, net.vulkanmod.glredirect.GlCandidateScanner$PathFilterCheck);
+    Code:
+       0: aload_0
+       1: invokevirtual #156                // Method java/util/zip/ZipEntry.getName:()Ljava/lang/String;
+       4: astore_2
+       5: aload_0
+       6: invokevirtual #204                // Method java/util/zip/ZipEntry.isDirectory:()Z
+       9: ifne          21
+      12: aload_2
+      13: ldc           #207                // String .class
+      15: invokevirtual #121                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+      18: ifne          23
+      21: iconst_0
+      22: ireturn
+      23: aload_2
+      24: ldc           #113                // String META-INF/
+      26: invokevirtual #115                // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+      29: ifne          41
+      32: aload_2
+      33: ldc           #119                // String module-info.class
+      35: invokevirtual #121                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+      38: ifeq          43
+      41: iconst_0
+      42: ireturn
+      43: aload_1
+      44: aload_2
+      45: invokevirtual #209                // Method net/vulkanmod/glredirect/GlCandidateScanner$PathFilterCheck.test:(Ljava/lang/String;)Z
+      48: ireturn
+
+  static java.util.List<java.lang.String> listJarClasses(java.nio.file.Path, java.util.function.BiPredicate<java.lang.String, java.lang.String>) throws java.io.IOException;
+    Code:
+       0: new           #136                // class net/vulkanmod/glredirect/GlCandidateScanner$PathFilterCheck
+       3: dup
+       4: aload_0
+       5: aload_1
+       6: invokespecial #138                // Method net/vulkanmod/glredirect/GlCandidateScanner$PathFilterCheck."<init>":(Ljava/nio/file/Path;Ljava/util/function/BiPredicate;)V
+       9: astore_2
+      10: new           #211                // class java/util/ArrayList
+      13: dup
+      14: invokespecial #213                // Method java/util/ArrayList."<init>":()V
+      17: astore_3
+      18: new           #141                // class java/util/zip/ZipFile
+      21: dup
+      22: aload_0
+      23: invokeinterface #143,  1          // InterfaceMethod java/nio/file/Path.toFile:()Ljava/io/File;
+      28: invokespecial #147                // Method java/util/zip/ZipFile."<init>":(Ljava/io/File;)V
+      31: astore        4
+      33: aload         4
+      35: invokevirtual #150                // Method java/util/zip/ZipFile.stream:()Ljava/util/stream/Stream;
+      38: invokeinterface #71,  1           // InterfaceMethod java/util/stream/Stream.toList:()Ljava/util/List;
+      43: invokeinterface #83,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      48: astore        5
+      50: aload         5
+      52: invokeinterface #87,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      57: ifeq          141
+      60: aload         5
+      62: invokeinterface #93,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      67: checkcast     #154                // class java/util/zip/ZipEntry
+      70: astore        6
+      72: aload         6
+      74: invokevirtual #156                // Method java/util/zip/ZipEntry.getName:()Ljava/lang/String;
+      77: astore        7
+      79: aload         6
+      81: invokevirtual #204                // Method java/util/zip/ZipEntry.isDirectory:()Z
+      84: ifne          138
+      87: aload         7
+      89: ldc           #207                // String .class
+      91: invokevirtual #121                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+      94: ifeq          138
+      97: aload         7
+      99: invokestatic  #159                // Method isPlainEntryName:(Ljava/lang/String;)Z
+     102: ifeq          138
+     105: aload_2
+     106: aload         7
+     108: invokevirtual #209                // Method net/vulkanmod/glredirect/GlCandidateScanner$PathFilterCheck.test:(Ljava/lang/String;)Z
+     111: ifeq          138
+     114: aload_3
+     115: aload         7
+     117: iconst_0
+     118: aload         7
+     120: invokevirtual #214                // Method java/lang/String.length:()I
+     123: ldc           #207                // String .class
+     125: invokevirtual #214                // Method java/lang/String.length:()I
+     128: isub
+     129: invokevirtual #218                // Method java/lang/String.substring:(II)Ljava/lang/String;
+     132: invokeinterface #222,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     137: pop
+     138: goto          50
+     141: aload         4
+     143: invokevirtual #162                // Method java/util/zip/ZipFile.close:()V
+     146: goto          171
+     149: astore        5
+     151: aload         4
+     153: invokevirtual #162                // Method java/util/zip/ZipFile.close:()V
+     156: goto          168
+     159: astore        6
+     161: aload         5
+     163: aload         6
+     165: invokevirtual #79                 // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     168: aload         5
+     170: athrow
+     171: aload_3
+     172: areturn
+    Exception table:
+       from    to  target type
+          33   141   149   Class java/lang/Throwable
+         151   156   159   Class java/lang/Throwable
+
+  static boolean isPlainEntryName(java.lang.String);
+    Code:
+       0: aload_0
+       1: invokevirtual #223                // Method java/lang/String.isEmpty:()Z
+       4: ifne          35
+       7: aload_0
+       8: iconst_0
+       9: invokevirtual #226                // Method java/lang/String.charAt:(I)C
+      12: bipush        47
+      14: if_icmpeq     35
+      17: aload_0
+      18: bipush        92
+      20: invokevirtual #230                // Method java/lang/String.indexOf:(I)I
+      23: ifge          35
+      26: aload_0
+      27: ldc           #234                // String //
+      29: invokevirtual #236                // Method java/lang/String.contains:(Ljava/lang/CharSequence;)Z
+      32: ifeq          37
+      35: iconst_0
+      36: ireturn
+      37: aload_0
+      38: ldc           #240                // String /
+      40: invokevirtual #242                // Method java/lang/String.split:(Ljava/lang/String;)[Ljava/lang/String;
+      43: astore_1
+      44: aload_1
+      45: arraylength
+      46: istore_2
+      47: iconst_0
+      48: istore_3
+      49: iload_3
+      50: iload_2
+      51: if_icmpge     87
+      54: aload_1
+      55: iload_3
+      56: aaload
+      57: astore        4
+      59: aload         4
+      61: ldc           #246                // String .
+      63: invokevirtual #248                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      66: ifne          79
+      69: aload         4
+      71: ldc           #251                // String ..
+      73: invokevirtual #248                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      76: ifeq          81
+      79: iconst_0
+      80: ireturn
+      81: iinc          3, 1
+      84: goto          49
+      87: iconst_1
+      88: ireturn
+
+  public void scanClass(byte[], java.util.Set<java.lang.String>, java.util.Map<java.lang.String, java.lang.String>, java.util.Map<java.lang.String, java.lang.String>);
+    Code:
+       0: new           #48                 // class net/vulkanmod/glredirect/GlCandidateScanner$Collector
+       3: dup
+       4: aload_0
+       5: invokespecial #50                 // Method net/vulkanmod/glredirect/GlCandidateScanner$Collector."<init>":(Lnet/vulkanmod/glredirect/GlCandidateScanner;)V
+       8: astore        5
+      10: aload_0
+      11: aload_1
+      12: aload         5
+      14: invokevirtual #253                // Method scanClass:([BLnet/vulkanmod/glredirect/GlCandidateScanner$Collector;)V
+      17: aload_2
+      18: aload         5
+      20: getfield      #257                // Field net/vulkanmod/glredirect/GlCandidateScanner$Collector.candidates:Ljava/util/Set;
+      23: invokeinterface #261,  2          // InterfaceMethod java/util/Set.addAll:(Ljava/util/Collection;)Z
+      28: pop
+      29: aload         5
+      31: getfield      #265                // Field net/vulkanmod/glredirect/GlCandidateScanner$Collector.mixinExcluded:Ljava/util/Map;
+      34: aload_3
+      35: dup
+      36: invokestatic  #269                // Method java/util/Objects.requireNonNull:(Ljava/lang/Object;)Ljava/lang/Object;
+      39: pop
+      40: invokedynamic #275,  0            // InvokeDynamic #1:accept:(Ljava/util/Map;)Ljava/util/function/BiConsumer;
+      45: invokeinterface #279,  2          // InterfaceMethod java/util/Map.forEach:(Ljava/util/function/BiConsumer;)V
+      50: aload         4
+      52: aload         5
+      54: getfield      #285                // Field net/vulkanmod/glredirect/GlCandidateScanner$Collector.excluded:Ljava/util/Map;
+      57: invokeinterface #288,  2          // InterfaceMethod java/util/Map.putAll:(Ljava/util/Map;)V
+      62: return
+
+  private void scanClass(byte[], net.vulkanmod.glredirect.GlCandidateScanner$Collector);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #292                // Method constantHits:([B)I
+       5: istore_3
+       6: iload_3
+       7: iconst_1
+       8: iand
+       9: ifeq          16
+      12: iconst_1
+      13: goto          17
+      16: iconst_0
+      17: istore        4
+      19: iload_3
+      20: iconst_2
+      21: iand
+      22: ifeq          29
+      25: iconst_1
+      26: goto          30
+      29: iconst_0
+      30: istore        5
+      32: iload         4
+      34: ifne          43
+      37: iload         5
+      39: ifne          43
+      42: return
+      43: new           #296                // class org/objectweb/asm/tree/ClassNode
+      46: dup
+      47: invokespecial #298                // Method org/objectweb/asm/tree/ClassNode."<init>":()V
+      50: astore        6
+      52: new           #299                // class org/objectweb/asm/ClassReader
+      55: dup
+      56: aload_1
+      57: invokespecial #301                // Method org/objectweb/asm/ClassReader."<init>":([B)V
+      60: aload         6
+      62: iload         4
+      64: ifeq          72
+      67: bipush        6
+      69: goto          74
+      72: bipush        7
+      74: invokevirtual #303                // Method org/objectweb/asm/ClassReader.accept:(Lorg/objectweb/asm/ClassVisitor;I)V
+      77: aload         6
+      79: getfield      #306                // Field org/objectweb/asm/tree/ClassNode.name:Ljava/lang/String;
+      82: bipush        47
+      84: bipush        46
+      86: invokevirtual #107                // Method java/lang/String.replace:(CC)Ljava/lang/String;
+      89: astore        7
+      91: aload         6
+      93: invokestatic  #310                // Method mixinAnnotation:(Lorg/objectweb/asm/tree/ClassNode;)Lorg/objectweb/asm/tree/AnnotationNode;
+      96: astore        8
+      98: aload         8
+     100: ifnull        160
+     103: iload         4
+     105: ifeq          159
+     108: aload         8
+     110: invokestatic  #314                // Method mixinTargets:(Lorg/objectweb/asm/tree/AnnotationNode;)Ljava/util/List;
+     113: invokeinterface #83,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     118: astore        9
+     120: aload         9
+     122: invokeinterface #87,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     127: ifeq          159
+     130: aload         9
+     132: invokeinterface #93,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     137: checkcast     #108                // class java/lang/String
+     140: astore        10
+     142: aload_2
+     143: getfield      #265                // Field net/vulkanmod/glredirect/GlCandidateScanner$Collector.mixinExcluded:Ljava/util/Map;
+     146: aload         10
+     148: aload         7
+     150: invokeinterface #318,  3          // InterfaceMethod java/util/Map.putIfAbsent:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+     155: pop
+     156: goto          120
+     159: return
+     160: aload_0
+     161: getfield      #18                 // Field rules:Lnet/vulkanmod/glredirect/GlRedirectRules;
+     164: aload         7
+     166: invokevirtual #322                // Method net/vulkanmod/glredirect/GlRedirectRules.exclusionFor:(Ljava/lang/String;)Lnet/vulkanmod/glredirect/GlRedirectRules$Exclusion;
+     169: astore        9
+     171: aload         9
+     173: ifnull        194
+     176: aload_2
+     177: getfield      #285                // Field net/vulkanmod/glredirect/GlCandidateScanner$Collector.excluded:Ljava/util/Map;
+     180: aload         7
+     182: aload         9
+     184: invokevirtual #326                // Method net/vulkanmod/glredirect/GlRedirectRules$Exclusion.id:()Ljava/lang/String;
+     187: invokeinterface #331,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+     192: pop
+     193: return
+     194: iload         5
+     196: ifeq          211
+     199: aload_2
+     200: getfield      #334                // Field net/vulkanmod/glredirect/GlCandidateScanner$Collector.typeCandidates:Ljava/util/Set;
+     203: aload         7
+     205: invokeinterface #195,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     210: pop
+     211: iload         4
+     213: ifne          217
+     216: return
+     217: aload_0
+     218: getfield      #27                 // Field rewriter:Lnet/vulkanmod/glredirect/GlCallRewriter;
+     221: aload         6
+     223: invokevirtual #337                // Method net/vulkanmod/glredirect/GlCallRewriter.rewrite:(Lorg/objectweb/asm/tree/ClassNode;)Lnet/vulkanmod/glredirect/GlCallRewriter$Result;
+     226: astore        10
+     228: getstatic     #341                // Field net/vulkanmod/glredirect/GlCandidateScanner$1.$SwitchMap$net$vulkanmod$glredirect$GlCallRewriter$Outcome:[I
+     231: aload         10
+     233: invokevirtual #347                // Method net/vulkanmod/glredirect/GlCallRewriter$Result.outcome:()Lnet/vulkanmod/glredirect/GlCallRewriter$Outcome;
+     236: invokevirtual #353                // Method net/vulkanmod/glredirect/GlCallRewriter$Outcome.ordinal:()I
+     239: iaload
+     240: tableswitch   { // 1 to 3
+                     1: 268
+                     2: 283
+                     3: 320
+               default: 320
+          }
+     268: aload_2
+     269: getfield      #257                // Field net/vulkanmod/glredirect/GlCandidateScanner$Collector.candidates:Ljava/util/Set;
+     272: aload         7
+     274: invokeinterface #195,  2          // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+     279: pop
+     280: goto          320
+     283: aload_2
+     284: getfield      #358                // Field net/vulkanmod/glredirect/GlCandidateScanner$Collector.incomplete:Ljava/util/List;
+     287: new           #361                // class net/vulkanmod/glredirect/GlCandidateScanner$Incomplete
+     290: dup
+     291: aload         7
+     293: aload         10
+     295: invokevirtual #363                // Method net/vulkanmod/glredirect/GlCallRewriter$Result.unmapped:()I
+     298: aload         10
+     300: invokevirtual #366                // Method net/vulkanmod/glredirect/GlCallRewriter$Result.unsupported:()I
+     303: aload         10
+     305: invokevirtual #369                // Method net/vulkanmod/glredirect/GlCallRewriter$Result.missing:()Ljava/util/List;
+     308: invokespecial #372                // Method net/vulkanmod/glredirect/GlCandidateScanner$Incomplete."<init>":(Ljava/lang/String;IILjava/util/List;)V
+     311: invokeinterface #222,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     316: pop
+     317: goto          320
+     320: return
+
+  boolean referencesGl(byte[]);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #292                // Method constantHits:([B)I
+       5: iconst_1
+       6: iand
+       7: ifeq          14
+      10: iconst_1
+      11: goto          15
+      14: iconst_0
+      15: ireturn
+
+  private int constantHits(byte[]);
+    Code:
+       0: new           #108                // class java/lang/String
+       3: dup
+       4: aload_1
+       5: getstatic     #375                // Field java/nio/charset/StandardCharsets.ISO_8859_1:Ljava/nio/charset/Charset;
+       8: invokespecial #381                // Method java/lang/String."<init>":([BLjava/nio/charset/Charset;)V
+      11: astore_2
+      12: iconst_0
+      13: istore_3
+      14: aload_2
+      15: ldc_w         #384                // String org/lwjgl/opengl/
+      18: invokevirtual #236                // Method java/lang/String.contains:(Ljava/lang/CharSequence;)Z
+      21: ifeq          31
+      24: iload_3
+      25: iconst_1
+      26: ior
+      27: istore_3
+      28: goto          93
+      31: aload_2
+      32: ldc_w         #386                // String com/mojang/blaze3d/platform/GlStateManager
+      35: invokevirtual #236                // Method java/lang/String.contains:(Ljava/lang/CharSequence;)Z
+      38: ifeq          93
+      41: aload_0
+      42: getfield      #41                 // Field gsmSelectors:Ljava/util/List;
+      45: invokeinterface #83,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      50: astore        4
+      52: aload         4
+      54: invokeinterface #87,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      59: ifeq          93
+      62: aload         4
+      64: invokeinterface #93,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      69: checkcast     #108                // class java/lang/String
+      72: astore        5
+      74: aload_2
+      75: aload         5
+      77: invokevirtual #236                // Method java/lang/String.contains:(Ljava/lang/CharSequence;)Z
+      80: ifeq          90
+      83: iload_3
+      84: iconst_1
+      85: ior
+      86: istore_3
+      87: goto          93
+      90: goto          52
+      93: aload_0
+      94: getfield      #45                 // Field typeMarkers:Ljava/util/List;
+      97: invokeinterface #83,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     102: astore        4
+     104: aload         4
+     106: invokeinterface #87,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+     111: ifeq          145
+     114: aload         4
+     116: invokeinterface #93,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     121: checkcast     #108                // class java/lang/String
+     124: astore        5
+     126: aload_2
+     127: aload         5
+     129: invokevirtual #236                // Method java/lang/String.contains:(Ljava/lang/CharSequence;)Z
+     132: ifeq          142
+     135: iload_3
+     136: iconst_2
+     137: ior
+     138: istore_3
+     139: goto          145
+     142: goto          104
+     145: iload_3
+     146: ireturn
+
+  static org.objectweb.asm.tree.AnnotationNode mixinAnnotation(org.objectweb.asm.tree.ClassNode);
+    Code:
+       0: aload_0
+       1: getfield      #388                // Field org/objectweb/asm/tree/ClassNode.invisibleAnnotations:Ljava/util/List;
+       4: ifnonnull     13
+       7: invokestatic  #1                  // InterfaceMethod java/util/List.of:()Ljava/util/List;
+      10: goto          17
+      13: aload_0
+      14: getfield      #388                // Field org/objectweb/asm/tree/ClassNode.invisibleAnnotations:Ljava/util/List;
+      17: aload_0
+      18: getfield      #391                // Field org/objectweb/asm/tree/ClassNode.visibleAnnotations:Ljava/util/List;
+      21: ifnonnull     30
+      24: invokestatic  #1                  // InterfaceMethod java/util/List.of:()Ljava/util/List;
+      27: goto          34
+      30: aload_0
+      31: getfield      #391                // Field org/objectweb/asm/tree/ClassNode.visibleAnnotations:Ljava/util/List;
+      34: invokestatic  #394                // InterfaceMethod java/util/List.of:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;
+      37: invokeinterface #83,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      42: astore_1
+      43: aload_1
+      44: invokeinterface #87,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      49: ifeq          112
+      52: aload_1
+      53: invokeinterface #93,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      58: checkcast     #2                  // class java/util/List
+      61: astore_2
+      62: aload_2
+      63: invokeinterface #83,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      68: astore_3
+      69: aload_3
+      70: invokeinterface #87,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      75: ifeq          109
+      78: aload_3
+      79: invokeinterface #93,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      84: checkcast     #397                // class org/objectweb/asm/tree/AnnotationNode
+      87: astore        4
+      89: ldc_w         #399                // String Lorg/spongepowered/asm/mixin/Mixin;
+      92: aload         4
+      94: getfield      #401                // Field org/objectweb/asm/tree/AnnotationNode.desc:Ljava/lang/String;
+      97: invokevirtual #248                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     100: ifeq          106
+     103: aload         4
+     105: areturn
+     106: goto          69
+     109: goto          43
+     112: aconst_null
+     113: areturn
+
+  private static java.util.List<java.lang.String> mixinTargets(org.objectweb.asm.tree.AnnotationNode);
+    Code:
+       0: new           #211                // class java/util/ArrayList
+       3: dup
+       4: invokespecial #213                // Method java/util/ArrayList."<init>":()V
+       7: astore_1
+       8: aload_0
+       9: getfield      #404                // Field org/objectweb/asm/tree/AnnotationNode.values:Ljava/util/List;
+      12: ifnonnull     17
+      15: aload_1
+      16: areturn
+      17: iconst_0
+      18: istore_2
+      19: iload_2
+      20: iconst_1
+      21: iadd
+      22: aload_0
+      23: getfield      #404                // Field org/objectweb/asm/tree/AnnotationNode.values:Ljava/util/List;
+      26: invokeinterface #407,  1          // InterfaceMethod java/util/List.size:()I
+      31: if_icmpge     192
+      34: aload_0
+      35: getfield      #404                // Field org/objectweb/asm/tree/AnnotationNode.values:Ljava/util/List;
+      38: iload_2
+      39: invokeinterface #410,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      44: astore_3
+      45: aload_0
+      46: getfield      #404                // Field org/objectweb/asm/tree/AnnotationNode.values:Ljava/util/List;
+      49: iload_2
+      50: iconst_1
+      51: iadd
+      52: invokeinterface #410,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      57: astore        4
+      59: aload         4
+      61: instanceof    #2                  // class java/util/List
+      64: ifeq          186
+      67: aload         4
+      69: checkcast     #2                  // class java/util/List
+      72: astore        5
+      74: aload         5
+      76: invokeinterface #83,  1           // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      81: astore        6
+      83: aload         6
+      85: invokeinterface #87,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      90: ifeq          186
+      93: aload         6
+      95: invokeinterface #93,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     100: astore        7
+     102: ldc_w         #414                // String value
+     105: aload_3
+     106: invokevirtual #248                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     109: ifeq          142
+     112: aload         7
+     114: instanceof    #416                // class org/objectweb/asm/Type
+     117: ifeq          142
+     120: aload         7
+     122: checkcast     #416                // class org/objectweb/asm/Type
+     125: astore        8
+     127: aload_1
+     128: aload         8
+     130: invokevirtual #418                // Method org/objectweb/asm/Type.getClassName:()Ljava/lang/String;
+     133: invokeinterface #222,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     138: pop
+     139: goto          183
+     142: ldc_w         #421                // String targets
+     145: aload_3
+     146: invokevirtual #248                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     149: ifeq          183
+     152: aload         7
+     154: instanceof    #108                // class java/lang/String
+     157: ifeq          183
+     160: aload         7
+     162: checkcast     #108                // class java/lang/String
+     165: astore        9
+     167: aload_1
+     168: aload         9
+     170: bipush        47
+     172: bipush        46
+     174: invokevirtual #107                // Method java/lang/String.replace:(CC)Ljava/lang/String;
+     177: invokeinterface #222,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     182: pop
+     183: goto          83
+     186: iinc          2, 2
+     189: goto          19
+     192: aload_1
+     193: areturn
+
+  private static boolean lambda$scan$0(java.nio.file.Path);
+    Code:
+       0: aload_0
+       1: invokeinterface #103,  1          // InterfaceMethod java/nio/file/Path.toString:()Ljava/lang/String;
+       6: ldc           #207                // String .class
+       8: invokevirtual #121                // Method java/lang/String.endsWith:(Ljava/lang/String;)Z
+      11: ireturn
+}

@@ -1,0 +1,81 @@
+Compiled from "MigrationRules.java"
+final class net.vulkanmod.glredirect.MigrationRules$Member extends java.lang.Record {
+  private final java.lang.String owner;
+
+  private final java.lang.String name;
+
+  private final java.lang.String desc;
+
+  net.vulkanmod.glredirect.MigrationRules$Member(java.lang.String, java.lang.String, java.lang.String);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+       4: aload_2
+       5: ldc           #7                  // String [\\w$]+
+       7: invokevirtual #9                  // Method java/lang/String.matches:(Ljava/lang/String;)Z
+      10: ifeq          39
+      13: getstatic     #15                 // Field net/vulkanmod/glredirect/MigrationRules.FIELD:Ljava/util/regex/Pattern;
+      16: aload_3
+      17: invokevirtual #21                 // Method java/util/regex/Pattern.matcher:(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
+      20: invokevirtual #27                 // Method java/util/regex/Matcher.matches:()Z
+      23: ifne          54
+      26: getstatic     #32                 // Field net/vulkanmod/glredirect/MigrationRules.METHOD:Ljava/util/regex/Pattern;
+      29: aload_3
+      30: invokevirtual #21                 // Method java/util/regex/Pattern.matcher:(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
+      33: invokevirtual #27                 // Method java/util/regex/Matcher.matches:()Z
+      36: ifne          54
+      39: new           #35                 // class java/lang/IllegalArgumentException
+      42: dup
+      43: aload_2
+      44: aload_3
+      45: invokedynamic #37,  0             // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      50: invokespecial #41                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      53: athrow
+      54: aload_0
+      55: aload_1
+      56: putfield      #44                 // Field owner:Ljava/lang/String;
+      59: aload_0
+      60: aload_2
+      61: putfield      #50                 // Field name:Ljava/lang/String;
+      64: aload_0
+      65: aload_3
+      66: putfield      #53                 // Field desc:Ljava/lang/String;
+      69: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #56,  0             // InvokeDynamic #1:toString:(Lnet/vulkanmod/glredirect/MigrationRules$Member;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #60,  0             // InvokeDynamic #1:hashCode:(Lnet/vulkanmod/glredirect/MigrationRules$Member;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #64,  0             // InvokeDynamic #1:equals:(Lnet/vulkanmod/glredirect/MigrationRules$Member;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public java.lang.String owner();
+    Code:
+       0: aload_0
+       1: getfield      #44                 // Field owner:Ljava/lang/String;
+       4: areturn
+
+  public java.lang.String name();
+    Code:
+       0: aload_0
+       1: getfield      #50                 // Field name:Ljava/lang/String;
+       4: areturn
+
+  public java.lang.String desc();
+    Code:
+       0: aload_0
+       1: getfield      #53                 // Field desc:Ljava/lang/String;
+       4: areturn
+}

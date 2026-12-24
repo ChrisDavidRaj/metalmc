@@ -1,0 +1,71 @@
+Compiled from "GlCandidateScanner.java"
+public final class net.vulkanmod.glredirect.GlCandidateScanner$Incomplete extends java.lang.Record {
+  private final java.lang.String className;
+
+  private final int unmapped;
+
+  private final int unsupported;
+
+  private final java.util.List<java.lang.String> missing;
+
+  public net.vulkanmod.glredirect.GlCandidateScanner$Incomplete(java.lang.String, int, int, java.util.List<java.lang.String>);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #7                  // Field className:Ljava/lang/String;
+       9: aload_0
+      10: iload_2
+      11: putfield      #13                 // Field unmapped:I
+      14: aload_0
+      15: iload_3
+      16: putfield      #17                 // Field unsupported:I
+      19: aload_0
+      20: aload         4
+      22: putfield      #20                 // Field missing:Ljava/util/List;
+      25: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #24,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/glredirect/GlCandidateScanner$Incomplete;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #28,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/glredirect/GlCandidateScanner$Incomplete;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #32,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/glredirect/GlCandidateScanner$Incomplete;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public java.lang.String className();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field className:Ljava/lang/String;
+       4: areturn
+
+  public int unmapped();
+    Code:
+       0: aload_0
+       1: getfield      #13                 // Field unmapped:I
+       4: ireturn
+
+  public int unsupported();
+    Code:
+       0: aload_0
+       1: getfield      #17                 // Field unsupported:I
+       4: ireturn
+
+  public java.util.List<java.lang.String> missing();
+    Code:
+       0: aload_0
+       1: getfield      #20                 // Field missing:Ljava/util/List;
+       4: areturn
+}

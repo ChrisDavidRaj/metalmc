@@ -1,0 +1,115 @@
+Compiled from "GlCallRewriter.java"
+public final class net.vulkanmod.glredirect.GlCallRewriter$Result extends java.lang.Record {
+  private final net.vulkanmod.glredirect.GlCallRewriter$Outcome outcome;
+
+  private final int direct;
+
+  private final int ldc;
+
+  private final int indy;
+
+  private final int unmapped;
+
+  private final int unsupported;
+
+  private final java.util.List<java.lang.String> missing;
+
+  private final int capabilities;
+
+  public net.vulkanmod.glredirect.GlCallRewriter$Result(net.vulkanmod.glredirect.GlCallRewriter$Outcome, int, int, int, int, int, java.util.List<java.lang.String>, int);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #7                  // Field outcome:Lnet/vulkanmod/glredirect/GlCallRewriter$Outcome;
+       9: aload_0
+      10: iload_2
+      11: putfield      #13                 // Field direct:I
+      14: aload_0
+      15: iload_3
+      16: putfield      #17                 // Field ldc:I
+      19: aload_0
+      20: iload         4
+      22: putfield      #20                 // Field indy:I
+      25: aload_0
+      26: iload         5
+      28: putfield      #23                 // Field unmapped:I
+      31: aload_0
+      32: iload         6
+      34: putfield      #26                 // Field unsupported:I
+      37: aload_0
+      38: aload         7
+      40: putfield      #29                 // Field missing:Ljava/util/List;
+      43: aload_0
+      44: iload         8
+      46: putfield      #33                 // Field capabilities:I
+      49: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #36,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/glredirect/GlCallRewriter$Result;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #40,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/glredirect/GlCallRewriter$Result;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #44,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/glredirect/GlCallRewriter$Result;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public net.vulkanmod.glredirect.GlCallRewriter$Outcome outcome();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field outcome:Lnet/vulkanmod/glredirect/GlCallRewriter$Outcome;
+       4: areturn
+
+  public int direct();
+    Code:
+       0: aload_0
+       1: getfield      #13                 // Field direct:I
+       4: ireturn
+
+  public int ldc();
+    Code:
+       0: aload_0
+       1: getfield      #17                 // Field ldc:I
+       4: ireturn
+
+  public int indy();
+    Code:
+       0: aload_0
+       1: getfield      #20                 // Field indy:I
+       4: ireturn
+
+  public int unmapped();
+    Code:
+       0: aload_0
+       1: getfield      #23                 // Field unmapped:I
+       4: ireturn
+
+  public int unsupported();
+    Code:
+       0: aload_0
+       1: getfield      #26                 // Field unsupported:I
+       4: ireturn
+
+  public java.util.List<java.lang.String> missing();
+    Code:
+       0: aload_0
+       1: getfield      #29                 // Field missing:Ljava/util/List;
+       4: areturn
+
+  public int capabilities();
+    Code:
+       0: aload_0
+       1: getfield      #33                 // Field capabilities:I
+       4: ireturn
+}

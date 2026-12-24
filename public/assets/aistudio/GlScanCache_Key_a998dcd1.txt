@@ -1,0 +1,60 @@
+Compiled from "GlScanCache.java"
+final class net.vulkanmod.glredirect.GlScanCache$Key extends java.lang.Record {
+  private final java.lang.String file;
+
+  private final long size;
+
+  private final long stamp;
+
+  net.vulkanmod.glredirect.GlScanCache$Key(java.lang.String, long, long);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #7                  // Field file:Ljava/lang/String;
+       9: aload_0
+      10: lload_2
+      11: putfield      #13                 // Field size:J
+      14: aload_0
+      15: lload         4
+      17: putfield      #17                 // Field stamp:J
+      20: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #20,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/glredirect/GlScanCache$Key;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #24,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/glredirect/GlScanCache$Key;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #28,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/glredirect/GlScanCache$Key;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public java.lang.String file();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field file:Ljava/lang/String;
+       4: areturn
+
+  public long size();
+    Code:
+       0: aload_0
+       1: getfield      #13                 // Field size:J
+       4: lreturn
+
+  public long stamp();
+    Code:
+       0: aload_0
+       1: getfield      #17                 // Field stamp:J
+       4: lreturn
+}

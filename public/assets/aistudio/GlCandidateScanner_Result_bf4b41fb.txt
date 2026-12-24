@@ -1,0 +1,93 @@
+Compiled from "GlCandidateScanner.java"
+public final class net.vulkanmod.glredirect.GlCandidateScanner$Result extends java.lang.Record {
+  private final java.util.Set<java.lang.String> candidates;
+
+  private final java.util.Map<java.lang.String, java.lang.String> mixinExcluded;
+
+  private final java.util.Map<java.lang.String, java.lang.String> excluded;
+
+  private final int classes;
+
+  private final java.util.Set<java.lang.String> typeCandidates;
+
+  private final java.util.List<net.vulkanmod.glredirect.GlCandidateScanner$Incomplete> incomplete;
+
+  public net.vulkanmod.glredirect.GlCandidateScanner$Result(java.util.Set<java.lang.String>, java.util.Map<java.lang.String, java.lang.String>, java.util.Map<java.lang.String, java.lang.String>, int, java.util.Set<java.lang.String>, java.util.List<net.vulkanmod.glredirect.GlCandidateScanner$Incomplete>);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #7                  // Field candidates:Ljava/util/Set;
+       9: aload_0
+      10: aload_2
+      11: putfield      #13                 // Field mixinExcluded:Ljava/util/Map;
+      14: aload_0
+      15: aload_3
+      16: putfield      #17                 // Field excluded:Ljava/util/Map;
+      19: aload_0
+      20: iload         4
+      22: putfield      #20                 // Field classes:I
+      25: aload_0
+      26: aload         5
+      28: putfield      #24                 // Field typeCandidates:Ljava/util/Set;
+      31: aload_0
+      32: aload         6
+      34: putfield      #27                 // Field incomplete:Ljava/util/List;
+      37: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #31,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/glredirect/GlCandidateScanner$Result;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #35,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/glredirect/GlCandidateScanner$Result;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #39,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/glredirect/GlCandidateScanner$Result;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public java.util.Set<java.lang.String> candidates();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field candidates:Ljava/util/Set;
+       4: areturn
+
+  public java.util.Map<java.lang.String, java.lang.String> mixinExcluded();
+    Code:
+       0: aload_0
+       1: getfield      #13                 // Field mixinExcluded:Ljava/util/Map;
+       4: areturn
+
+  public java.util.Map<java.lang.String, java.lang.String> excluded();
+    Code:
+       0: aload_0
+       1: getfield      #17                 // Field excluded:Ljava/util/Map;
+       4: areturn
+
+  public int classes();
+    Code:
+       0: aload_0
+       1: getfield      #20                 // Field classes:I
+       4: ireturn
+
+  public java.util.Set<java.lang.String> typeCandidates();
+    Code:
+       0: aload_0
+       1: getfield      #24                 // Field typeCandidates:Ljava/util/Set;
+       4: areturn
+
+  public java.util.List<net.vulkanmod.glredirect.GlCandidateScanner$Incomplete> incomplete();
+    Code:
+       0: aload_0
+       1: getfield      #27                 // Field incomplete:Ljava/util/List;
+       4: areturn
+}

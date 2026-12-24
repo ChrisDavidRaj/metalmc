@@ -1,0 +1,127 @@
+Compiled from "EarlyLoadingAnimation.java"
+final class net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Spec extends java.lang.Record {
+  private final java.lang.String image;
+
+  private final int frameWidth;
+
+  private final int frameHeight;
+
+  private final int frames;
+
+  private final int columns;
+
+  private final int frametimeMs;
+
+  private final float scale;
+
+  private net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Spec(java.lang.String, int, int, int, int, int, float);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #7                  // Field image:Ljava/lang/String;
+       9: aload_0
+      10: iload_2
+      11: putfield      #13                 // Field frameWidth:I
+      14: aload_0
+      15: iload_3
+      16: putfield      #17                 // Field frameHeight:I
+      19: aload_0
+      20: iload         4
+      22: putfield      #20                 // Field frames:I
+      25: aload_0
+      26: iload         5
+      28: putfield      #23                 // Field columns:I
+      31: aload_0
+      32: iload         6
+      34: putfield      #26                 // Field frametimeMs:I
+      37: aload_0
+      38: fload         7
+      40: putfield      #29                 // Field scale:F
+      43: return
+
+  boolean fromResourcePack();
+    Code:
+       0: getstatic     #33                 // Field net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation.RESOURCE_LOCATION:Ljava/util/regex/Pattern;
+       3: aload_0
+       4: getfield      #7                  // Field image:Ljava/lang/String;
+       7: invokevirtual #39                 // Method java/util/regex/Pattern.matcher:(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
+      10: invokevirtual #45                 // Method java/util/regex/Matcher.matches:()Z
+      13: ireturn
+
+  int rows();
+    Code:
+       0: aload_0
+       1: getfield      #20                 // Field frames:I
+       4: aload_0
+       5: getfield      #23                 // Field columns:I
+       8: iadd
+       9: iconst_1
+      10: isub
+      11: aload_0
+      12: getfield      #23                 // Field columns:I
+      15: idiv
+      16: ireturn
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #51,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #55,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #59,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public java.lang.String image();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field image:Ljava/lang/String;
+       4: areturn
+
+  public int frameWidth();
+    Code:
+       0: aload_0
+       1: getfield      #13                 // Field frameWidth:I
+       4: ireturn
+
+  public int frameHeight();
+    Code:
+       0: aload_0
+       1: getfield      #17                 // Field frameHeight:I
+       4: ireturn
+
+  public int frames();
+    Code:
+       0: aload_0
+       1: getfield      #20                 // Field frames:I
+       4: ireturn
+
+  public int columns();
+    Code:
+       0: aload_0
+       1: getfield      #23                 // Field columns:I
+       4: ireturn
+
+  public int frametimeMs();
+    Code:
+       0: aload_0
+       1: getfield      #26                 // Field frametimeMs:I
+       4: ireturn
+
+  public float scale();
+    Code:
+       0: aload_0
+       1: getfield      #29                 // Field scale:F
+       4: freturn
+}

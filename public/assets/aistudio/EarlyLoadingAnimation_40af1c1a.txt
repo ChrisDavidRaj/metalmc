@@ -1,0 +1,1618 @@
+Compiled from "EarlyLoadingAnimation.java"
+public final class net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation {
+  public static final java.lang.String CONFIG_DIRECTORY;
+
+  public static final java.lang.String CONFIG_FILE;
+
+  private static final java.lang.String LEGACY_CONFIG_FILE;
+
+  private static final org.apache.logging.log4j.Logger LOGGER;
+
+  private static final java.util.regex.Pattern RESOURCE_LOCATION;
+
+  private static final long INIT_TIMEOUT_MS;
+
+  private static final int ANVIL_TEXTURE_NUMBER;
+
+  private static volatile net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Spec spec;
+
+  private static volatile net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Active active;
+
+  private net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static void start();
+    Code:
+       0: invokestatic  #7                  // Method readConfig:()Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+       3: astore_0
+       4: aload_0
+       5: ifnonnull     9
+       8: return
+       9: aload_0
+      10: putstatic     #13                 // Field spec:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+      13: aload_0
+      14: invokevirtual #17                 // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.fromResourcePack:()Z
+      17: ifeq          35
+      20: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+      23: ldc           #27                 // String Early loading animation {} will be loaded from resource packs
+      25: aload_0
+      26: invokevirtual #29                 // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.image:()Ljava/lang/String;
+      29: invokeinterface #33,  3           // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;)V
+      34: return
+      35: invokestatic  #39                 // Method configDirectory:()Ljava/nio/file/Path;
+      38: aload_0
+      39: invokevirtual #29                 // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.image:()Ljava/lang/String;
+      42: invokeinterface #43,  2           // InterfaceMethod java/nio/file/Path.resolve:(Ljava/lang/String;)Ljava/nio/file/Path;
+      47: astore_2
+      48: aload_2
+      49: invokestatic  #49                 // Method java/nio/file/Files.readAllBytes:(Ljava/nio/file/Path;)[B
+      52: astore_1
+      53: goto          70
+      56: astore_3
+      57: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+      60: ldc           #57                 // String Early loading animation image {} could not be read; keeping Forge\'s anvil
+      62: aload_2
+      63: aload_3
+      64: invokeinterface #59,  4           // InterfaceMethod org/apache/logging/log4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+      69: return
+      70: invokestatic  #63                 // Method displayWindow:()Lnet/minecraftforge/fml/earlydisplay/DisplayWindow;
+      73: astore_3
+      74: aload_3
+      75: ifnonnull     89
+      78: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+      81: ldc           #67                 // String Forge early loading window is not in use; early loading animation not installed
+      83: invokeinterface #69,  2           // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;)V
+      88: return
+      89: new           #72                 // class java/lang/Thread
+      92: dup
+      93: aload_3
+      94: aload_1
+      95: aload_2
+      96: invokedynamic #74,  0             // InvokeDynamic #0:run:(Lnet/minecraftforge/fml/earlydisplay/DisplayWindow;[BLjava/nio/file/Path;)Ljava/lang/Runnable;
+     101: ldc           #78                 // String VulkanMod early loading animation
+     103: invokespecial #80                 // Method java/lang/Thread."<init>":(Ljava/lang/Runnable;Ljava/lang/String;)V
+     106: astore        4
+     108: aload         4
+     110: iconst_1
+     111: invokevirtual #83                 // Method java/lang/Thread.setDaemon:(Z)V
+     114: aload         4
+     116: invokevirtual #87                 // Method java/lang/Thread.start:()V
+     119: return
+    Exception table:
+       from    to  target type
+          48    53    56   Class java/lang/Exception
+
+  private static java.nio.file.Path configDirectory();
+    Code:
+       0: getstatic     #90                 // Field net/minecraftforge/fml/loading/FMLPaths.CONFIGDIR:Lnet/minecraftforge/fml/loading/FMLPaths;
+       3: invokevirtual #96                 // Method net/minecraftforge/fml/loading/FMLPaths.get:()Ljava/nio/file/Path;
+       6: ldc           #99                 // String vulkanmod
+       8: invokeinterface #43,  2           // InterfaceMethod java/nio/file/Path.resolve:(Ljava/lang/String;)Ljava/nio/file/Path;
+      13: areturn
+
+  private static java.nio.file.Path configPath();
+    Code:
+       0: getstatic     #90                 // Field net/minecraftforge/fml/loading/FMLPaths.CONFIGDIR:Lnet/minecraftforge/fml/loading/FMLPaths;
+       3: invokevirtual #96                 // Method net/minecraftforge/fml/loading/FMLPaths.get:()Ljava/nio/file/Path;
+       6: astore_0
+       7: invokestatic  #39                 // Method configDirectory:()Ljava/nio/file/Path;
+      10: ldc           #101                // String early_loading.json
+      12: invokeinterface #43,  2           // InterfaceMethod java/nio/file/Path.resolve:(Ljava/lang/String;)Ljava/nio/file/Path;
+      17: astore_1
+      18: aload_0
+      19: ldc           #103                // String vulkanmod_early_loading.json
+      21: invokeinterface #43,  2           // InterfaceMethod java/nio/file/Path.resolve:(Ljava/lang/String;)Ljava/nio/file/Path;
+      26: astore_2
+      27: aload_1
+      28: iconst_0
+      29: anewarray     #105                // class java/nio/file/LinkOption
+      32: invokestatic  #107                // Method java/nio/file/Files.exists:(Ljava/nio/file/Path;[Ljava/nio/file/LinkOption;)Z
+      35: ifne          49
+      38: aload_2
+      39: iconst_0
+      40: anewarray     #105                // class java/nio/file/LinkOption
+      43: invokestatic  #111                // Method java/nio/file/Files.isRegularFile:(Ljava/nio/file/Path;[Ljava/nio/file/LinkOption;)Z
+      46: ifne          51
+      49: aload_1
+      50: areturn
+      51: aload_1
+      52: invokeinterface #114,  1          // InterfaceMethod java/nio/file/Path.getParent:()Ljava/nio/file/Path;
+      57: iconst_0
+      58: anewarray     #117                // class java/nio/file/attribute/FileAttribute
+      61: invokestatic  #119                // Method java/nio/file/Files.createDirectories:(Ljava/nio/file/Path;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;
+      64: pop
+      65: aload_2
+      66: getstatic     #123                // Field java/nio/charset/StandardCharsets.UTF_8:Ljava/nio/charset/Charset;
+      69: invokestatic  #129                // Method java/nio/file/Files.readString:(Ljava/nio/file/Path;Ljava/nio/charset/Charset;)Ljava/lang/String;
+      72: invokestatic  #133                // Method net/vulkanmod/glredirect/MiniJson.parse:(Ljava/lang/String;)Ljava/lang/Object;
+      75: astore_3
+      76: aload_3
+      77: instanceof    #139                // class java/util/Map
+      80: ifeq          245
+      83: aload_3
+      84: checkcast     #139                // class java/util/Map
+      87: astore        4
+      89: aload         4
+      91: ldc           #141                // String image
+      93: invokeinterface #142,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      98: astore        6
+     100: aload         6
+     102: instanceof    #145                // class java/lang/String
+     105: ifeq          245
+     108: aload         6
+     110: checkcast     #145                // class java/lang/String
+     113: astore        5
+     115: getstatic     #147                // Field RESOURCE_LOCATION:Ljava/util/regex/Pattern;
+     118: aload         5
+     120: invokevirtual #151                // Method java/lang/String.trim:()Ljava/lang/String;
+     123: invokevirtual #154                // Method java/util/regex/Pattern.matcher:(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
+     126: invokevirtual #160                // Method java/util/regex/Matcher.matches:()Z
+     129: ifne          245
+     132: aload_0
+     133: aload         5
+     135: invokevirtual #151                // Method java/lang/String.trim:()Ljava/lang/String;
+     138: invokeinterface #43,  2           // InterfaceMethod java/nio/file/Path.resolve:(Ljava/lang/String;)Ljava/nio/file/Path;
+     143: invokeinterface #165,  1          // InterfaceMethod java/nio/file/Path.normalize:()Ljava/nio/file/Path;
+     148: astore        6
+     150: invokestatic  #39                 // Method configDirectory:()Ljava/nio/file/Path;
+     153: aload         5
+     155: invokevirtual #151                // Method java/lang/String.trim:()Ljava/lang/String;
+     158: invokeinterface #43,  2           // InterfaceMethod java/nio/file/Path.resolve:(Ljava/lang/String;)Ljava/nio/file/Path;
+     163: invokeinterface #165,  1          // InterfaceMethod java/nio/file/Path.normalize:()Ljava/nio/file/Path;
+     168: astore        7
+     170: aload         6
+     172: aload_0
+     173: invokeinterface #168,  2          // InterfaceMethod java/nio/file/Path.startsWith:(Ljava/nio/file/Path;)Z
+     178: ifeq          245
+     181: aload         7
+     183: invokestatic  #39                 // Method configDirectory:()Ljava/nio/file/Path;
+     186: invokeinterface #168,  2          // InterfaceMethod java/nio/file/Path.startsWith:(Ljava/nio/file/Path;)Z
+     191: ifeq          245
+     194: aload         6
+     196: iconst_0
+     197: anewarray     #105                // class java/nio/file/LinkOption
+     200: invokestatic  #111                // Method java/nio/file/Files.isRegularFile:(Ljava/nio/file/Path;[Ljava/nio/file/LinkOption;)Z
+     203: ifeq          245
+     206: aload         7
+     208: iconst_0
+     209: anewarray     #105                // class java/nio/file/LinkOption
+     212: invokestatic  #107                // Method java/nio/file/Files.exists:(Ljava/nio/file/Path;[Ljava/nio/file/LinkOption;)Z
+     215: ifne          245
+     218: aload         7
+     220: invokeinterface #114,  1          // InterfaceMethod java/nio/file/Path.getParent:()Ljava/nio/file/Path;
+     225: iconst_0
+     226: anewarray     #117                // class java/nio/file/attribute/FileAttribute
+     229: invokestatic  #119                // Method java/nio/file/Files.createDirectories:(Ljava/nio/file/Path;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;
+     232: pop
+     233: aload         6
+     235: aload         7
+     237: iconst_0
+     238: anewarray     #172                // class java/nio/file/CopyOption
+     241: invokestatic  #174                // Method java/nio/file/Files.move:(Ljava/nio/file/Path;Ljava/nio/file/Path;[Ljava/nio/file/CopyOption;)Ljava/nio/file/Path;
+     244: pop
+     245: aload_2
+     246: aload_1
+     247: iconst_0
+     248: anewarray     #172                // class java/nio/file/CopyOption
+     251: invokestatic  #174                // Method java/nio/file/Files.move:(Ljava/nio/file/Path;Ljava/nio/file/Path;[Ljava/nio/file/CopyOption;)Ljava/nio/file/Path;
+     254: pop
+     255: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+     258: ldc           #178                // String Moved early loading animation config {} to {}
+     260: aload_2
+     261: aload_1
+     262: invokeinterface #180,  4          // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+     267: aload_1
+     268: areturn
+     269: astore_3
+     270: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+     273: ldc           #182                // String Unable to move {} into {}; not using it
+     275: aload_2
+     276: invokestatic  #39                 // Method configDirectory:()Ljava/nio/file/Path;
+     279: aload_3
+     280: invokeinterface #184,  5          // InterfaceMethod org/apache/logging/log4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
+     285: aload_1
+     286: areturn
+    Exception table:
+       from    to  target type
+          51   268   269   Class java/lang/Exception
+
+  private static net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Spec readConfig();
+    Code:
+       0: invokestatic  #187                // Method configPath:()Ljava/nio/file/Path;
+       3: astore_0
+       4: aload_0
+       5: iconst_0
+       6: anewarray     #105                // class java/nio/file/LinkOption
+       9: invokestatic  #111                // Method java/nio/file/Files.isRegularFile:(Ljava/nio/file/Path;[Ljava/nio/file/LinkOption;)Z
+      12: ifne          17
+      15: aconst_null
+      16: areturn
+      17: aload_0
+      18: getstatic     #123                // Field java/nio/charset/StandardCharsets.UTF_8:Ljava/nio/charset/Charset;
+      21: invokestatic  #129                // Method java/nio/file/Files.readString:(Ljava/nio/file/Path;Ljava/nio/charset/Charset;)Ljava/lang/String;
+      24: invokestatic  #133                // Method net/vulkanmod/glredirect/MiniJson.parse:(Ljava/lang/String;)Ljava/lang/Object;
+      27: astore_1
+      28: aload_1
+      29: instanceof    #139                // class java/util/Map
+      32: ifeq          43
+      35: aload_1
+      36: checkcast     #139                // class java/util/Map
+      39: astore_2
+      40: goto          53
+      43: new           #190                // class java/lang/IllegalArgumentException
+      46: dup
+      47: ldc           #192                // String top level must be an object
+      49: invokespecial #194                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      52: athrow
+      53: getstatic     #196                // Field java/lang/Boolean.TRUE:Ljava/lang/Boolean;
+      56: aload_2
+      57: ldc           #202                // String enabled
+      59: invokeinterface #142,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      64: invokevirtual #204                // Method java/lang/Boolean.equals:(Ljava/lang/Object;)Z
+      67: ifne          83
+      70: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+      73: ldc           #208                // String Early loading animation disabled in {} (set \"enabled\": true to use it)
+      75: aload_0
+      76: invokeinterface #33,  3           // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;)V
+      81: aconst_null
+      82: areturn
+      83: aload_2
+      84: ldc           #141                // String image
+      86: invokeinterface #142,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      91: astore_3
+      92: aload_3
+      93: instanceof    #145                // class java/lang/String
+      96: ifeq          113
+      99: aload_3
+     100: checkcast     #145                // class java/lang/String
+     103: astore        4
+     105: aload         4
+     107: invokevirtual #210                // Method java/lang/String.isBlank:()Z
+     110: ifeq          123
+     113: new           #190                // class java/lang/IllegalArgumentException
+     116: dup
+     117: ldc           #213                // String \"image\" is required
+     119: invokespecial #194                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     122: athrow
+     123: aload_2
+     124: ldc           #215                // String frame_width
+     126: iconst_m1
+     127: invokestatic  #217                // Method positiveInt:(Ljava/util/Map;Ljava/lang/String;I)I
+     130: istore        5
+     132: aload_2
+     133: ldc           #221                // String frame_height
+     135: iconst_m1
+     136: invokestatic  #217                // Method positiveInt:(Ljava/util/Map;Ljava/lang/String;I)I
+     139: istore        6
+     141: aload_2
+     142: ldc           #223                // String frames
+     144: iconst_1
+     145: invokestatic  #217                // Method positiveInt:(Ljava/util/Map;Ljava/lang/String;I)I
+     148: istore        7
+     150: aload_2
+     151: ldc           #225                // String columns
+     153: iconst_1
+     154: invokestatic  #217                // Method positiveInt:(Ljava/util/Map;Ljava/lang/String;I)I
+     157: istore        8
+     159: aload_2
+     160: ldc           #227                // String frametime_ms
+     162: bipush        50
+     164: invokestatic  #217                // Method positiveInt:(Ljava/util/Map;Ljava/lang/String;I)I
+     167: istore        9
+     169: aload_2
+     170: ldc           #229                // String scale
+     172: invokeinterface #142,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+     177: astore        10
+     179: aload         10
+     181: instanceof    #231                // class java/lang/Number
+     184: ifeq          202
+     187: aload         10
+     189: checkcast     #231                // class java/lang/Number
+     192: astore        12
+     194: aload         12
+     196: invokevirtual #233                // Method java/lang/Number.floatValue:()F
+     199: goto          203
+     202: fconst_1
+     203: fstore        11
+     205: fload         11
+     207: fconst_0
+     208: fcmpl
+     209: ifle          220
+     212: fload         11
+     214: ldc           #237                // float 16.0f
+     216: fcmpl
+     217: ifle          230
+     220: new           #190                // class java/lang/IllegalArgumentException
+     223: dup
+     224: ldc           #238                // String \"scale\" must be in (0, 16]
+     226: invokespecial #194                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     229: athrow
+     230: new           #18                 // class net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec
+     233: dup
+     234: aload         4
+     236: invokevirtual #151                // Method java/lang/String.trim:()Ljava/lang/String;
+     239: iload         5
+     241: iload         6
+     243: iload         7
+     245: iload         8
+     247: iload         7
+     249: invokestatic  #240                // Method java/lang/Math.min:(II)I
+     252: iload         9
+     254: fload         11
+     256: invokespecial #246                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec."<init>":(Ljava/lang/String;IIIIIF)V
+     259: areturn
+     260: astore_1
+     261: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+     264: ldc           #249                // String Invalid {}; keeping Forge\'s anvil: {}
+     266: aload_0
+     267: aload_1
+     268: invokevirtual #251                // Method java/lang/Exception.getMessage:()Ljava/lang/String;
+     271: invokeinterface #59,  4           // InterfaceMethod org/apache/logging/log4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+     276: aconst_null
+     277: areturn
+    Exception table:
+       from    to  target type
+          17    82   260   Class java/lang/Exception
+          83   259   260   Class java/lang/Exception
+
+  private static int positiveInt(java.util.Map<?, ?>, java.lang.String, int);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokeinterface #142,  2          // InterfaceMethod java/util/Map.get:(Ljava/lang/Object;)Ljava/lang/Object;
+       7: astore_3
+       8: aload_3
+       9: ifnonnull     18
+      12: iload_2
+      13: ifle          18
+      16: iload_2
+      17: ireturn
+      18: aload_3
+      19: instanceof    #231                // class java/lang/Number
+      22: ifeq          70
+      25: aload_3
+      26: checkcast     #231                // class java/lang/Number
+      29: astore        4
+      31: aload         4
+      33: invokevirtual #254                // Method java/lang/Number.doubleValue:()D
+      36: aload         4
+      38: invokevirtual #254                // Method java/lang/Number.doubleValue:()D
+      41: invokestatic  #258                // Method java/lang/Math.rint:(D)D
+      44: dcmpl
+      45: ifne          70
+      48: aload         4
+      50: invokevirtual #262                // Method java/lang/Number.longValue:()J
+      53: lconst_1
+      54: lcmp
+      55: iflt          70
+      58: aload         4
+      60: invokevirtual #262                // Method java/lang/Number.longValue:()J
+      63: ldc2_w        #266                // long 65536l
+      66: lcmp
+      67: ifle          84
+      70: new           #190                // class java/lang/IllegalArgumentException
+      73: dup
+      74: aload_1
+      75: invokedynamic #268,  0            // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      80: invokespecial #194                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      83: athrow
+      84: aload         4
+      86: invokevirtual #272                // Method java/lang/Number.intValue:()I
+      89: ireturn
+
+  public static java.lang.String resourcePackImage();
+    Code:
+       0: getstatic     #13                 // Field spec:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+       3: astore_0
+       4: aload_0
+       5: ifnull        28
+       8: aload_0
+       9: invokevirtual #17                 // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.fromResourcePack:()Z
+      12: ifeq          28
+      15: getstatic     #276                // Field active:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active;
+      18: ifnonnull     28
+      21: aload_0
+      22: invokevirtual #29                 // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.image:()Ljava/lang/String;
+      25: goto          29
+      28: aconst_null
+      29: areturn
+
+  public static boolean installResourcePackImage(java.lang.Object, byte[]);
+    Code:
+       0: aload_0
+       1: instanceof    #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+       4: ifeq          22
+       7: aload_0
+       8: checkcast     #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+      11: astore_2
+      12: getstatic     #13                 // Field spec:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+      15: ifnull        22
+      18: aload_1
+      19: ifnonnull     24
+      22: iconst_0
+      23: ireturn
+      24: getstatic     #13                 // Field spec:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+      27: invokevirtual #29                 // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.image:()Ljava/lang/String;
+      30: astore_3
+      31: aload_2
+      32: invokestatic  #282                // Method renderScheduler:(Lnet/minecraftforge/fml/earlydisplay/DisplayWindow;)Ljava/util/concurrent/ScheduledExecutorService;
+      35: aload_2
+      36: aload_1
+      37: aload_3
+      38: invokedynamic #286,  0            // InvokeDynamic #2:run:(Lnet/minecraftforge/fml/earlydisplay/DisplayWindow;[BLjava/lang/String;)Ljava/lang/Runnable;
+      43: invokeinterface #289,  2          // InterfaceMethod java/util/concurrent/ScheduledExecutorService.execute:(Ljava/lang/Runnable;)V
+      48: iconst_1
+      49: ireturn
+      50: astore_3
+      51: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+      54: ldc_w         #297                // String Unable to schedule the early loading animation
+      57: aload_3
+      58: invokeinterface #299,  3          // InterfaceMethod org/apache/logging/log4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Throwable;)V
+      63: iconst_0
+      64: ireturn
+    Exception table:
+       from    to  target type
+          24    49    50   Class java/lang/Throwable
+
+  public static boolean detach(java.lang.Object);
+    Code:
+       0: getstatic     #276                // Field active:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active;
+       3: astore_1
+       4: aload_1
+       5: ifnull        23
+       8: aload_0
+       9: instanceof    #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+      12: ifeq          23
+      15: aload_0
+      16: checkcast     #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+      19: astore_2
+      20: goto          25
+      23: iconst_0
+      24: ireturn
+      25: aload_2
+      26: invokestatic  #302                // Method elements:(Lnet/minecraftforge/fml/earlydisplay/DisplayWindow;)Ljava/util/List;
+      29: aload_1
+      30: invokevirtual #306                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.element:()Lnet/minecraftforge/fml/earlydisplay/RenderElement;
+      33: invokeinterface #312,  2          // InterfaceMethod java/util/List.remove:(Ljava/lang/Object;)Z
+      38: ireturn
+      39: astore_3
+      40: iconst_0
+      41: ireturn
+    Exception table:
+       from    to  target type
+          25    38    39   Class java/lang/Throwable
+
+  public static void reattach(java.lang.Object);
+    Code:
+       0: getstatic     #276                // Field active:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active;
+       3: astore_1
+       4: aload_1
+       5: ifnull        23
+       8: aload_0
+       9: instanceof    #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+      12: ifeq          23
+      15: aload_0
+      16: checkcast     #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+      19: astore_2
+      20: goto          24
+      23: return
+      24: aload_2
+      25: invokestatic  #302                // Method elements:(Lnet/minecraftforge/fml/earlydisplay/DisplayWindow;)Ljava/util/List;
+      28: astore_3
+      29: aload_3
+      30: aload_1
+      31: invokevirtual #306                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.element:()Lnet/minecraftforge/fml/earlydisplay/RenderElement;
+      34: invokeinterface #317,  2          // InterfaceMethod java/util/List.contains:(Ljava/lang/Object;)Z
+      39: ifne          65
+      42: aload_3
+      43: aload_3
+      44: invokeinterface #320,  1          // InterfaceMethod java/util/List.size:()I
+      49: aload_3
+      50: invokestatic  #323                // Method anvilSlot:(Ljava/util/List;)I
+      53: invokestatic  #240                // Method java/lang/Math.min:(II)I
+      56: aload_1
+      57: invokevirtual #306                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.element:()Lnet/minecraftforge/fml/earlydisplay/RenderElement;
+      60: invokeinterface #327,  3          // InterfaceMethod java/util/List.add:(ILjava/lang/Object;)V
+      65: goto          69
+      68: astore_3
+      69: return
+    Exception table:
+       from    to  target type
+          24    65    68   Class java/lang/Throwable
+
+  public static java.util.Map<java.lang.String, java.lang.Object> activeInfo();
+    Code:
+       0: getstatic     #276                // Field active:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active;
+       3: astore_0
+       4: aload_0
+       5: ifnonnull     10
+       8: aconst_null
+       9: areturn
+      10: new           #331                // class java/util/HashMap
+      13: dup
+      14: invokespecial #333                // Method java/util/HashMap."<init>":()V
+      17: astore_1
+      18: aload_1
+      19: ldc_w         #334                // String png
+      22: aload_0
+      23: invokevirtual #336                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.png:()[B
+      26: invokeinterface #339,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      31: pop
+      32: aload_1
+      33: ldc           #215                // String frame_width
+      35: aload_0
+      36: invokevirtual #343                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.spec:()Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+      39: invokevirtual #345                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameWidth:()I
+      42: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      45: invokeinterface #339,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      50: pop
+      51: aload_1
+      52: ldc           #221                // String frame_height
+      54: aload_0
+      55: invokevirtual #343                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.spec:()Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+      58: invokevirtual #354                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameHeight:()I
+      61: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      64: invokeinterface #339,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      69: pop
+      70: aload_1
+      71: ldc           #223                // String frames
+      73: aload_0
+      74: invokevirtual #343                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.spec:()Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+      77: invokevirtual #357                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frames:()I
+      80: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      83: invokeinterface #339,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      88: pop
+      89: aload_1
+      90: ldc           #225                // String columns
+      92: aload_0
+      93: invokevirtual #343                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.spec:()Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+      96: invokevirtual #359                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.columns:()I
+      99: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     102: invokeinterface #339,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+     107: pop
+     108: aload_1
+     109: ldc           #227                // String frametime_ms
+     111: aload_0
+     112: invokevirtual #343                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.spec:()Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+     115: invokevirtual #361                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frametimeMs:()I
+     118: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     121: invokeinterface #339,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+     126: pop
+     127: aload_1
+     128: ldc_w         #364                // String start_nanos
+     131: aload_0
+     132: invokevirtual #366                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.startNanos:()J
+     135: invokestatic  #369                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     138: invokeinterface #339,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+     143: pop
+     144: aload_1
+     145: ldc_w         #374                // String rect
+     148: aload_0
+     149: invokevirtual #376                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.rect:()[F
+     152: invokevirtual #379                // Method "[F".clone:()Ljava/lang/Object;
+     155: invokeinterface #339,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+     160: pop
+     161: aload_1
+     162: areturn
+
+  private static void installOnRenderThread(net.minecraftforge.fml.earlydisplay.DisplayWindow, byte[], java.lang.String);
+    Code:
+       0: getstatic     #276                // Field active:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active;
+       3: ifnull        7
+       6: return
+       7: getstatic     #13                 // Field spec:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+      10: astore_3
+      11: lconst_0
+      12: lstore        4
+      14: ldc_w         #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+      17: ldc_w         #385                // String window
+      20: invokestatic  #387                // Method field:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;
+      23: aload_0
+      24: invokevirtual #391                // Method java/lang/reflect/Field.getLong:(Ljava/lang/Object;)J
+      27: lstore        4
+      29: lload         4
+      31: invokestatic  #397                // Method org/lwjgl/glfw/GLFW.glfwMakeContextCurrent:(J)V
+      34: aload_1
+      35: arraylength
+      36: invokestatic  #403                // Method org/lwjgl/system/MemoryUtil.memAlloc:(I)Ljava/nio/ByteBuffer;
+      39: astore        9
+      41: invokestatic  #409                // Method org/lwjgl/system/MemoryStack.stackPush:()Lorg/lwjgl/system/MemoryStack;
+      44: astore        10
+      46: aload         9
+      48: aload_1
+      49: invokevirtual #415                // Method java/nio/ByteBuffer.put:([B)Ljava/nio/ByteBuffer;
+      52: invokevirtual #420                // Method java/nio/ByteBuffer.flip:()Ljava/nio/ByteBuffer;
+      55: pop
+      56: aload         10
+      58: iconst_1
+      59: invokevirtual #424                // Method org/lwjgl/system/MemoryStack.mallocInt:(I)Ljava/nio/IntBuffer;
+      62: astore        11
+      64: aload         10
+      66: iconst_1
+      67: invokevirtual #424                // Method org/lwjgl/system/MemoryStack.mallocInt:(I)Ljava/nio/IntBuffer;
+      70: astore        12
+      72: aload         10
+      74: iconst_1
+      75: invokevirtual #424                // Method org/lwjgl/system/MemoryStack.mallocInt:(I)Ljava/nio/IntBuffer;
+      78: astore        13
+      80: aload         9
+      82: aload         11
+      84: aload         12
+      86: aload         13
+      88: iconst_4
+      89: invokestatic  #428                // Method org/lwjgl/stb/STBImage.stbi_load_from_memory:(Ljava/nio/ByteBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;I)Ljava/nio/ByteBuffer;
+      92: astore        14
+      94: aload         14
+      96: ifnonnull     115
+      99: new           #190                // class java/lang/IllegalArgumentException
+     102: dup
+     103: invokestatic  #434                // Method org/lwjgl/stb/STBImage.stbi_failure_reason:()Ljava/lang/String;
+     106: invokedynamic #437,  0            // InvokeDynamic #3:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     111: invokespecial #194                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     114: athrow
+     115: aload         11
+     117: iconst_0
+     118: invokevirtual #438                // Method java/nio/IntBuffer.get:(I)I
+     121: istore        7
+     123: aload         12
+     125: iconst_0
+     126: invokevirtual #438                // Method java/nio/IntBuffer.get:(I)I
+     129: istore        8
+     131: aload_3
+     132: iload         7
+     134: iload         8
+     136: invokestatic  #443                // Method resolveFrameSize:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;II)Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+     139: astore_3
+     140: sipush        3379
+     143: invokestatic  #449                // Method org/lwjgl/opengl/GL11C.glGetInteger:(I)I
+     146: istore        15
+     148: iload         7
+     150: iload         15
+     152: if_icmpgt     162
+     155: iload         8
+     157: iload         15
+     159: if_icmple     181
+     162: new           #190                // class java/lang/IllegalArgumentException
+     165: dup
+     166: iload         7
+     168: iload         8
+     170: iload         15
+     172: invokedynamic #452,  0            // InvokeDynamic #4:makeConcatWithConstants:(III)Ljava/lang/String;
+     177: invokespecial #194                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     180: athrow
+     181: ldc_w         #457                // int 33984
+     184: invokestatic  #458                // Method org/lwjgl/opengl/GL13C.glActiveTexture:(I)V
+     187: invokestatic  #462                // Method org/lwjgl/opengl/GL11C.glGenTextures:()I
+     190: istore        6
+     192: sipush        3553
+     195: iload         6
+     197: invokestatic  #465                // Method org/lwjgl/opengl/GL11C.glBindTexture:(II)V
+     200: sipush        3553
+     203: sipush        10241
+     206: sipush        9729
+     209: invokestatic  #469                // Method org/lwjgl/opengl/GL11C.glTexParameteri:(III)V
+     212: sipush        3553
+     215: sipush        10240
+     218: sipush        9729
+     221: invokestatic  #469                // Method org/lwjgl/opengl/GL11C.glTexParameteri:(III)V
+     224: sipush        3553
+     227: sipush        10242
+     230: ldc_w         #475                // int 33071
+     233: invokestatic  #469                // Method org/lwjgl/opengl/GL11C.glTexParameteri:(III)V
+     236: sipush        3553
+     239: sipush        10243
+     242: ldc_w         #475                // int 33071
+     245: invokestatic  #469                // Method org/lwjgl/opengl/GL11C.glTexParameteri:(III)V
+     248: sipush        3317
+     251: iconst_4
+     252: invokestatic  #476                // Method org/lwjgl/opengl/GL11C.glPixelStorei:(II)V
+     255: sipush        3553
+     258: iconst_0
+     259: ldc_w         #479                // int 32856
+     262: iload         7
+     264: iload         8
+     266: iconst_0
+     267: sipush        6408
+     270: sipush        5121
+     273: aload         14
+     275: invokestatic  #480                // Method org/lwjgl/opengl/GL11C.glTexImage2D:(IIIIIIIILjava/nio/ByteBuffer;)V
+     278: sipush        3553
+     281: iconst_0
+     282: invokestatic  #465                // Method org/lwjgl/opengl/GL11C.glBindTexture:(II)V
+     285: aload         14
+     287: invokestatic  #484                // Method org/lwjgl/stb/STBImage.stbi_image_free:(Ljava/nio/ByteBuffer;)V
+     290: goto          303
+     293: astore        16
+     295: aload         14
+     297: invokestatic  #484                // Method org/lwjgl/stb/STBImage.stbi_image_free:(Ljava/nio/ByteBuffer;)V
+     300: aload         16
+     302: athrow
+     303: aload         10
+     305: ifnull        343
+     308: aload         10
+     310: invokevirtual #488                // Method org/lwjgl/system/MemoryStack.close:()V
+     313: goto          343
+     316: astore        11
+     318: aload         10
+     320: ifnull        340
+     323: aload         10
+     325: invokevirtual #488                // Method org/lwjgl/system/MemoryStack.close:()V
+     328: goto          340
+     331: astore        12
+     333: aload         11
+     335: aload         12
+     337: invokevirtual #491                // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+     340: aload         11
+     342: athrow
+     343: aload         9
+     345: invokestatic  #495                // Method org/lwjgl/system/MemoryUtil.memFree:(Ljava/nio/Buffer;)V
+     348: goto          361
+     351: astore        17
+     353: aload         9
+     355: invokestatic  #495                // Method org/lwjgl/system/MemoryUtil.memFree:(Ljava/nio/Buffer;)V
+     358: aload         17
+     360: athrow
+     361: ldc_w         #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+     364: ldc_w         #499                // String font
+     367: invokestatic  #387                // Method field:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;
+     370: aload_0
+     371: invokevirtual #501                // Method java/lang/reflect/Field.get:(Ljava/lang/Object;)Ljava/lang/Object;
+     374: astore        10
+     376: aload         10
+     378: invokevirtual #502                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+     381: ldc_w         #506                // String lineSpacing
+     384: invokestatic  #387                // Method field:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;
+     387: aload         10
+     389: invokevirtual #508                // Method java/lang/reflect/Field.getInt:(Ljava/lang/Object;)I
+     392: istore        11
+     394: aload         10
+     396: invokevirtual #502                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+     399: ldc_w         #512                // String descent
+     402: invokestatic  #387                // Method field:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;
+     405: aload         10
+     407: invokevirtual #508                // Method java/lang/reflect/Field.getInt:(Ljava/lang/Object;)I
+     410: istore        12
+     412: iconst_4
+     413: newarray       float
+     415: astore        13
+     417: aload_3
+     418: astore        14
+     420: ldc_w         #514                // class net/minecraftforge/fml/earlydisplay/RenderElement
+     423: ldc_w         #516                // String globalAlpha
+     426: invokestatic  #387                // Method field:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;
+     429: astore        15
+     431: iconst_1
+     432: anewarray     #307                // class net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active
+     435: astore        16
+     437: aload         16
+     439: iload         11
+     441: iload         12
+     443: aload         15
+     445: invokedynamic #518,  0            // InvokeDynamic #5:paint:([Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active;IILjava/lang/reflect/Field;)Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Painter;
+     450: invokestatic  #522                // Method newElement:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Painter;)Lnet/minecraftforge/fml/earlydisplay/RenderElement;
+     453: astore        17
+     455: new           #307                // class net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active
+     458: dup
+     459: aload         14
+     461: aload_1
+     462: iload         6
+     464: iload         7
+     466: iload         8
+     468: invokestatic  #526                // Method java/lang/System.nanoTime:()J
+     471: aload         17
+     473: aload         13
+     475: invokespecial #531                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active."<init>":(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;[BIIIJLnet/minecraftforge/fml/earlydisplay/RenderElement;[F)V
+     478: astore        18
+     480: aload         16
+     482: iconst_0
+     483: aload         18
+     485: aastore
+     486: aload_0
+     487: invokestatic  #302                // Method elements:(Lnet/minecraftforge/fml/earlydisplay/DisplayWindow;)Ljava/util/List;
+     490: astore        19
+     492: aload         19
+     494: invokestatic  #534                // Method findAnvil:(Ljava/util/List;)I
+     497: istore        20
+     499: iload         20
+     501: iflt          519
+     504: aload         19
+     506: iload         20
+     508: aload         17
+     510: invokeinterface #537,  3          // InterfaceMethod java/util/List.set:(ILjava/lang/Object;)Ljava/lang/Object;
+     515: pop
+     516: goto          543
+     519: aload         19
+     521: aload         19
+     523: invokeinterface #320,  1          // InterfaceMethod java/util/List.size:()I
+     528: aload         19
+     530: invokestatic  #323                // Method anvilSlot:(Ljava/util/List;)I
+     533: invokestatic  #240                // Method java/lang/Math.min:(II)I
+     536: aload         17
+     538: invokeinterface #327,  3          // InterfaceMethod java/util/List.add:(ILjava/lang/Object;)V
+     543: aload         18
+     545: putstatic     #276                // Field active:Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active;
+     548: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+     551: ldc_w         #541                // String Early loading animation installed from {} ({}x{}, {} frames of {}x{}, {} ms each{})
+     554: aload_2
+     555: iload         7
+     557: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     560: iload         8
+     562: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     565: aload         14
+     567: invokevirtual #357                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frames:()I
+     570: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     573: aload         14
+     575: invokevirtual #345                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameWidth:()I
+     578: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     581: aload         14
+     583: invokevirtual #354                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameHeight:()I
+     586: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     589: aload         14
+     591: invokevirtual #361                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frametimeMs:()I
+     594: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     597: iload         20
+     599: iflt          608
+     602: ldc_w         #543                // String
+     605: goto          611
+     608: ldc_w         #545                // String ; anvil not found, added alongside
+     611: invokeinterface #547,  10         // InterfaceMethod org/apache/logging/log4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
+     616: lload         4
+     618: lconst_0
+     619: lcmp
+     620: ifeq          676
+     623: lconst_0
+     624: invokestatic  #397                // Method org/lwjgl/glfw/GLFW.glfwMakeContextCurrent:(J)V
+     627: goto          676
+     630: astore        6
+     632: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+     635: ldc_w         #550                // String Unable to install early loading animation from {}; keeping Forge\'s anvil
+     638: aload_2
+     639: aload         6
+     641: invokeinterface #59,  4           // InterfaceMethod org/apache/logging/log4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+     646: lload         4
+     648: lconst_0
+     649: lcmp
+     650: ifeq          676
+     653: lconst_0
+     654: invokestatic  #397                // Method org/lwjgl/glfw/GLFW.glfwMakeContextCurrent:(J)V
+     657: goto          676
+     660: astore        21
+     662: lload         4
+     664: lconst_0
+     665: lcmp
+     666: ifeq          673
+     669: lconst_0
+     670: invokestatic  #397                // Method org/lwjgl/glfw/GLFW.glfwMakeContextCurrent:(J)V
+     673: aload         21
+     675: athrow
+     676: return
+    Exception table:
+       from    to  target type
+         115   285   293   any
+         293   295   293   any
+          46   303   316   Class java/lang/Throwable
+         323   328   331   Class java/lang/Throwable
+          41   343   351   any
+         351   353   351   any
+          14   616   630   Class java/lang/Throwable
+          14   616   660   any
+         630   646   660   any
+         660   662   660   any
+
+  private static net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Spec resolveFrameSize(net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Spec, int, int);
+    Code:
+       0: aload_0
+       1: invokevirtual #345                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameWidth:()I
+       4: ifle          14
+       7: aload_0
+       8: invokevirtual #345                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameWidth:()I
+      11: goto          20
+      14: iload_1
+      15: aload_0
+      16: invokevirtual #359                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.columns:()I
+      19: idiv
+      20: istore_3
+      21: aload_0
+      22: invokevirtual #354                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameHeight:()I
+      25: ifle          35
+      28: aload_0
+      29: invokevirtual #354                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameHeight:()I
+      32: goto          41
+      35: iload_2
+      36: aload_0
+      37: invokevirtual #552                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.rows:()I
+      40: idiv
+      41: istore        4
+      43: iload_3
+      44: iconst_1
+      45: if_icmplt     75
+      48: iload         4
+      50: iconst_1
+      51: if_icmplt     75
+      54: iload_3
+      55: aload_0
+      56: invokevirtual #359                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.columns:()I
+      59: imul
+      60: iload_1
+      61: if_icmpgt     75
+      64: iload         4
+      66: aload_0
+      67: invokevirtual #552                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.rows:()I
+      70: imul
+      71: iload_2
+      72: if_icmple     101
+      75: new           #190                // class java/lang/IllegalArgumentException
+      78: dup
+      79: aload_0
+      80: invokevirtual #357                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frames:()I
+      83: aload_0
+      84: invokevirtual #359                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.columns:()I
+      87: iload_3
+      88: iload         4
+      90: iload_1
+      91: iload_2
+      92: invokedynamic #555,  0            // InvokeDynamic #6:makeConcatWithConstants:(IIIIII)Ljava/lang/String;
+      97: invokespecial #194                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     100: athrow
+     101: new           #18                 // class net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec
+     104: dup
+     105: aload_0
+     106: invokevirtual #29                 // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.image:()Ljava/lang/String;
+     109: iload_3
+     110: iload         4
+     112: aload_0
+     113: invokevirtual #357                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frames:()I
+     116: aload_0
+     117: invokevirtual #359                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.columns:()I
+     120: aload_0
+     121: invokevirtual #361                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frametimeMs:()I
+     124: aload_0
+     125: invokevirtual #558                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.scale:()F
+     128: invokespecial #246                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec."<init>":(Ljava/lang/String;IIIIIF)V
+     131: areturn
+
+  private static void draw(net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Active, net.minecraftforge.fml.earlydisplay.SimpleBufferBuilder, net.minecraftforge.fml.earlydisplay.RenderElement$DisplayContext, int, int, java.lang.reflect.Field);
+    Code:
+       0: aload_0
+       1: ifnonnull     5
+       4: return
+       5: aload_0
+       6: invokevirtual #343                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.spec:()Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec;
+       9: astore        6
+      11: aload         6
+      13: invokevirtual #345                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameWidth:()I
+      16: i2f
+      17: aload         6
+      19: invokevirtual #558                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.scale:()F
+      22: fmul
+      23: aload_2
+      24: invokevirtual #560                // Method net/minecraftforge/fml/earlydisplay/RenderElement$DisplayContext.scale:()I
+      27: i2f
+      28: fmul
+      29: fstore        7
+      31: aload         6
+      33: invokevirtual #354                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameHeight:()I
+      36: i2f
+      37: aload         6
+      39: invokevirtual #558                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.scale:()F
+      42: fmul
+      43: aload_2
+      44: invokevirtual #560                // Method net/minecraftforge/fml/earlydisplay/RenderElement$DisplayContext.scale:()I
+      47: i2f
+      48: fmul
+      49: fstore        8
+      51: aload_2
+      52: invokevirtual #564                // Method net/minecraftforge/fml/earlydisplay/RenderElement$DisplayContext.scaledWidth:()I
+      55: i2f
+      56: fstore        9
+      58: fload         9
+      60: fload         7
+      62: fsub
+      63: fstore        10
+      65: aload_2
+      66: invokevirtual #567                // Method net/minecraftforge/fml/earlydisplay/RenderElement$DisplayContext.scaledHeight:()I
+      69: iload         4
+      71: isub
+      72: iload_3
+      73: isub
+      74: i2f
+      75: fstore        11
+      77: fload         11
+      79: fload         8
+      81: fsub
+      82: fstore        12
+      84: aload_0
+      85: invokevirtual #376                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.rect:()[F
+      88: astore        13
+      90: aload         13
+      92: iconst_0
+      93: fload         10
+      95: fastore
+      96: aload         13
+      98: iconst_1
+      99: fload         12
+     101: fastore
+     102: aload         13
+     104: iconst_2
+     105: fload         9
+     107: fastore
+     108: aload         13
+     110: iconst_3
+     111: fload         11
+     113: fastore
+     114: aload_0
+     115: invokestatic  #526                // Method java/lang/System.nanoTime:()J
+     118: invokevirtual #570                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.frameAt:(J)I
+     121: istore        14
+     123: iload         14
+     125: aload         6
+     127: invokevirtual #359                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.columns:()I
+     130: irem
+     131: istore        15
+     133: iload         14
+     135: aload         6
+     137: invokevirtual #359                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.columns:()I
+     140: idiv
+     141: istore        16
+     143: iload         15
+     145: aload         6
+     147: invokevirtual #345                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameWidth:()I
+     150: imul
+     151: i2f
+     152: ldc_w         #574                // float 0.5f
+     155: fadd
+     156: aload_0
+     157: invokevirtual #575                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.textureWidth:()I
+     160: i2f
+     161: fdiv
+     162: fstore        17
+     164: iload         15
+     166: iconst_1
+     167: iadd
+     168: aload         6
+     170: invokevirtual #345                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameWidth:()I
+     173: imul
+     174: i2f
+     175: ldc_w         #574                // float 0.5f
+     178: fsub
+     179: aload_0
+     180: invokevirtual #575                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.textureWidth:()I
+     183: i2f
+     184: fdiv
+     185: fstore        18
+     187: iload         16
+     189: aload         6
+     191: invokevirtual #354                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameHeight:()I
+     194: imul
+     195: i2f
+     196: ldc_w         #574                // float 0.5f
+     199: fadd
+     200: aload_0
+     201: invokevirtual #578                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.textureHeight:()I
+     204: i2f
+     205: fdiv
+     206: fstore        19
+     208: iload         16
+     210: iconst_1
+     211: iadd
+     212: aload         6
+     214: invokevirtual #354                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Spec.frameHeight:()I
+     217: imul
+     218: i2f
+     219: ldc_w         #574                // float 0.5f
+     222: fsub
+     223: aload_0
+     224: invokevirtual #578                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.textureHeight:()I
+     227: i2f
+     228: fdiv
+     229: fstore        20
+     231: sipush        255
+     234: istore        21
+     236: aload         5
+     238: aconst_null
+     239: invokevirtual #508                // Method java/lang/reflect/Field.getInt:(Ljava/lang/Object;)I
+     242: sipush        255
+     245: iand
+     246: istore        21
+     248: goto          253
+     251: astore        22
+     253: aload_2
+     254: invokevirtual #583                // Method net/minecraftforge/fml/earlydisplay/RenderElement$DisplayContext.elementShader:()Lnet/minecraftforge/fml/earlydisplay/ElementShader;
+     257: iconst_0
+     258: invokevirtual #587                // Method net/minecraftforge/fml/earlydisplay/ElementShader.updateTextureUniform:(I)V
+     261: aload_2
+     262: invokevirtual #583                // Method net/minecraftforge/fml/earlydisplay/RenderElement$DisplayContext.elementShader:()Lnet/minecraftforge/fml/earlydisplay/ElementShader;
+     265: getstatic     #592                // Field net/minecraftforge/fml/earlydisplay/ElementShader$RenderType.TEXTURE:Lnet/minecraftforge/fml/earlydisplay/ElementShader$RenderType;
+     268: invokevirtual #598                // Method net/minecraftforge/fml/earlydisplay/ElementShader.updateRenderTypeUniform:(Lnet/minecraftforge/fml/earlydisplay/ElementShader$RenderType;)V
+     271: ldc_w         #457                // int 33984
+     274: invokestatic  #458                // Method org/lwjgl/opengl/GL13C.glActiveTexture:(I)V
+     277: sipush        3553
+     280: aload_0
+     281: invokevirtual #602                // Method net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active.texture:()I
+     284: invokestatic  #465                // Method org/lwjgl/opengl/GL11C.glBindTexture:(II)V
+     287: aload_1
+     288: getstatic     #605                // Field net/minecraftforge/fml/earlydisplay/SimpleBufferBuilder$Format.POS_TEX_COLOR:Lnet/minecraftforge/fml/earlydisplay/SimpleBufferBuilder$Format;
+     291: getstatic     #611                // Field net/minecraftforge/fml/earlydisplay/SimpleBufferBuilder$Mode.QUADS:Lnet/minecraftforge/fml/earlydisplay/SimpleBufferBuilder$Mode;
+     294: invokevirtual #617                // Method net/minecraftforge/fml/earlydisplay/SimpleBufferBuilder.begin:(Lnet/minecraftforge/fml/earlydisplay/SimpleBufferBuilder$Format;Lnet/minecraftforge/fml/earlydisplay/SimpleBufferBuilder$Mode;)Lnet/minecraftforge/fml/earlydisplay/SimpleBufferBuilder;
+     297: pop
+     298: aload_1
+     299: fload         10
+     301: fload         9
+     303: fload         12
+     305: fload         11
+     307: fload         17
+     309: fload         18
+     311: fload         19
+     313: fload         20
+     315: iload         21
+     317: bipush        24
+     319: ishl
+     320: ldc_w         #623                // int 16777215
+     323: ior
+     324: invokestatic  #624                // Method net/minecraftforge/fml/earlydisplay/QuadHelper.loadQuad:(Lnet/minecraftforge/fml/earlydisplay/SimpleBufferBuilder;FFFFFFFFI)V
+     327: aload_1
+     328: invokevirtual #630                // Method net/minecraftforge/fml/earlydisplay/SimpleBufferBuilder.draw:()V
+     331: sipush        3553
+     334: iconst_0
+     335: invokestatic  #465                // Method org/lwjgl/opengl/GL11C.glBindTexture:(II)V
+     338: return
+    Exception table:
+       from    to  target type
+         236   248   251   Class java/lang/IllegalAccessException
+
+  private static net.minecraftforge.fml.earlydisplay.RenderElement newElement(net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Painter) throws java.lang.ReflectiveOperationException;
+    Code:
+       0: ldc_w         #514                // class net/minecraftforge/fml/earlydisplay/RenderElement
+       3: invokevirtual #633                // Method java/lang/Class.getClassLoader:()Ljava/lang/ClassLoader;
+       6: astore_1
+       7: ldc_w         #514                // class net/minecraftforge/fml/earlydisplay/RenderElement
+      10: invokevirtual #639                // Method java/lang/Class.getName:()Ljava/lang/String;
+      13: invokedynamic #642,  0            // InvokeDynamic #7:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      18: iconst_0
+      19: aload_1
+      20: invokestatic  #643                // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+      23: astore_2
+      24: ldc_w         #514                // class net/minecraftforge/fml/earlydisplay/RenderElement
+      27: invokevirtual #639                // Method java/lang/Class.getName:()Ljava/lang/String;
+      30: invokedynamic #647,  0            // InvokeDynamic #8:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      35: iconst_0
+      36: aload_1
+      37: invokestatic  #643                // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+      40: astore_3
+      41: aload_1
+      42: iconst_1
+      43: anewarray     #634                // class java/lang/Class
+      46: dup
+      47: iconst_0
+      48: aload_2
+      49: aastore
+      50: aload_0
+      51: invokedynamic #648,  0            // InvokeDynamic #9:call:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Painter;)Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Call;
+      56: ldc_w         #652                // String accept
+      59: invokestatic  #654                // Method handler:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Call;Ljava/lang/String;)Ljava/lang/reflect/InvocationHandler;
+      62: invokestatic  #658                // Method java/lang/reflect/Proxy.newProxyInstance:(Ljava/lang/ClassLoader;[Ljava/lang/Class;Ljava/lang/reflect/InvocationHandler;)Ljava/lang/Object;
+      65: astore        4
+      67: aload_1
+      68: iconst_1
+      69: anewarray     #634                // class java/lang/Class
+      72: dup
+      73: iconst_0
+      74: aload_3
+      75: aastore
+      76: aload         4
+      78: invokedynamic #664,  0            // InvokeDynamic #10:call:(Ljava/lang/Object;)Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Call;
+      83: ldc_w         #667                // String get
+      86: invokestatic  #654                // Method handler:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Call;Ljava/lang/String;)Ljava/lang/reflect/InvocationHandler;
+      89: invokestatic  #658                // Method java/lang/reflect/Proxy.newProxyInstance:(Ljava/lang/ClassLoader;[Ljava/lang/Class;Ljava/lang/reflect/InvocationHandler;)Ljava/lang/Object;
+      92: astore        5
+      94: ldc_w         #514                // class net/minecraftforge/fml/earlydisplay/RenderElement
+      97: iconst_1
+      98: anewarray     #634                // class java/lang/Class
+     101: dup
+     102: iconst_0
+     103: aload_3
+     104: aastore
+     105: invokevirtual #668                // Method java/lang/Class.getConstructor:([Ljava/lang/Class;)Ljava/lang/reflect/Constructor;
+     108: astore        6
+     110: aload         6
+     112: iconst_1
+     113: anewarray     #2                  // class java/lang/Object
+     116: dup
+     117: iconst_0
+     118: aload         5
+     120: aastore
+     121: invokevirtual #672                // Method java/lang/reflect/Constructor.newInstance:([Ljava/lang/Object;)Ljava/lang/Object;
+     124: checkcast     #514                // class net/minecraftforge/fml/earlydisplay/RenderElement
+     127: areturn
+
+  private static java.lang.reflect.InvocationHandler handler(net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Call, java.lang.String);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: invokedynamic #678,  0            // InvokeDynamic #11:invoke:(Ljava/lang/String;Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Call;)Ljava/lang/reflect/InvocationHandler;
+       7: areturn
+
+  private static int findAnvil(java.util.List<net.minecraftforge.fml.earlydisplay.RenderElement>);
+    Code:
+       0: ldc_w         #514                // class net/minecraftforge/fml/earlydisplay/RenderElement
+       3: ldc_w         #682                // String renderer
+       6: invokestatic  #387                // Method field:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;
+       9: astore_1
+      10: iconst_0
+      11: istore_2
+      12: iload_2
+      13: aload_0
+      14: invokeinterface #320,  1          // InterfaceMethod java/util/List.size:()I
+      19: if_icmpge     170
+      22: aload_1
+      23: aload_0
+      24: iload_2
+      25: invokeinterface #684,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      30: invokevirtual #501                // Method java/lang/reflect/Field.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      33: astore_3
+      34: aload_3
+      35: ifnull        164
+      38: aload_3
+      39: invokevirtual #502                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+      42: invokestatic  #687                // Method java/lang/reflect/Proxy.isProxyClass:(Ljava/lang/Class;)Z
+      45: ifeq          51
+      48: goto          164
+      51: iconst_0
+      52: istore        4
+      54: iconst_0
+      55: istore        5
+      57: aload_3
+      58: invokevirtual #502                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+      61: invokevirtual #691                // Method java/lang/Class.getDeclaredFields:()[Ljava/lang/reflect/Field;
+      64: astore        6
+      66: aload         6
+      68: arraylength
+      69: istore        7
+      71: iconst_0
+      72: istore        8
+      74: iload         8
+      76: iload         7
+      78: if_icmpge     152
+      81: aload         6
+      83: iload         8
+      85: aaload
+      86: astore        9
+      88: aload         9
+      90: invokevirtual #695                // Method java/lang/reflect/Field.getModifiers:()I
+      93: invokestatic  #698                // Method java/lang/reflect/Modifier.isStatic:(I)Z
+      96: ifeq          102
+      99: goto          146
+     102: aload         9
+     104: iconst_1
+     105: invokevirtual #704                // Method java/lang/reflect/Field.setAccessible:(Z)V
+     108: aload         9
+     110: invokevirtual #707                // Method java/lang/reflect/Field.getType:()Ljava/lang/Class;
+     113: getstatic     #710                // Field java/lang/Integer.TYPE:Ljava/lang/Class;
+     116: if_acmpne     132
+     119: aload         9
+     121: aload_3
+     122: invokevirtual #508                // Method java/lang/reflect/Field.getInt:(Ljava/lang/Object;)I
+     125: iconst_2
+     126: if_icmpne     132
+     129: iconst_1
+     130: istore        4
+     132: aload         9
+     134: invokevirtual #707                // Method java/lang/reflect/Field.getType:()Ljava/lang/Class;
+     137: ldc_w         #714                // class "[I"
+     140: if_acmpne     146
+     143: iconst_1
+     144: istore        5
+     146: iinc          8, 1
+     149: goto          74
+     152: iload         4
+     154: ifeq          164
+     157: iload         5
+     159: ifeq          164
+     162: iload_2
+     163: ireturn
+     164: iinc          2, 1
+     167: goto          12
+     170: goto          186
+     173: astore_1
+     174: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+     177: ldc_w         #716                // String Unable to inspect early window elements
+     180: aload_1
+     181: invokeinterface #718,  3          // InterfaceMethod org/apache/logging/log4j/Logger.debug:(Ljava/lang/String;Ljava/lang/Throwable;)V
+     186: iconst_m1
+     187: ireturn
+    Exception table:
+       from    to  target type
+           0   163   173   Class java/lang/Throwable
+         164   170   173   Class java/lang/Throwable
+
+  private static int anvilSlot(java.util.List<net.minecraftforge.fml.earlydisplay.RenderElement>);
+    Code:
+       0: iconst_0
+       1: aload_0
+       2: invokeinterface #320,  1          // InterfaceMethod java/util/List.size:()I
+       7: iconst_5
+       8: isub
+       9: invokestatic  #721                // Method java/lang/Math.max:(II)I
+      12: ireturn
+
+  private static java.util.List<net.minecraftforge.fml.earlydisplay.RenderElement> elements(net.minecraftforge.fml.earlydisplay.DisplayWindow) throws java.lang.ReflectiveOperationException;
+    Code:
+       0: ldc_w         #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+       3: ldc_w         #724                // String elements
+       6: invokestatic  #387                // Method field:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;
+       9: aload_0
+      10: invokevirtual #501                // Method java/lang/reflect/Field.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      13: checkcast     #313                // class java/util/List
+      16: areturn
+
+  private static java.util.concurrent.ScheduledExecutorService renderScheduler(net.minecraftforge.fml.earlydisplay.DisplayWindow) throws java.lang.ReflectiveOperationException;
+    Code:
+       0: ldc_w         #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+       3: ldc_w         #725                // String renderScheduler
+       6: invokestatic  #387                // Method field:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;
+       9: aload_0
+      10: invokevirtual #501                // Method java/lang/reflect/Field.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      13: checkcast     #290                // class java/util/concurrent/ScheduledExecutorService
+      16: areturn
+
+  private static java.lang.reflect.Field field(java.lang.Class<?>, java.lang.String) throws java.lang.NoSuchFieldException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #726                // Method java/lang/Class.getDeclaredField:(Ljava/lang/String;)Ljava/lang/reflect/Field;
+       5: astore_2
+       6: aload_2
+       7: iconst_1
+       8: invokevirtual #704                // Method java/lang/reflect/Field.setAccessible:(Z)V
+      11: aload_2
+      12: areturn
+
+  private static net.minecraftforge.fml.earlydisplay.DisplayWindow displayWindow();
+    Code:
+       0: ldc_w         #730                // class net/minecraftforge/fml/loading/ImmediateWindowHandler
+       3: ldc_w         #732                // String provider
+       6: invokestatic  #387                // Method field:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;
+       9: aconst_null
+      10: invokevirtual #501                // Method java/lang/reflect/Field.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      13: astore_0
+      14: iconst_0
+      15: istore_1
+      16: iload_1
+      17: iconst_4
+      18: if_icmpge     124
+      21: aload_0
+      22: ifnull        124
+      25: aload_0
+      26: instanceof    #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+      29: ifeq          39
+      32: aload_0
+      33: checkcast     #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+      36: astore_2
+      37: aload_2
+      38: areturn
+      39: aconst_null
+      40: astore_2
+      41: aload_0
+      42: invokevirtual #502                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+      45: invokevirtual #691                // Method java/lang/Class.getDeclaredFields:()[Ljava/lang/reflect/Field;
+      48: astore_3
+      49: aload_3
+      50: arraylength
+      51: istore        4
+      53: iconst_0
+      54: istore        5
+      56: iload         5
+      58: iload         4
+      60: if_icmpge     116
+      63: aload_3
+      64: iload         5
+      66: aaload
+      67: astore        6
+      69: aload         6
+      71: invokevirtual #695                // Method java/lang/reflect/Field.getModifiers:()I
+      74: invokestatic  #698                // Method java/lang/reflect/Modifier.isStatic:(I)Z
+      77: ifne          110
+      80: ldc_w         #734                // class net/minecraftforge/fml/loading/ImmediateWindowProvider
+      83: aload         6
+      85: invokevirtual #707                // Method java/lang/reflect/Field.getType:()Ljava/lang/Class;
+      88: invokevirtual #736                // Method java/lang/Class.isAssignableFrom:(Ljava/lang/Class;)Z
+      91: ifeq          110
+      94: aload         6
+      96: iconst_1
+      97: invokevirtual #704                // Method java/lang/reflect/Field.setAccessible:(Z)V
+     100: aload         6
+     102: aload_0
+     103: invokevirtual #501                // Method java/lang/reflect/Field.get:(Ljava/lang/Object;)Ljava/lang/Object;
+     106: astore_2
+     107: goto          116
+     110: iinc          5, 1
+     113: goto          56
+     116: aload_2
+     117: astore_0
+     118: iinc          1, 1
+     121: goto          16
+     124: goto          140
+     127: astore_0
+     128: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+     131: ldc_w         #743                // String Unable to find Forge\'s early loading window
+     134: aload_0
+     135: invokeinterface #718,  3          // InterfaceMethod org/apache/logging/log4j/Logger.debug:(Ljava/lang/String;Ljava/lang/Throwable;)V
+     140: aconst_null
+     141: areturn
+    Exception table:
+       from    to  target type
+           0    38   127   Class java/lang/ReflectiveOperationException
+           0    38   127   Class java/lang/RuntimeException
+          39   124   127   Class java/lang/ReflectiveOperationException
+          39   124   127   Class java/lang/RuntimeException
+
+  private static java.lang.Object lambda$handler$0(java.lang.String, net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Call, java.lang.Object, java.lang.reflect.Method, java.lang.Object[]) throws java.lang.Throwable;
+    Code:
+       0: aload_3
+       1: invokevirtual #745                // Method java/lang/reflect/Method.getName:()Ljava/lang/String;
+       4: aload_0
+       5: invokevirtual #748                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+       8: ifeq          20
+      11: aload_1
+      12: aload         4
+      14: invokeinterface #749,  2          // InterfaceMethod net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Call.call:([Ljava/lang/Object;)Ljava/lang/Object;
+      19: areturn
+      20: aload_3
+      21: invokevirtual #745                // Method java/lang/reflect/Method.getName:()Ljava/lang/String;
+      24: astore        5
+      26: iconst_m1
+      27: istore        6
+      29: aload         5
+      31: invokevirtual #753                // Method java/lang/String.hashCode:()I
+      34: lookupswitch  { // 3
+           -1776922004: 102
+           -1295482945: 85
+             147696667: 68
+               default: 116
+          }
+      68: aload         5
+      70: ldc_w         #756                // String hashCode
+      73: invokevirtual #748                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      76: ifeq          116
+      79: iconst_0
+      80: istore        6
+      82: goto          116
+      85: aload         5
+      87: ldc_w         #757                // String equals
+      90: invokevirtual #748                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+      93: ifeq          116
+      96: iconst_1
+      97: istore        6
+      99: goto          116
+     102: aload         5
+     104: ldc_w         #758                // String toString
+     107: invokevirtual #748                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     110: ifeq          116
+     113: iconst_2
+     114: istore        6
+     116: iload         6
+     118: tableswitch   { // 0 to 2
+                     0: 144
+                     1: 154
+                     2: 173
+               default: 178
+          }
+     144: aload_2
+     145: invokestatic  #760                // Method java/lang/System.identityHashCode:(Ljava/lang/Object;)I
+     148: invokestatic  #348                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+     151: goto          190
+     154: aload_2
+     155: aload         4
+     157: iconst_0
+     158: aaload
+     159: if_acmpne     166
+     162: iconst_1
+     163: goto          167
+     166: iconst_0
+     167: invokestatic  #763                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+     170: goto          190
+     173: ldc           #78                 // String VulkanMod early loading animation
+     175: goto          190
+     178: new           #766                // class java/lang/UnsupportedOperationException
+     181: dup
+     182: aload_3
+     183: invokevirtual #745                // Method java/lang/reflect/Method.getName:()Ljava/lang/String;
+     186: invokespecial #768                // Method java/lang/UnsupportedOperationException."<init>":(Ljava/lang/String;)V
+     189: athrow
+     190: areturn
+
+  private static java.lang.Object lambda$newElement$1(java.lang.Object, java.lang.Object[]);
+    Code:
+       0: aload_0
+       1: areturn
+
+  private static java.lang.Object lambda$newElement$0(net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Painter, java.lang.Object[]);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iconst_0
+       3: aaload
+       4: checkcast     #618                // class net/minecraftforge/fml/earlydisplay/SimpleBufferBuilder
+       7: aload_1
+       8: iconst_1
+       9: aaload
+      10: checkcast     #561                // class net/minecraftforge/fml/earlydisplay/RenderElement$DisplayContext
+      13: invokeinterface #769,  3          // InterfaceMethod net/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Painter.paint:(Lnet/minecraftforge/fml/earlydisplay/SimpleBufferBuilder;Lnet/minecraftforge/fml/earlydisplay/RenderElement$DisplayContext;)V
+      18: aconst_null
+      19: areturn
+
+  private static void lambda$installOnRenderThread$0(net.vulkanmod.glredirect.earlydisplay.EarlyLoadingAnimation$Active[], int, int, java.lang.reflect.Field, net.minecraftforge.fml.earlydisplay.SimpleBufferBuilder, net.minecraftforge.fml.earlydisplay.RenderElement$DisplayContext);
+    Code:
+       0: aload_0
+       1: iconst_0
+       2: aaload
+       3: aload         4
+       5: aload         5
+       7: iload_1
+       8: iload_2
+       9: aload_3
+      10: invokestatic  #774                // Method draw:(Lnet/vulkanmod/glredirect/earlydisplay/EarlyLoadingAnimation$Active;Lnet/minecraftforge/fml/earlydisplay/SimpleBufferBuilder;Lnet/minecraftforge/fml/earlydisplay/RenderElement$DisplayContext;IILjava/lang/reflect/Field;)V
+      13: return
+
+  private static void lambda$installResourcePackImage$0(net.minecraftforge.fml.earlydisplay.DisplayWindow, byte[], java.lang.String);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokestatic  #777                // Method installOnRenderThread:(Lnet/minecraftforge/fml/earlydisplay/DisplayWindow;[BLjava/lang/String;)V
+       6: return
+
+  private static void lambda$start$0(net.minecraftforge.fml.earlydisplay.DisplayWindow, byte[], java.nio.file.Path);
+    Code:
+       0: ldc_w         #280                // class net/minecraftforge/fml/earlydisplay/DisplayWindow
+       3: ldc_w         #781                // String initializationFuture
+       6: invokestatic  #387                // Method field:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;
+       9: aload_0
+      10: invokevirtual #501                // Method java/lang/reflect/Field.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      13: checkcast     #783                // class java/util/concurrent/Future
+      16: astore_3
+      17: aload_3
+      18: ldc2_w        #785                // long 30000l
+      21: getstatic     #787                // Field java/util/concurrent/TimeUnit.MILLISECONDS:Ljava/util/concurrent/TimeUnit;
+      24: invokeinterface #793,  4          // InterfaceMethod java/util/concurrent/Future.get:(JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;
+      29: pop
+      30: aload_0
+      31: invokestatic  #282                // Method renderScheduler:(Lnet/minecraftforge/fml/earlydisplay/DisplayWindow;)Ljava/util/concurrent/ScheduledExecutorService;
+      34: aload_0
+      35: aload_1
+      36: aload_2
+      37: invokedynamic #796,  0            // InvokeDynamic #12:run:(Lnet/minecraftforge/fml/earlydisplay/DisplayWindow;[BLjava/nio/file/Path;)Ljava/lang/Runnable;
+      42: invokeinterface #289,  2          // InterfaceMethod java/util/concurrent/ScheduledExecutorService.execute:(Ljava/lang/Runnable;)V
+      47: goto          63
+      50: astore_3
+      51: getstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+      54: ldc_w         #797                // String Unable to install the early loading animation
+      57: aload_3
+      58: invokeinterface #299,  3          // InterfaceMethod org/apache/logging/log4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Throwable;)V
+      63: return
+    Exception table:
+       from    to  target type
+           0    47    50   Class java/lang/Throwable
+
+  private static void lambda$start$1(net.minecraftforge.fml.earlydisplay.DisplayWindow, byte[], java.nio.file.Path);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokeinterface #799,  1          // InterfaceMethod java/nio/file/Path.toString:()Ljava/lang/String;
+       8: invokestatic  #777                // Method installOnRenderThread:(Lnet/minecraftforge/fml/earlydisplay/DisplayWindow;[BLjava/lang/String;)V
+      11: return
+
+  static {};
+    Code:
+       0: ldc_w         #801                // String VulkanModEarlyLoading
+       3: invokestatic  #803                // Method org/apache/logging/log4j/LogManager.getLogger:(Ljava/lang/String;)Lorg/apache/logging/log4j/Logger;
+       6: putstatic     #23                 // Field LOGGER:Lorg/apache/logging/log4j/Logger;
+       9: ldc_w         #809                // String [a-z0-9_.-]{2,}:[a-z0-9_./-]+
+      12: invokestatic  #811                // Method java/util/regex/Pattern.compile:(Ljava/lang/String;)Ljava/util/regex/Pattern;
+      15: putstatic     #147                // Field RESOURCE_LOCATION:Ljava/util/regex/Pattern;
+      18: return
+}

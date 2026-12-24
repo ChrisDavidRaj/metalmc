@@ -1,0 +1,101 @@
+Compiled from "GlCandidateScanner.java"
+final class net.vulkanmod.glredirect.GlCandidateScanner$PathFilterCheck {
+  private final java.util.function.BiPredicate<java.lang.String, java.lang.String> filter;
+
+  private final java.lang.String base;
+
+  private final java.util.Map<java.lang.String, java.lang.Boolean> dirs;
+
+  net.vulkanmod.glredirect.GlCandidateScanner$PathFilterCheck(java.nio.file.Path, java.util.function.BiPredicate<java.lang.String, java.lang.String>);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: new           #7                  // class java/util/HashMap
+       8: dup
+       9: invokespecial #9                  // Method java/util/HashMap."<init>":()V
+      12: putfield      #10                 // Field dirs:Ljava/util/Map;
+      15: aload_0
+      16: aload_2
+      17: putfield      #16                 // Field filter:Ljava/util/function/BiPredicate;
+      20: aload_1
+      21: invokeinterface #20,  1           // InterfaceMethod java/nio/file/Path.toString:()Ljava/lang/String;
+      26: bipush        92
+      28: bipush        47
+      30: invokevirtual #26                 // Method java/lang/String.replace:(CC)Ljava/lang/String;
+      33: astore_3
+      34: aload_0
+      35: aload_3
+      36: invokevirtual #32                 // Method java/lang/String.length:()I
+      39: iconst_1
+      40: if_icmple     60
+      43: aload_3
+      44: ldc           #36                 // String /
+      46: invokevirtual #38                 // Method java/lang/String.startsWith:(Ljava/lang/String;)Z
+      49: ifeq          60
+      52: aload_3
+      53: iconst_1
+      54: invokevirtual #42                 // Method java/lang/String.substring:(I)Ljava/lang/String;
+      57: goto          61
+      60: aload_3
+      61: putfield      #46                 // Field base:Ljava/lang/String;
+      64: return
+
+  boolean test(java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #16                 // Field filter:Ljava/util/function/BiPredicate;
+       4: ifnonnull     9
+       7: iconst_1
+       8: ireturn
+       9: aload_1
+      10: bipush        47
+      12: invokevirtual #50                 // Method java/lang/String.indexOf:(I)I
+      15: istore_2
+      16: iload_2
+      17: ifle          69
+      20: aload_1
+      21: iconst_0
+      22: iload_2
+      23: iconst_1
+      24: iadd
+      25: invokevirtual #54                 // Method java/lang/String.substring:(II)Ljava/lang/String;
+      28: astore_3
+      29: aload_0
+      30: getfield      #10                 // Field dirs:Ljava/util/Map;
+      33: aload_3
+      34: aload_0
+      35: invokedynamic #57,  0             // InvokeDynamic #0:apply:(Lnet/vulkanmod/glredirect/GlCandidateScanner$PathFilterCheck;)Ljava/util/function/Function;
+      40: invokeinterface #61,  3           // InterfaceMethod java/util/Map.computeIfAbsent:(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;
+      45: checkcast     #67                 // class java/lang/Boolean
+      48: invokevirtual #69                 // Method java/lang/Boolean.booleanValue:()Z
+      51: ifne          56
+      54: iconst_0
+      55: ireturn
+      56: aload_1
+      57: bipush        47
+      59: iload_2
+      60: iconst_1
+      61: iadd
+      62: invokevirtual #73                 // Method java/lang/String.indexOf:(II)I
+      65: istore_2
+      66: goto          16
+      69: aload_0
+      70: getfield      #16                 // Field filter:Ljava/util/function/BiPredicate;
+      73: aload_1
+      74: aload_0
+      75: getfield      #46                 // Field base:Ljava/lang/String;
+      78: invokeinterface #76,  3           // InterfaceMethod java/util/function/BiPredicate.test:(Ljava/lang/Object;Ljava/lang/Object;)Z
+      83: ireturn
+
+  private java.lang.Boolean lambda$test$0(java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #16                 // Field filter:Ljava/util/function/BiPredicate;
+       4: aload_1
+       5: aload_0
+       6: getfield      #46                 // Field base:Ljava/lang/String;
+       9: invokeinterface #76,  3           // InterfaceMethod java/util/function/BiPredicate.test:(Ljava/lang/Object;Ljava/lang/Object;)Z
+      14: invokestatic  #82                 // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+      17: areturn
+}
