@@ -1,0 +1,350 @@
+flush now
+[Loading] INITIALIZING
+Starting TLauncher 2.9382 RELEASE
+For more information, visit https://tlauncher.org/
+Startup time: Dec 24, 2026, 12:38:32вЂЇPM
+Running folder /Users/Chris David/Library/Application Support/tlauncher/starter
+---
+[Loading] LOADING_CONFIGURATION
+Machine info: -------------------------------------------------------
+Mac OS X 12.7.6, Java 21.0.11, jvm bit x64, 8192 MB RAM
+java path=/Users/Chris David/Library/Application Support/tlauncher/starter/jre_default/jre-21.0.11-macOS-x64.jre_temp/bin/java
+Intel Iris Plus Graphics 640
+-------------------------------------------------------
+Selected locale: en, country: IN
+check internet connection https://mps.tlauncher.ru/api/check.bin timeout 1500 ms
+check internet connection https://ruzone.securelogger.top/check.bin timeout 1500 ms
+check internet connection https://securelogger.net/check.bin timeout 1500 ms
+[Loading] LOADING_CONSOLE
+[Downloader2] Loaded configuration: good
+[Browser] Loading resources...
+[Browser] Cleaning up after loading:
+Starting garbage collector: 60 / 71 MB
+Garbage collector completed: 31 / 71 MB
+passed securelogger.net within 777 ms
+check internet connection https://res.tlauncher.ru/check.bin timeout 1500 ms
+passed res.tlauncher.ru within 1001 ms
+check internet connection https://mps.fastrepo.org/api/check.bin timeout 1500 ms
+do head request -> https://repo.tl.vg/update/downloads/configs_v1/pages/index_en.html RequestMetadata(lastModified=Wed, 23 Dec 2026 23:09:02 GMT, eTag=null, sha1=c84efd420f57fa5470da830d7ec50ce30aa5f168, lastAccessAt=1798095489138) local file /Users/Chris David/Library/Application Support/tlauncher/cache/https_repo.tl.vg/update/downloads/configs_v1/pages/index_en.html
+do get request https://repo.tl.vg/update/downloads/configs_v1/pages/index_en.html, saved to /Users/Chris David/Library/Application Support/tlauncher/cache/https_repo.tl.vg/update/downloads/configs_v1/pages/index_en.html
+[Loading] LOADING_MANAGERS
+[Browser] Running in JavaFX Thread
+[Browser] Preparing JavaFX...
+[LocalVersionList] Base directory: /Users/Chris David/Library/Application Support/minecraft
+[ProfileManager] Refreshing profiles from: /Users/Chris David/Library/Application Support/minecraft/TlauncherProfiles.json
+[AdvertisingStatusObserver]  started to get ad information
+do head request -> https://repo.tl.vg/update/downloads/libraries/org/tlauncher/authlib/libraries-1.7.json RequestMetadata(lastModified=Wed, 23 Dec 2026 12:43:14 GMT, eTag=W/6b2bc1e2-64c59, sha1=53fbcdd2c052a3f669307e84ce22a544708569ab, lastAccessAt=1798095489236) local file /Users/Chris David/Library/Application Support/tlauncher/cache/https_repo.tl.vg/update/downloads/libraries/org/tlauncher/authlib/libraries-1.7.json
+[Browser] Initializing...
+[JFXStartPageLoader]  start load page: file:///Users/Chris%20David/Library/Application%20Support/tlauncher/cache/https_repo.tl.vg/update/downloads/configs_v1/pages/index_en.html
+passed mps.fastrepo.org within 672 ms
+check internet connection https://mps.tl.vg/api/check.bin timeout 1500 ms
+check internet connection https://mps.tlauncher.ru/api/check.bin timeout 4500 ms
+check internet connection https://ruzone.securelogger.top/check.bin timeout 4500 ms
+passed mps.tl.vg within 221 ms
+check internet connection https://res.tl.vg/check.bin timeout 1500 ms
+passed res.tl.vg within 207 ms
+check internet connection https://securelogger.top/check.bin timeout 1500 ms
+passed mps.tlauncher.ru within 2991 ms
+passed ruzone.securelogger.top within 2990 ms
+check internet connection https://rescl.tl.vg/check.bin timeout 1500 ms
+check internet connection https://piston-meta.mojang.com/v1/packages/d7aae43ea69d80cc3441bee4179abd791f6534cd/1.9.json timeout 1500 ms
+passed rescl.tl.vg within 46 ms
+passed piston-meta.mojang.com within 87 ms
+[JFXStartPageLoader]  succeeded load page: file:///Users/Chris%20David/Library/Application%20Support/tlauncher/cache/https_repo.tl.vg/update/downloads/configs_v1/pages/index_en.html during 0
+[Browser@1903768449] Loaded successfully: "file:///Users/Chris%20David/Library/Application%20Support/tlauncher/cache/https_repo.tl.vg/update/downloads/configs_v1/pages/index_en.html"
+[Browser] fx thread has waited status of ad
+[AdvertisingStatusObserver]  finished to get add information
+[Browser] fx thread continuing work
+profiles is saved successfully
+[Loading] LOADING_WINDOW
+[Browser] add listens into server_choose
+[Browser] finished listens into server_choose
+do head request -> https://repo.tl.vg/update/downloads/configs/inner_servers-1.3.json RequestMetadata(lastModified=Wed, 23 Dec 2026 19:44:01 GMT, eTag=W/6b2c2481-1884, sha1=624ec57216cd48145fe3fc93b92bddf4107a5fc9, lastAccessAt=1798095490459) local file /Users/Chris David/Library/Application Support/tlauncher/cache/https_repo.tl.vg/update/downloads/configs/inner_servers-1.3.json
+passed securelogger.top within 607 ms
+[Loading] PREPARING_MAINPANE
+[Downloader2] Loaded configuration: good
+[BrowserSimplePanel]	 constructor
+[Loading] POSTINIT_GUI
+[Frame] Packing main frame...
+[Frame] Resizing main pane...
+Visibility set.
+[Loading] REFRESHING_INFO
+[VersionManager] Refreshing versions remotely...
+Started! (6069 ms.)
+[Loading] SUCCESS
+[TLauncher] starter can be closed
+do head request -> https://repo.tl.vg/update/downloads/versions/new5/additional_assets-1.1.json RequestMetadata(lastModified=Mon, 22 Dec 2025 19:39:29 GMT, eTag=W/69499e71-2fb63, sha1=ce6a8f0ee2eda2df06f02778dc16fddb71bb30e3, lastAccessAt=1798095493464) local file /Users/Chris David/Library/Application Support/tlauncher/cache/https_repo.tl.vg/update/downloads/versions/new5/additional_assets-1.1.json
+[TLauncher] show tlauncher!!!
+remove appender: console
+Searching for IPC: /var/folders/2w/gryxlsds64nc17h9f96j2wp80000gn/T//discord-ipc-0
+do head request -> https://repo.tl.vg/update/downloads/versions/new5/version_manifest.json RequestMetadata(lastModified=Wed, 23 Dec 2026 13:01:11 GMT, eTag=W/6b2bc617-caec, sha1=71693edcedf64e31abcadb90125e7a6f96f30248, lastAccessAt=1798095493798) local file /Users/Chris David/Library/Application Support/tlauncher/cache/https_repo.tl.vg/update/downloads/versions/new5/version_manifest.json
+do head request -> https://repo.tl.vg/update/downloads/versions/new5/skin/versions/version_manifest.json RequestMetadata(lastModified=Wed, 20 May 2026 10:24:19 GMT, eTag=W/6a0d8bd3-326c, sha1=a6b7604d0855bb18231a85ab34b0e8e88effc981, lastAccessAt=1798095493608) local file /Users/Chris David/Library/Application Support/tlauncher/cache/https_repo.tl.vg/update/downloads/versions/new5/skin/versions/version_manifest.json
+do head request -> https://launchermeta.mojang.com/mc/game/version_manifest.json RequestMetadata(lastModified=Thu, 17 Dec 2026 15:59:36 GMT, eTag=0x8DF5C56BFD50C4B, sha1=32974583fa7901d42a0fff44d7c5cd18414b69f4, lastAccessAt=1798091631944) local file /Users/Chris David/Library/Application Support/tlauncher/cache/https_launchermeta.mojang.com/mc/game/version_manifest.json
+[SkinVersionList] Got in 177 ms
+[ExtraVersionList] Got in 216 ms
+[OfficialVersionList] Got in 343 ms
+[VersionManager] Versions has been refreshed (431 ms)
+do head request -> https://repo.tl.vg/update/lch/additional_hot_servers-1.0.json RequestMetadata(lastModified=Tue, 22 Dec 2026 13:04:01 GMT, eTag=W/6b2a7541-26f8, sha1=3d98657dbc708cecfccec4f8d5b6594b5dc4203b, lastAccessAt=1798091632178) local file /Users/Chris David/Library/Application Support/tlauncher/cache/https_repo.tl.vg/update/lch/additional_hot_servers-1.0.json
+do head request -> https://repo.tl.vg/update/lch/servers/hot_servers-1.0.json RequestMetadata(lastModified=Tue, 22 Dec 2026 13:04:01 GMT, eTag=W/6b2a7541-f6fb, sha1=b12959e4e73c8f04f1cc586e7fbf5dd5656d8960, lastAccessAt=1798091632179) local file /Users/Chris David/Library/Application Support/tlauncher/cache/https_repo.tl.vg/update/lch/servers/hot_servers-1.0.json
+run server on  37842
+discrord setting status problem: java.net.SocketException: No such file or directory
+[Double running] clear time label
+Success deleted  /Users/Chris David/Library/Application Support/tlauncher/doubleRunningProtection.txt
+[LoginForm] run process:
+AccountComboBox.validte pre game launch username Account{skinType=TLAUNCHER, displayName=chris8427, type=TLAUNCHER, accessToken=(not null), userid=Chris8427, uuid=a24b387d5d4711eb9b92d45d64bce613, username=Chris8427} TLAUNCHER
+[TlauncherAuthenticator] Staring to authenticate: Account{skinType=TLAUNCHER, displayName=chris8427, type=TLAUNCHER, accessToken=(not null), userid=Chris8427, uuid=a24b387d5d4711eb9b92d45d64bce613, username=Chris8427}
+[TlauncherAuthenticator] hasUsername: Chris8427
+[TlauncherAuthenticator] hasPassword: false
+[TlauncherAuthenticator] hasAccessToken: true
+[TlauncherAuthenticator] Loggining in with token
+[TlauncherAuthenticator] Log in successful!
+[TlauncherAuthenticator] hasUUID: true
+[TlauncherAuthenticator] hasAccessToken: true
+[TlauncherAuthenticator] hasProfiles: true
+[TlauncherAuthenticator] hasProfile: true
+[TlauncherAuthenticator] hasProperties: true
+saved account Account{skinType=TLAUNCHER, displayName=chris8427, type=TLAUNCHER, accessToken=(not null), userid=Chris8427, uuid=a24b387d5d4711eb9b92d45d64bce613, username=Chris8427}
+profiles is saved successfully
+[LoginForm] Login was OK. Trying to launch now.
+[Launcher] Running under TLauncher 2.9382
+[Launcher] Collecting info...
+before clearLibrary /Users/Chris David/Library/Application Support/minecraft/mods/.DS_Store
+written:  []
+after clearLibrary /Users/Chris David/Library/Application Support/minecraft/mods/.DS_Store
+[Launcher] Force update: false
+[Launcher] Selected version: Forge 1.20.1 Metal
+[Launcher] Selected account: Account{skinType=TLAUNCHER, displayName=chris8427, type=TLAUNCHER, accessToken=(not null), userid=Chris8427, uuid=a24b387d5d4711eb9b92d45d64bce613, username=Chris8427}
+[Launcher] Version sync info: VersionSyncInfo{id='Forge 1.20.1 Metal',
+local=CompleteVersion{id='Forge 1.20.1 Metal', time=Tue Oct 13 16:25:27 IST 2026, release=Mon Jun 12 13:25:51 IST 2023, type=modified, class=cpw.mods.bootstraplauncher.BootstrapLauncher, minimumVersion=21, assets='5', source=LOCAL_VERSION_REPO, list=net.minecraft.launcher.updater.LocalVersionList@3c7c01f6, libraries=[Library{name='cpw.mods:securejarhandler:2.1.10', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.ow2.asm:asm:9.9.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.ow2.asm:asm-commons:9.9.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.ow2.asm:asm-tree:9.9.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.ow2.asm:asm-util:9.9.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.ow2.asm:asm-analysis:9.9.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecraftforge:accesstransformers:8.0.4', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.antlr:antlr4-runtime:4.9.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecraftforge:eventbus:6.2.33', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecraftforge:forgespi:7.0.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecraftforge:coremods:5.2.4', rules=null, natives=null, extract=null, packed='null'}, Library{name='cpw.mods:modlauncher:10.0.9', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecraftforge:unsafe:0.2.0', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecraftforge:mergetool:1.1.5:api', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.electronwill.night-config:core:3.6.4', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.electronwill.night-config:toml:3.6.4', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.apache.maven:maven-artifact:3.8.5', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.jodah:typetools:0.6.3', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecrell:terminalconsoleappender:1.2.0', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.jline:jline-reader:3.12.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.jline:jline-terminal:3.12.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.spongepowered:mixin:0.8.5', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.openjdk.nashorn:nashorn-core:15.4', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecraftforge:JarJarSelector:0.3.19', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecraftforge:JarJarMetadata:0.3.19', rules=null, natives=null, extract=null, packed='null'}, Library{name='cpw.mods:bootstraplauncher:1.1.2', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecraftforge:JarJarFileSystems:0.3.19', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecraftforge:fmlloader:1.20.1-47.4.28', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.minecraftforge:fmlearlydisplay:1.20.1-47.4.28', rules=null, natives=null, extract=null, packed='null'}, Library{name='ca.weblite:java-objc-bridge:1.1', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='com.github.oshi:oshi-core:6.2.2', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.google.code.gson:gson:2.10', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.google.guava:failureaccess:1.0.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.google.guava:guava:31.1-jre', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.ibm.icu:icu4j:71.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.mojang:authlib:4.0.43', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.mojang:blocklist:1.0.10', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.mojang:brigadier:1.1.8', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.mojang:datafixerupper:6.0.8', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.mojang:logging:1.1.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.mojang:patchy:2.2.10', rules=null, natives=null, extract=null, packed='null'}, Library{name='com.mojang:text2speech:1.17.9', rules=null, natives=null, extract=null, packed='null'}, Library{name='commons-codec:commons-codec:1.15', rules=null, natives=null, extract=null, packed='null'}, Library{name='commons-io:commons-io:2.11.0', rules=null, natives=null, extract=null, packed='null'}, Library{name='commons-logging:commons-logging:1.2', rules=null, natives=null, extract=null, packed='null'}, Library{name='io.netty:netty-buffer:4.1.82.Final', rules=null, natives=null, extract=null, packed='null'}, Library{name='io.netty:netty-codec:4.1.82.Final', rules=null, natives=null, extract=null, packed='null'}, Library{name='io.netty:netty-common:4.1.82.Final', rules=null, natives=null, extract=null, packed='null'}, Library{name='io.netty:netty-handler:4.1.82.Final', rules=null, natives=null, extract=null, packed='null'}, Library{name='io.netty:netty-resolver:4.1.82.Final', rules=null, natives=null, extract=null, packed='null'}, Library{name='io.netty:netty-transport-classes-epoll:4.1.82.Final', rules=null, natives=null, extract=null, packed='null'}, Library{name='io.netty:netty-transport-native-epoll:4.1.82.Final:linux-aarch_64', rules=[Rule{action=ALLOW, os=OSRestriction{name=LINUX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='io.netty:netty-transport-native-epoll:4.1.82.Final:linux-x86_64', rules=[Rule{action=ALLOW, os=OSRestriction{name=LINUX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='io.netty:netty-transport-native-unix-common:4.1.82.Final', rules=null, natives=null, extract=null, packed='null'}, Library{name='io.netty:netty-transport:4.1.82.Final', rules=null, natives=null, extract=null, packed='null'}, Library{name='it.unimi.dsi:fastutil:8.5.9', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.java.dev.jna:jna-platform:5.12.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.java.dev.jna:jna:5.12.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='net.sf.jopt-simple:jopt-simple:5.0.4', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.apache.commons:commons-compress:1.21', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.apache.commons:commons-lang3:3.12.0', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.apache.httpcomponents:httpclient:4.5.13', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.apache.httpcomponents:httpcore:4.4.15', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.apache.logging.log4j:log4j-api:2.19.0', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.apache.logging.log4j:log4j-core:2.19.0', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.apache.logging.log4j:log4j-slf4j2-impl:2.19.0', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.joml:joml:1.10.5', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-glfw:3.3.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-glfw:3.3.1:natives-linux', rules=[Rule{action=ALLOW, os=OSRestriction{name=LINUX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-glfw:3.3.1:natives-macos', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-glfw:3.3.1:natives-macos-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-glfw:3.3.1:natives-windows', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-glfw:3.3.1:natives-windows-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-glfw:3.3.1:natives-windows-x86', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-jemalloc:3.3.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-jemalloc:3.3.1:natives-linux', rules=[Rule{action=ALLOW, os=OSRestriction{name=LINUX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-jemalloc:3.3.1:natives-macos', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-jemalloc:3.3.1:natives-macos-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-jemalloc:3.3.1:natives-windows', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-jemalloc:3.3.1:natives-windows-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-jemalloc:3.3.1:natives-windows-x86', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-openal:3.3.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-openal:3.3.1:natives-linux', rules=[Rule{action=ALLOW, os=OSRestriction{name=LINUX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-openal:3.3.1:natives-macos', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-openal:3.3.1:natives-macos-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-openal:3.3.1:natives-windows', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-openal:3.3.1:natives-windows-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-openal:3.3.1:natives-windows-x86', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-opengl:3.3.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-opengl:3.3.1:natives-linux', rules=[Rule{action=ALLOW, os=OSRestriction{name=LINUX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-opengl:3.3.1:natives-macos', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-opengl:3.3.1:natives-macos-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-opengl:3.3.1:natives-windows', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-opengl:3.3.1:natives-windows-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-opengl:3.3.1:natives-windows-x86', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-stb:3.3.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-stb:3.3.1:natives-linux', rules=[Rule{action=ALLOW, os=OSRestriction{name=LINUX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-stb:3.3.1:natives-macos', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-stb:3.3.1:natives-macos-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-stb:3.3.1:natives-windows', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-stb:3.3.1:natives-windows-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-stb:3.3.1:natives-windows-x86', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-tinyfd:3.3.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-tinyfd:3.3.1:natives-linux', rules=[Rule{action=ALLOW, os=OSRestriction{name=LINUX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-tinyfd:3.3.1:natives-macos', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-tinyfd:3.3.1:natives-macos-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows-x86', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl:3.3.1', rules=null, natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl:3.3.1:natives-linux', rules=[Rule{action=ALLOW, os=OSRestriction{name=LINUX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl:3.3.1:natives-macos', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl:3.3.1:natives-macos-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=OSX, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl:3.3.1:natives-windows', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl:3.3.1:natives-windows-arm64', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.lwjgl:lwjgl:3.3.1:natives-windows-x86', rules=[Rule{action=ALLOW, os=OSRestriction{name=WINDOWS, version='null'}, features=null}], natives=null, extract=null, packed='null'}, Library{name='org.slf4j:slf4j-api:2.0.1', rules=null, natives=null, extract=null, packed='null'}]},
+remote=null, isInstalled=true, hasRemote=false, isUpToDate=true}
+do head request -> https://rescl.tl.vg/b/jvm/java_configuration.json RequestMetadata(lastModified=Thu, 08 Jan 2026 08:29:08 GMT, eTag=52d25e534fd70a88bb655e3b1df6a67d, sha1=0f47bc501bbc5009f34bdedb5a232d2ecce640fa, lastAccessAt=1798091664127) local file /Users/Chris David/Library/Application Support/tlauncher/cache/https_rescl.tlauncher.org/b/jvm/java_configuration.json
+[Launcher] Checking conditions...
+[Launcher] SUCCESS Collect info completed!
+[Launcher] Comparing assets...
+[AssetsManager] Checking resources...
+[AssetsManager] Reading indexes from file /Users/Chris David/Library/Application Support/minecraft/assets/indexes/5.json
+[AssetsManager] checked resorces in: 28 ms.
+[Launcher] finished comparing assets: 106 ms.
+[VersionManager] Required for version Forge 1.20.1 Metal: []
+[Modpack]  check resources
+[Modpack]  check CompositeResources
+used default java runtime
+Minecraft requires java version: 17, java path: /Users/Chris David/Library/Application Support/minecraft/runtime/java-runtime-gamma/osx/java-runtime-gamma/jre.bundle/Contents/Home/bin/java
+library will be replaced: com.mojang:authlib:4.0.43 -> org.tlauncher:authlib:4.0.43.1
+library will be replaced: com.mojang:patchy:2.2.10 -> org.tlauncher:patchy:2.2.101
+[Launcher] Unpacking natives...
+[Launcher] Constructing process...
+[Launcher] Constructing classpath...
+backup world is active: true
+[Launcher] Getting Minecraft arguments...
+[Launcher] Full command: /Users/Chris David/Library/Application Support/minecraft/runtime/java-runtime-gamma/osx/java-runtime-gamma/jre.bundle/Contents/Home/bin/java -Xdock:icon="/Users/Chris David/Library/Application Support/minecraft/assets/objects/f0/f00657542252858a721e715a2e888a9226404e35" -Xdock:name=Minecraft -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M -Dfml.ignoreInvalidMinecraftCertificates=true -Dfml.ignorePatchDiscrepancies=true -Djava.net.preferIPv4Stack=true -XstartOnFirstThread -Xss1M -XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics -Djava.library.path=/Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/natives -Djna.tmpdir=/Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/natives -Dorg.lwjgl.system.SharedLibraryExtractPath=/Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/natives -Dio.netty.native.workdir=/Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/natives -Dminecraft.launcher.brand=minecraft-launcher -Dminecraft.launcher.version=2.3.173 -cp /Users/Chris David/Library/Application Support/minecraft/libraries/cpw/mods/securejarhandler/2.1.10/securejarhandler-2.1.10.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/ow2/asm/asm-commons/9.9.1/asm-commons-9.9.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/ow2/asm/asm-tree/9.9.1/asm-tree-9.9.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/ow2/asm/asm-util/9.9.1/asm-util-9.9.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/ow2/asm/asm-analysis/9.9.1/asm-analysis-9.9.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/accesstransformers/8.0.4/accesstransformers-8.0.4.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/antlr/antlr4-runtime/4.9.1/antlr4-runtime-4.9.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/eventbus/6.2.33/eventbus-6.2.33.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/forgespi/7.0.1/forgespi-7.0.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/coremods/5.2.4/coremods-5.2.4.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/cpw/mods/modlauncher/10.0.9/modlauncher-10.0.9.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/mergetool/1.1.5/mergetool-1.1.5-api.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/electronwill/night-config/core/3.6.4/core-3.6.4.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/electronwill/night-config/toml/3.6.4/toml-3.6.4.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/jodah/typetools/0.6.3/typetools-0.6.3.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/jline/jline-reader/3.12.1/jline-reader-3.12.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/jline/jline-terminal/3.12.1/jline-terminal-3.12.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/JarJarSelector/0.3.19/JarJarSelector-0.3.19.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/JarJarMetadata/0.3.19/JarJarMetadata-0.3.19.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/cpw/mods/bootstraplauncher/1.1.2/bootstraplauncher-1.1.2.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/JarJarFileSystems/0.3.19/JarJarFileSystems-0.3.19.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/fmlloader/1.20.1-47.4.28/fmlloader-1.20.1-47.4.28.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/fmlearlydisplay/1.20.1-47.4.28/fmlearlydisplay-1.20.1-47.4.28.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.2.2/oshi-core-6.2.2.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10/gson-2.10.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/google/guava/guava/31.1-jre/guava-31.1-jre.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/71.1/icu4j-71.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/tlauncher/authlib/4.0.43.1/authlib-4.0.43.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.1.8/brigadier-1.1.8.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/mojang/logging/1.1.1/logging-1.1.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/tlauncher/patchy/2.2.101/patchy-2.2.101.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.15/commons-codec-1.15.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.11.0/commons-io-2.11.0.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.82.Final/netty-buffer-4.1.82.Final.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.82.Final/netty-codec-4.1.82.Final.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.82.Final/netty-common-4.1.82.Final.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.82.Final/netty-handler-4.1.82.Final.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.82.Final/netty-resolver-4.1.82.Final.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.82.Final/netty-transport-classes-epoll-4.1.82.Final.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.82.Final/netty-transport-native-unix-common-4.1.82.Final.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.82.Final/netty-transport-4.1.82.Final.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.9/fastutil-8.5.9.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.12.1/jna-platform-5.12.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.21/commons-compress-1.21.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.15/httpcore-4.4.15.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1-natives-macos.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.1/lwjgl-glfw-3.3.1-natives-macos-arm64.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.1/lwjgl-jemalloc-3.3.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.1/lwjgl-jemalloc-3.3.1-natives-macos.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.1/lwjgl-jemalloc-3.3.1-natives-macos-arm64.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1-natives-macos.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.1/lwjgl-openal-3.3.1-natives-macos-arm64.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.1/lwjgl-opengl-3.3.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.1/lwjgl-opengl-3.3.1-natives-macos.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.1/lwjgl-opengl-3.3.1-natives-macos-arm64.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1-natives-macos.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.1/lwjgl-stb-3.3.1-natives-macos-arm64.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1-natives-macos.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.1/lwjgl-tinyfd-3.3.1-natives-macos-arm64.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1-natives-macos.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1-natives-macos-arm64.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.1/slf4j-api-2.0.1.jar:/Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/Forge 1.20.1 Metal.jar -Djava.net.preferIPv6Addresses=system -DignoreList=bootstraplauncher,securejarhandler,asm-commons,asm-util,asm-analysis,asm-tree,asm,JarJarFileSystems,client-extra,fmlcore,javafmllanguage,lowcodelanguage,mclanguage,forge-,Forge 1.20.1 Metal.jar -DmergeModules=jna-5.10.0.jar,jna-platform-5.10.0.jar -DlibraryDirectory=/Users/Chris David/Library/Application Support/minecraft/libraries -p /Users/Chris David/Library/Application Support/minecraft/libraries/cpw/mods/bootstraplauncher/1.1.2/bootstraplauncher-1.1.2.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/cpw/mods/securejarhandler/2.1.10/securejarhandler-2.1.10.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/ow2/asm/asm-commons/9.9.1/asm-commons-9.9.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/ow2/asm/asm-util/9.9.1/asm-util-9.9.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/ow2/asm/asm-analysis/9.9.1/asm-analysis-9.9.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/ow2/asm/asm-tree/9.9.1/asm-tree-9.9.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar:/Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/JarJarFileSystems/0.3.19/JarJarFileSystems-0.3.19.jar --add-modules ALL-MODULE-PATH --add-opens java.base/java.util.jar=cpw.mods.securejarhandler --add-opens java.base/java.lang.invoke=cpw.mods.securejarhandler --add-exports java.base/sun.security.util=cpw.mods.securejarhandler --add-exports jdk.naming.dns/com.sun.jndi.dns=java.naming -Dminecraft.applet.TargetDirectory=/Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal -DlibraryDirectory=/Users/Chris David/Library/Application Support/minecraft/libraries -Dcountry=IN -DstarterDomainAvailabilityV1=/Users/Chris David/Library/Application Support/tlauncher/starter/domainAvailability.json -Dlog4j.configurationFile=/Users/Chris David/Library/Application Support/minecraft/assets/log_configs/client-1.12.xml -DLibLoader.modsFolder=/Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods -Xmx3584M cpw.mods.bootstraplauncher.BootstrapLauncher --username chris8427 --version Forge 1.20.1 Metal --gameDir /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal --assetsDir /Users/Chris David/Library/Application Support/minecraft/assets --assetIndex 5 --uuid a24b387d-5d47-11eb-9b92-d45d64bce613 --accessToken null --clientId null --xuid null --userType mojang --versionType modified --width 925 --height 530 --launchTarget forgeclient --fml.forgeVersion 47.4.28 --fml.mcVersion 1.20.1 --fml.forgeGroup net.minecraftforge --fml.mcpVersion 20230612.114412 -Dorg.lwjgl.vulkan.libname="/Users/Chris David/Library/Application Support/minecraft/versions/vulkan-BOD/moltenvk/libMoltenVK.dylib"
+[Launcher] Launching Minecraft...
+mods after /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods/.DS_Store, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods/metalmc-1.0.0.jar, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods/mezz_config-1.20.1-forge-0.7.1.jar, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods/corpse-forge-1.20.1-1.0.23.jar, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods/travelersbackpack-forge-1.20.1-9.1.59.jar, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods/tl_skin_cape_forge_1.20_1.20.1-1.32.jar, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods/faunaengine-1.3-1.20.1-forge.jar, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods/bookofdragons-1.4.2-1.20.1.jar, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods/xaerominimap-forge-1.20.1-26.6.0.jar, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods/ferritecore-6.0.1-forge.jar, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods/jei-1.20.1-forge-15.75.0.244.jar
+[Launcher] Game skin type: TLAUNCHER
+[Launcher] Starting Minecraft Forge 1.20.1 Metal...
+[Launcher] Launching in: /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal
+Starting garbage collector: 134 / 214 MB
+Garbage collector completed: 73 / 214 MB
+[Launcher] Processing post-launch actions. Assist launch: true
+===============================================================================================
+[12:38:54] [main/INFO]: ModLauncher running: args [--username, chris8427, --version, Forge 1.20.1 Metal, --gameDir, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal, --assetsDir, /Users/Chris David/Library/Application Support/minecraft/assets, --assetIndex, 5, --uuid, a24b387d-5d47-11eb-9b92-d45d64bce613, --accessToken, вќ„вќ„вќ„вќ„вќ„вќ„вќ„вќ„, --clientId, null, --xuid, null, --userType, mojang, --versionType, modified, --width, 925, --height, 530, --launchTarget, forgeclient, --fml.forgeVersion, 47.4.28, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, -Dorg.lwjgl.vulkan.libname="/Users/Chris, David/Library/Application, Support/minecraft/versions/vulkan-BOD/moltenvk/libMoltenVK.dylib"]
+[12:38:54] [main/INFO]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.15 by Microsoft; OS Mac OS X arch x86_64 version 12.7.6
+[12:38:54] [main/INFO]: Loading ImmediateWindowProvider fmlearlywindow
+[12:38:54] [main/INFO]: Trying GL version 4.6
+[12:38:54] [main/INFO]: Trying GL version 4.5
+[12:38:54] [main/INFO]: Trying GL version 4.4
+[12:38:54] [main/INFO]: Trying GL version 4.3
+[12:38:54] [main/INFO]: Trying GL version 4.2
+[12:38:54] [main/INFO]: Trying GL version 4.1
+[12:38:54] [main/INFO]: Requested GL version 4.1 got version 4.1
+[12:38:55] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar%2394!/ Service=ModLauncher Env=CLIENT
+[12:38:55] [pool-2-thread-1/INFO]: GL info: Intel(R) Iris(TM) Plus Graphics 640 GL version 4.1 INTEL-18.8.16, Intel Inc.
+[12:38:55] [main/INFO]: Found mod file bookofdragons-1.4.2-1.20.1.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[12:38:55] [main/INFO]: Found mod file corpse-forge-1.20.1-1.0.23.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[12:38:55] [main/INFO]: Found mod file faunaengine-1.3-1.20.1-forge.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[12:38:55] [main/INFO]: Found mod file ferritecore-6.0.1-forge.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[12:38:55] [main/INFO]: Found mod file jei-1.20.1-forge-15.75.0.244.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[12:38:55] [main/INFO]: Found mod file metalmc-1.0.0.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[12:38:55] [main/INFO]: Found mod file mezz_config-1.20.1-forge-0.7.1.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[12:38:55] [main/INFO]: Found mod file tl_skin_cape_forge_1.20_1.20.1-1.32.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[12:38:55] [main/INFO]: Found mod file travelersbackpack-forge-1.20.1-9.1.59.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[12:38:55] [main/INFO]: Found mod file xaerominimap-forge-1.20.1-26.6.0.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[12:38:55] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/fmlcore/1.20.1-47.4.28/fmlcore-1.20.1-47.4.28.jar is missing mods.toml file
+[12:38:55] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/javafmllanguage/1.20.1-47.4.28/javafmllanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[12:38:55] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/lowcodelanguage/1.20.1-47.4.28/lowcodelanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[12:38:55] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/mclanguage/1.20.1-47.4.28/mclanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[12:38:55] [main/INFO]: Found mod file fmlcore-1.20.1-47.4.28.jar of type LIBRARY with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@61a91912
+[12:38:55] [main/INFO]: Found mod file javafmllanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@61a91912
+[12:38:55] [main/INFO]: Found mod file lowcodelanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@61a91912
+[12:38:55] [main/INFO]: Found mod file mclanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@61a91912
+[12:38:55] [main/INFO]: Found mod file client-1.20.1-20230612.114412-srg.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@61a91912
+[12:38:55] [main/INFO]: Found mod file forge-1.20.1-47.4.28-universal.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@61a91912
+[12:38:55] [main/INFO]: Found 1 dependencies adding them to mods collection
+[12:38:55] [main/INFO]: Found mod file xaerolib-forge-1.20.1-1.7.3.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.JarInJarDependencyLocator@6fd5717c
+[12:38:57] [main/INFO]: Compatibility level set to JAVA_17
+[12:38:57] [main/INFO]: Successfully loaded Mixin Connector [org.tlauncher.MixinConnector]
+[12:38:57] [main/INFO]: Launching target 'forgeclient' with arguments [--version, Forge 1.20.1 Metal, --gameDir, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal, --assetsDir, /Users/Chris David/Library/Application Support/minecraft/assets, --uuid, a24b387d-5d47-11eb-9b92-d45d64bce613, --username, chris8427, --assetIndex, 5, --accessToken, вќ„вќ„вќ„вќ„вќ„вќ„вќ„вќ„, --clientId, null, --xuid, null, --userType, mojang, --versionType, modified, --width, 925, --height, 530, -Dorg.lwjgl.vulkan.libname="/Users/Chris, David/Library/Application, Support/minecraft/versions/vulkan-BOD/moltenvk/libMoltenVK.dylib"]
+[12:38:58] [main/WARN]: Error loading class: dev/ryanhcode/sable/sublevel/entity_collision/SubLevelEntityCollision (java.lang.ClassNotFoundException: dev.ryanhcode.sable.sublevel.entity_collision.SubLevelEntityCollision)
+Completely ignored arguments: [-Dorg.lwjgl.vulkan.libname="/Users/Chris, David/Library/Application, Support/minecraft/versions/vulkan-BOD/moltenvk/libMoltenVK.dylib"]
+[12:39:04] [Datafixer Bootstrap/INFO]: 188 Datafixer optimizations took 328 milliseconds
+[12:39:06] [Render thread/WARN]: Assets URL 'union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar%23171!/assets/.mcassetsroot' uses unexpected schema
+[12:39:06] [Render thread/WARN]: Assets URL 'union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar%23171!/data/.mcassetsroot' uses unexpected schema
+[12:39:06] [Render thread/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[12:39:07] [Render thread/ERROR]: Failed to verify authentication
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at MC-BOOTSTRAP/authlib@4.0.43.1/com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:56)
+	at MC-BOOTSTRAP/authlib@4.0.43.1/com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:147)
+	at MC-BOOTSTRAP/authlib@4.0.43.1/com.mojang.authlib.yggdrasil.YggdrasilUserApiService.<init>(YggdrasilUserApiService.java:63)
+	at MC-BOOTSTRAP/authlib@4.0.43.1/com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService.createUserApiService(YggdrasilAuthenticationService.java:124)
+	at TRANSFORMER/minecraft@1.20.1/net.minecraft.client.Minecraft.m_193585_(Minecraft.java:649)
+	at TRANSFORMER/minecraft@1.20.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:413)
+	at TRANSFORMER/minecraft@1.20.1/net.minecraft.client.main.Main.main(Main.java:182)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at MC-BOOTSTRAP/fmlloader@1.20.1-47.4.28/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:111)
+	at MC-BOOTSTRAP/fmlloader@1.20.1-47.4.28/net.minecraftforge.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:99)
+	at MC-BOOTSTRAP/fmlloader@1.20.1-47.4.28/net.minecraftforge.fml.loading.targets.CommonClientLaunchHandler.lambda$makeService$0(CommonClientLaunchHandler.java:25)
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@10.0.9/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30)
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@10.0.9/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53)
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@10.0.9/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71)
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@10.0.9/cpw.mods.modlauncher.Launcher.run(Launcher.java:108)
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@10.0.9/cpw.mods.modlauncher.Launcher.main(Launcher.java:78)
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@10.0.9/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26)
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@10.0.9/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23)
+	at cpw.mods.bootstraplauncher@1.1.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path='/player/attributes', error='null', details=null, errorMessage='null']]
+	at MC-BOOTSTRAP/authlib@4.0.43.1/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:85)
+	at MC-BOOTSTRAP/authlib@4.0.43.1/com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:48)
+	at MC-BOOTSTRAP/authlib@4.0.43.1/com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:122)
+	... 20 more
+
+[12:39:07] [Render thread/INFO]: Setting user: chris8427
+[12:39:07] [Render thread/INFO]: Backend library: Apple Metal (MetalMC 1.0.0)
+2026-12-24 12:39:07.785 java[6946:179674] [MetalMC] Initialized Metal device: Intel(R) Iris(TM) Plus Graphics 640
+2026-12-24 12:39:07.788 java[6946:179674] [MetalMC] Loaded MTLBinaryArchive (/Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/metalmc_pso_archive.bin)
+[12:39:07] [Render thread/INFO]: [MetalMC] Apple Metal context initialized (fb=1850x1060, drawable=1850x1060, renderScale=1.0).
+[12:39:08] [modloading-worker-0/INFO]: Forge mod loading, version 47.4.28, for MC 1.20.1 with MCP 20230612.114412
+[12:39:08] [modloading-worker-0/INFO]: MinecraftForge v47.4.28 Initialized
+[12:39:08] [modloading-worker-0/INFO]: No Optifine!
+[12:39:08] [modloading-worker-0/INFO]: Xaero's Minimap: No Vivecraft!
+[12:39:08] [modloading-worker-0/INFO]: Registering common data for channel xaerolib:main!
+[12:39:08] [modloading-worker-0/INFO]: Registering client data for channel xaerolib:main!
+[12:39:08] [modloading-worker-0/INFO]: Loading primary common config for channel xaerolib:main!
+[12:39:08] [modloading-worker-0/INFO]: Loading server config profiles for channel xaerolib:main!
+[12:39:08] [modloading-worker-0/INFO]: Loading primary client config for channel xaerolib:main!
+[12:39:08] [modloading-worker-0/INFO]: Loading client config profiles for channel xaerolib:main!
+[12:39:08] [modloading-worker-0/INFO]: Registering common data for channel xaerominimap:main!
+[12:39:08] [modloading-worker-0/INFO]: Registering client data for channel xaerominimap:main!
+[12:39:08] [modloading-worker-0/INFO]: [MetalMC] macOS detected вЂ” Apple Metal backend armed for Vanilla 1.20.1.
+[12:39:08] [modloading-worker-0/INFO]: Loading primary common config for channel xaerominimap:main!
+[12:39:08] [modloading-worker-0/INFO]: Loading server config profiles for channel xaerominimap:main!
+[12:39:08] [modloading-worker-0/INFO]: Loading primary client config for channel xaerominimap:main!
+[12:39:08] [modloading-worker-0/INFO]: Loading client config profiles for channel xaerominimap:main!
+curiosIntegration not found in the [common.backpackSettings] section.
+[12:39:09] [modloading-worker-0/INFO]: Sending ConfigManager...
+[12:39:09] [modloading-worker-0/INFO]: Sending ConfigManager took 4.188 milliseconds
+[12:39:10] [Render thread/INFO]: Reloading ResourceManager: vanilla, mod_resources, bookofdragons_genetics_core
+[12:39:10] [Render thread/ERROR]: Invalid path in pack: bookofdragons:font/CREDITS.txt, ignoring
+[12:39:11] [Worker-Main-2/INFO]: Found unifont_all_no_pua-15.0.06.hex, loading
+2026-12-24 12:39:12.465 java[6946:179674] [MetalMC-Diag] frame=10 size=1650x1050 imm=7 idx=0 blit=0 clr=3 fbos=0 texs=15 bufs=257 pso=19 blitPSO=1
+2026-12-24 12:39:13.458 java[6946:179674] [MetalMC-Diag] frame=60 size=1650x1050 imm=7 idx=0 blit=0 clr=3 fbos=0 texs=15 bufs=257 pso=19 blitPSO=1
+[12:39:14] [Worker-Main-2/INFO]: Loading XaeroLib common 1/2!
+[12:39:14] [Forge Version Check/INFO]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[12:39:15] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:water for Water (Fluid Amount Required: 1000) with the ID 0
+[12:39:15] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:lava for Lava (Fluid Amount Required: 1000) with the ID 1
+[12:39:15] [Render thread/INFO]: Registered the FluidEffect with Unique ID of travelersbackpack:potion for Uncraftable Potion (Fluid Amount Required: 250) with the ID 2
+[12:39:15] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:milk for Milk (Fluid Amount Required: 1000) with the ID 3
+[12:39:15] [Worker-Main-3/INFO]: Loading Xaero's Minimap - Stage 1/2
+[12:39:15] [Worker-Main-2/INFO]: Loading XaeroLib client 1/2!
+[12:39:15] [Forge Version Check/INFO]: [forge] Found status: OUTDATED Current: 47.4.28 Target: 47.4.32
+[12:39:15] [Forge Version Check/INFO]: [corpse] Starting version check at https://update.maxhenkel.de/forge/corpse
+[12:39:16] [Forge Version Check/INFO]: [corpse] Found status: AHEAD Current: 1.20.1-1.0.23 Target: null
+[12:39:16] [Worker-Main-2/WARN]: io exception while checking patreon: Online mod data expired! Date: Sun Dec 20 15:05:27 IST 2026
+[12:39:16] [Render thread/INFO]: Loading Xaero's Minimap - Stage 2/2
+[12:39:17] [Render thread/WARN]: io exception while checking versions: Online mod data expired! Date: Sun Dec 20 15:05:27 IST 2026
+[12:39:17] [Render thread/INFO]: Registered player tracker system: minimap_synced
+[12:39:17] [Render thread/WARN]: Mod 'xaerominimap' took 1.091 s to run a deferred task.
+[12:39:17] [Render thread/INFO]: Loading XaeroLib common 2/2!
+[12:39:17] [Render thread/INFO]: Loading XaeroLib client 2/2!
+2026-12-24 12:39:18.994 java[6946:179674] [MetalMC-Diag] frame=300 size=1650x1050 imm=7 idx=0 blit=0 clr=3 fbos=0 texs=15 bufs=257 pso=19 blitPSO=1
+[12:39:19] [Render thread/WARN]: Missing sound for event: minecraft:item.goat_horn.play
+[12:39:19] [Render thread/WARN]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[12:39:19] [Render thread/INFO]: OpenAL initialized on device CoreAudio Default
+[12:39:19] [Render thread/INFO]: Sound engine started
+[12:39:20] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[12:39:20] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[12:39:20] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[12:39:20] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[12:39:20] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[12:39:20] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[12:39:20] [Render thread/INFO]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[12:39:20] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[12:39:20] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+FATAL ERROR in native method: Thread[Render thread,5,main]: No context is current or a function that is not available in the current context was called. The JVM will abort execution.
+	at org.lwjgl.opengl.GL20C.glCreateShader(org.lwjgl.opengl@3.3.1+7/Native Method)
+	at org.lwjgl.opengl.GL20.glCreateShader(org.lwjgl.opengl@3.3.1+7/GL20.java:230)
+	at net.magister.liberanimalium.render.gpu.SkinnedFeedback.compile(faunaengine@1.3/SkinnedFeedback.java:54)
+	at net.magister.liberanimalium.render.gpu.FaunaShaders.lambda$register$10(faunaengine@1.3/FaunaShaders.java:103)
+	at net.magister.liberanimalium.render.gpu.FaunaShaders$$Lambda$8072/0x00000008011d39c8.run(faunaengine@1.3/Unknown Source)
+	at net.magister.liberanimalium.render.gpu.FaunaShaders.built(faunaengine@1.3/FaunaShaders.java:132)
+	at net.magister.liberanimalium.render.gpu.FaunaShaders.register(faunaengine@1.3/FaunaShaders.java:103)
+	at net.magister.liberanimalium.render.gpu.FaunaShaders$$Lambda$5043/0x0000000800d5ee30.accept(faunaengine@1.3/Unknown Source)
+	at net.magister.liberanimalium.platform.forge.ForgeClientModBridge.onRegisterShaders(faunaengine@1.3/ForgeClientModBridge.java:92)
+	at net.magister.liberanimalium.platform.forge.__ForgeClientModBridge_onRegisterShaders_RegisterShadersEvent.invoke(faunaengine@1.3/.dynamic)
+	at net.minecraftforge.eventbus.ASMEventHandler.invoke(net.minecraftforge.eventbus/ASMEventHandler.java:55)
+	at net.minecraftforge.eventbus.EventBus$$Lambda$4760/0x0000000800cb2888.invoke(net.minecraftforge.eventbus/Unknown Source)
+	at net.minecraftforge.eventbus.EventBus.post(net.minecraftforge.eventbus/EventBus.java:312)
+	at net.minecraftforge.eventbus.EventBus.post(net.minecraftforge.eventbus/EventBus.java:298)
+	at net.minecraftforge.fml.javafmlmod.FMLModContainer.acceptEvent(javafmllanguage@1.20.1-47.4.28/FMLModContainer.java:121)
+	at net.minecraftforge.fml.ModLoader.lambda$postEvent$29(fmlcore@1.20.1-47.4.28/ModLoader.java:326)
+	at net.minecraftforge.fml.ModLoader$$Lambda$5805/0x0000000800ce7ce8.accept(fmlcore@1.20.1-47.4.28/Unknown Source)
+	at java.lang.Iterable.forEach(java.base@17.0.15/Iterable.java:75)
+	at net.minecraftforge.fml.ModList.forEachModInOrder(fmlcore@1.20.1-47.4.28/ModList.java:227)
+	at net.minecraftforge.fml.ModLoader.postEvent(fmlcore@1.20.1-47.4.28/ModLoader.java:326)
+	at net.minecraft.client.renderer.GameRenderer.m_172767_(minecraft@1.20.1/GameRenderer.java:616)
+	at net.minecraft.client.renderer.GameRenderer$1.m_5787_(minecraft@1.20.1/GameRenderer.java:379)
+	at net.minecraft.client.renderer.GameRenderer$1.m_5787_(minecraft@1.20.1/GameRenderer.java:357)
+	at net.minecraft.server.packs.resources.SimplePreparableReloadListener.m_10789_(minecraft@1.20.1/SimplePreparableReloadListener.java:13)
+	at net.minecraft.server.packs.resources.SimplePreparableReloadListener$$Lambda$6805/0x00000008010195d8.accept(minecraft@1.20.1/Unknown Source)
+	at java.util.concurrent.CompletableFuture$UniAccept.tryFire(java.base@17.0.15/CompletableFuture.java:718)
+	at java.util.concurrent.CompletableFuture$Completion.run(java.base@17.0.15/CompletableFuture.java:482)
+	at net.minecraft.server.packs.resources.SimpleReloadInstance.m_143940_(minecraft@1.20.1/SimpleReloadInstance.java:69)
+	at net.minecraft.server.packs.resources.SimpleReloadInstance$$Lambda$6825/0x000000080101ea30.run(minecraft@1.20.1/Unknown Source)
+	at net.minecraft.util.thread.BlockableEventLoop.m_6367_(minecraft@1.20.1/BlockableEventLoop.java:156)
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.m_6367_(minecraft@1.20.1/ReentrantBlockableEventLoop.java:23)
+	at net.minecraft.util.thread.BlockableEventLoop.m_7245_(minecraft@1.20.1/BlockableEventLoop.java:130)
+	at net.minecraft.util.thread.BlockableEventLoop.m_18699_(minecraft@1.20.1/BlockableEventLoop.java:115)
+	at net.minecraft.client.Minecraft.m_91383_(minecraft@1.20.1/Minecraft.java:1106)
+	at net.minecraft.client.Minecraft.m_91374_(minecraft@1.20.1/Minecraft.java:718)
+	at net.minecraft.client.main.Main.main(minecraft@1.20.1/Main.java:218)
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(java.base@17.0.15/Native Method)
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(java.base@17.0.15/NativeMethodAccessorImpl.java:77)
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(java.base@17.0.15/DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(java.base@17.0.15/Method.java:569)
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(fmlloader@1.20.1-47.4.28/CommonLaunchHandler.java:111)
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.clientService(fmlloader@1.20.1-47.4.28/CommonLaunchHandler.java:99)
+	at net.minecraftforge.fml.loading.targets.CommonClientLaunchHandler.lambda$makeService$0(fmlloader@1.20.1-47.4.28/CommonClientLaunchHandler.java:25)
+	at net.minecraftforge.fml.loading.targets.CommonClientLaunchHandler$$Lambda$1006/0x0000000800535968.run(fmlloader@1.20.1-47.4.28/Unknown Source)
+	at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(cpw.mods.modlauncher@10.0.9/LaunchServiceHandlerDecorator.java:30)
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(cpw.mods.modlauncher@10.0.9/LaunchServiceHandler.java:53)
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(cpw.mods.modlauncher@10.0.9/LaunchServiceHandler.java:71)
+	at cpw.mods.modlauncher.Launcher.run(cpw.mods.modlauncher@10.0.9/Launcher.java:108)
+	at cpw.mods.modlauncher.Launcher.main(cpw.mods.modlauncher@10.0.9/Launcher.java:78)
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(cpw.mods.modlauncher@10.0.9/BootstrapLaunchConsumer.java:26)
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(cpw.mods.modlauncher@10.0.9/BootstrapLaunchConsumer.java:23)
+	at cpw.mods.bootstraplauncher.BootstrapLauncher.main(cpw.mods.bootstraplauncher@1.1.2/BootstrapLauncher.java:141)
+Here I am!
+[VersionManager] Refreshing versions locally...
+[VersionManager] Versions has been refreshed (68 ms)
+[Launcher] Launcher exited.
+[Launcher] Minecraft closed with exit code: 134
+Starting garbage collector: 83 / 214 MB
+Garbage collector completed: 73 / 214 MB
+flush now
+[Launcher] [Crash] Signature "Bad video drivers" matches!
+[Crash] Signature "Bad video drivers" matches!
+[Launcher] [Crash] Crash has been recognized!
+[Crash] Crash has been recognized!
+flush now

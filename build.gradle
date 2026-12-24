@@ -103,6 +103,11 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.named('jar', Jar).configure {
+    archiveClassifier = 'mod'
+    exclude 'com/metalmc/glredirect/**'
+    exclude 'glredirect/**'
+    exclude 'META-INF/services/**'
+
     manifest {
         attributes([
                 'Specification-Title'     : mod_id,
@@ -117,6 +122,47 @@ tasks.named('jar', Jar).configure {
     }
 
     finalizedBy 'reobfJar'
+}
+
+tasks.register('bootstrapJar', Jar) {
+    group = 'build'
+    description = 'Packages the ModLauncher glredirect bootstrap JAR (FMLModType: LIBRARY) wrapping the reobfuscated mod JAR.'
+    dependsOn 'jar', 'reobfJar'
+    archiveBaseName = mod_id
+    archiveVersion = mod_version
+    archiveClassifier = ''
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from(sourceSets.main.output.classesDirs) {
+        include 'com/metalmc/glredirect/**'
+    }
+    from(sourceSets.main.output.resourcesDir) {
+        include 'glredirect/**'
+        include 'META-INF/services/**'
+    }
+    from({ tasks.named('jar').get().archiveFile.get().asFile }) {
+        into 'META-INF/metalmc'
+        rename { 'metalmc-mod.jar' }
+    }
+
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : "${project.name}-bootstrap",
+                'Implementation-Version'  : project.version,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                'Automatic-Module-Name'   : 'com.metalmc.glredirect',
+                'FMLModType'              : 'LIBRARY'
+        ])
+    }
+}
+
+tasks.named('assemble') {
+    dependsOn 'bootstrapJar'
 }
 
 tasks.withType(JavaCompile).configureEach {
