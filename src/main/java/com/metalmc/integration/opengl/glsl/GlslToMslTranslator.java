@@ -1197,19 +1197,19 @@ public final class GlslToMslTranslator {
                     // Check which textures/buffers are used directly or indirectly
                     ps.add("constant GlUniforms& _gl_u");
                     for (TextureBindingInfo tb : textureBindings) {
-                        if (tokensContain(fn.bodyTokens, tb.name)) {
-                            ps.add(toMslTexType(tb.kind(), tb.samplerKind()) + " _t_" + safeIdent(tb.name));
-                            ps.add("sampler _s_" + safeIdent(tb.name));
+                        if (tokensContain(fn.bodyTokens, tb.name())) {
+                            ps.add(toMslTexType(tb.kind(), tb.samplerKind()) + " _t_" + safeIdent(tb.name()));
+                            ps.add("sampler _s_" + safeIdent(tb.name()));
                         }
                     }
                     for (TextureBindingInfo bb : bufferBindings) {
-                        if (tokensContain(fn.bodyTokens, bb.name)) {
+                        if (tokensContain(fn.bodyTokens, bb.name())) {
                             String ptrType = switch (bb.samplerKind()) {
                                 case INT -> "device const int*";
                                 case UINT -> "device const uint*";
                                 default -> "device const float*";
                             };
-                            ps.add(ptrType + " _b_" + safeIdent(bb.name));
+                            ps.add(ptrType + " _b_" + safeIdent(bb.name()));
                         }
                     }
                 }
@@ -1663,13 +1663,13 @@ public final class GlslToMslTranslator {
                         if (!args.isEmpty()) call.append(", ");
                         call.append("_gl_u");
                         for (TextureBindingInfo tb : textureBindings) {
-                            if (tokensContain(target.bodyTokens, tb.name)) {
-                                call.append(", _t_").append(safeIdent(tb.name)).append(", _s_").append(safeIdent(tb.name));
+                            if (tokensContain(target.bodyTokens, tb.name())) {
+                                call.append(", _t_").append(safeIdent(tb.name())).append(", _s_").append(safeIdent(tb.name()));
                             }
                         }
                         for (TextureBindingInfo bb : bufferBindings) {
-                            if (tokensContain(target.bodyTokens, bb.name)) {
-                                call.append(", _b_").append(safeIdent(bb.name));
+                            if (tokensContain(target.bodyTokens, bb.name())) {
+                                call.append(", _b_").append(safeIdent(bb.name()));
                             }
                         }
                     }
