@@ -1,0 +1,36 @@
+Compiled from "GlDispatchSupport.java"
+final class net.vulkanmod.integration.opengl.GlDispatchSupport$Counters {
+  final java.util.concurrent.atomic.AtomicLong entered;
+
+  final java.util.concurrent.atomic.AtomicLong wrongThread;
+
+  final java.util.concurrent.atomic.AtomicLong rendererNotReady;
+
+  final java.util.concurrent.atomic.AtomicLong faults;
+
+  private net.vulkanmod.integration.opengl.GlDispatchSupport$Counters();
+    Code:
+       0: aload_0
+       1: invokespecial #17                 // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: new           #19                 // class java/util/concurrent/atomic/AtomicLong
+       8: dup
+       9: invokespecial #20                 // Method java/util/concurrent/atomic/AtomicLong."<init>":()V
+      12: putfield      #22                 // Field entered:Ljava/util/concurrent/atomic/AtomicLong;
+      15: aload_0
+      16: new           #19                 // class java/util/concurrent/atomic/AtomicLong
+      19: dup
+      20: invokespecial #20                 // Method java/util/concurrent/atomic/AtomicLong."<init>":()V
+      23: putfield      #24                 // Field wrongThread:Ljava/util/concurrent/atomic/AtomicLong;
+      26: aload_0
+      27: new           #19                 // class java/util/concurrent/atomic/AtomicLong
+      30: dup
+      31: invokespecial #20                 // Method java/util/concurrent/atomic/AtomicLong."<init>":()V
+      34: putfield      #26                 // Field rendererNotReady:Ljava/util/concurrent/atomic/AtomicLong;
+      37: aload_0
+      38: new           #19                 // class java/util/concurrent/atomic/AtomicLong
+      41: dup
+      42: invokespecial #20                 // Method java/util/concurrent/atomic/AtomicLong."<init>":()V
+      45: putfield      #28                 // Field faults:Ljava/util/concurrent/atomic/AtomicLong;
+      48: return
+}

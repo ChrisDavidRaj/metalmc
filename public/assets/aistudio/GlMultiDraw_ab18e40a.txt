@@ -1,0 +1,744 @@
+Compiled from "GlMultiDraw.java"
+public final class net.vulkanmod.integration.opengl.GlMultiDraw {
+  private net.vulkanmod.integration.opengl.GlMultiDraw();
+    Code:
+       0: aload_0
+       1: invokespecial #9                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static void drawRangeElements(int, int, int, int, int, long, int);
+    Code:
+       0: iload_2
+       1: iload_1
+       2: if_icmpge     12
+       5: sipush        1281
+       8: invokestatic  #17                 // Method error:(I)V
+      11: return
+      12: iload_0
+      13: iconst_0
+      14: iload_3
+      15: iconst_1
+      16: iload         4
+      18: lload         5
+      20: iconst_1
+      21: iload         7
+      23: invokestatic  #23                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.drawNative:(IIIZIJII)V
+      26: return
+
+  public static void arrays(int, long, long, int);
+    Code:
+       0: iload         5
+       2: iflt          22
+       5: iload         5
+       7: ifle          29
+      10: lload_1
+      11: lconst_0
+      12: lcmp
+      13: ifeq          22
+      16: lload_3
+      17: lconst_0
+      18: lcmp
+      19: ifne          29
+      22: sipush        1281
+      25: invokestatic  #17                 // Method error:(I)V
+      28: return
+      29: iconst_0
+      30: istore        6
+      32: iload         6
+      34: iload         5
+      36: if_icmpge     67
+      39: lload_3
+      40: ldc2_w        #35                 // long 4l
+      43: iload         6
+      45: i2l
+      46: lmul
+      47: ladd
+      48: invokestatic  #42                 // Method org/lwjgl/system/MemoryUtil.memGetInt:(J)I
+      51: ifge          61
+      54: sipush        1281
+      57: invokestatic  #17                 // Method error:(I)V
+      60: return
+      61: iinc          6, 1
+      64: goto          32
+      67: iconst_0
+      68: istore        6
+      70: iload         6
+      72: iload         5
+      74: if_icmpge     116
+      77: iload_0
+      78: lload_1
+      79: ldc2_w        #35                 // long 4l
+      82: iload         6
+      84: i2l
+      85: lmul
+      86: ladd
+      87: invokestatic  #42                 // Method org/lwjgl/system/MemoryUtil.memGetInt:(J)I
+      90: lload_3
+      91: ldc2_w        #35                 // long 4l
+      94: iload         6
+      96: i2l
+      97: lmul
+      98: ladd
+      99: invokestatic  #42                 // Method org/lwjgl/system/MemoryUtil.memGetInt:(J)I
+     102: iconst_0
+     103: iconst_0
+     104: lconst_0
+     105: iconst_1
+     106: iconst_0
+     107: invokestatic  #23                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.drawNative:(IIIZIJII)V
+     110: iinc          6, 1
+     113: goto          70
+     116: return
+
+  public static void arrays(int, java.nio.IntBuffer, java.nio.IntBuffer);
+    Code:
+       0: aload_1
+       1: ifnull        19
+       4: aload_2
+       5: ifnull        19
+       8: aload_2
+       9: invokevirtual #52                 // Method java/nio/IntBuffer.remaining:()I
+      12: aload_1
+      13: invokevirtual #52                 // Method java/nio/IntBuffer.remaining:()I
+      16: if_icmpge     26
+      19: sipush        1281
+      22: invokestatic  #17                 // Method error:(I)V
+      25: return
+      26: aload_1
+      27: invokevirtual #52                 // Method java/nio/IntBuffer.remaining:()I
+      30: istore_3
+      31: iload_3
+      32: newarray       int
+      34: astore        4
+      36: iload_3
+      37: newarray       int
+      39: astore        5
+      41: aload_1
+      42: aload_1
+      43: invokevirtual #55                 // Method java/nio/IntBuffer.position:()I
+      46: aload         4
+      48: invokevirtual #59                 // Method java/nio/IntBuffer.get:(I[I)Ljava/nio/IntBuffer;
+      51: pop
+      52: aload_2
+      53: aload_2
+      54: invokevirtual #55                 // Method java/nio/IntBuffer.position:()I
+      57: aload         5
+      59: invokevirtual #59                 // Method java/nio/IntBuffer.get:(I[I)Ljava/nio/IntBuffer;
+      62: pop
+      63: iload_0
+      64: aload         4
+      66: aload         5
+      68: invokestatic  #62                 // Method arrays:(I[I[I)V
+      71: return
+
+  public static void arrays(int, int[], int[]);
+    Code:
+       0: aload_1
+       1: ifnull        15
+       4: aload_2
+       5: ifnull        15
+       8: aload_2
+       9: arraylength
+      10: aload_1
+      11: arraylength
+      12: if_icmpge     22
+      15: sipush        1281
+      18: invokestatic  #17                 // Method error:(I)V
+      21: return
+      22: iconst_0
+      23: istore_3
+      24: iload_3
+      25: aload_1
+      26: arraylength
+      27: if_icmpge     49
+      30: aload_2
+      31: iload_3
+      32: iaload
+      33: ifge          43
+      36: sipush        1281
+      39: invokestatic  #17                 // Method error:(I)V
+      42: return
+      43: iinc          3, 1
+      46: goto          24
+      49: iconst_0
+      50: istore_3
+      51: iload_3
+      52: aload_1
+      53: arraylength
+      54: if_icmpge     78
+      57: iload_0
+      58: aload_1
+      59: iload_3
+      60: iaload
+      61: aload_2
+      62: iload_3
+      63: iaload
+      64: iconst_0
+      65: iconst_0
+      66: lconst_0
+      67: iconst_1
+      68: iconst_0
+      69: invokestatic  #23                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.drawNative:(IIIZIJII)V
+      72: iinc          3, 1
+      75: goto          51
+      78: return
+
+  public static void elements(int, long, int, long, int, long);
+    Code:
+       0: iload         6
+       2: iflt          23
+       5: iload         6
+       7: ifle          30
+      10: lload_1
+      11: lconst_0
+      12: lcmp
+      13: ifeq          23
+      16: lload         4
+      18: lconst_0
+      19: lcmp
+      20: ifne          30
+      23: sipush        1281
+      26: invokestatic  #17                 // Method error:(I)V
+      29: return
+      30: iload         6
+      32: newarray       int
+      34: astore        9
+      36: iload         6
+      38: newarray       long
+      40: astore        10
+      42: iload         6
+      44: newarray       int
+      46: astore        11
+      48: iconst_0
+      49: istore        12
+      51: iload         12
+      53: iload         6
+      55: if_icmpge     129
+      58: aload         9
+      60: iload         12
+      62: lload_1
+      63: ldc2_w        #35                 // long 4l
+      66: iload         12
+      68: i2l
+      69: lmul
+      70: ladd
+      71: invokestatic  #42                 // Method org/lwjgl/system/MemoryUtil.memGetInt:(J)I
+      74: iastore
+      75: aload         10
+      77: iload         12
+      79: lload         4
+      81: iload         12
+      83: i2l
+      84: getstatic     #76                 // Field org/lwjgl/system/Pointer.POINTER_SIZE:I
+      87: i2l
+      88: lmul
+      89: ladd
+      90: invokestatic  #80                 // Method org/lwjgl/system/MemoryUtil.memGetAddress:(J)J
+      93: lastore
+      94: aload         11
+      96: iload         12
+      98: lload         7
+     100: lconst_0
+     101: lcmp
+     102: ifne          109
+     105: iconst_0
+     106: goto          122
+     109: lload         7
+     111: ldc2_w        #35                 // long 4l
+     114: iload         12
+     116: i2l
+     117: lmul
+     118: ladd
+     119: invokestatic  #42                 // Method org/lwjgl/system/MemoryUtil.memGetInt:(J)I
+     122: iastore
+     123: iinc          12, 1
+     126: goto          51
+     129: iload_0
+     130: aload         9
+     132: iload_3
+     133: aload         10
+     135: aload         11
+     137: invokestatic  #83                 // Method elements:(I[II[J[I)V
+     140: return
+
+  public static void elements(int, java.nio.IntBuffer, int, org.lwjgl.PointerBuffer, java.nio.IntBuffer);
+    Code:
+       0: aload_1
+       1: ifnull        36
+       4: aload_3
+       5: ifnull        36
+       8: aload_3
+       9: invokevirtual #89                 // Method org/lwjgl/PointerBuffer.remaining:()I
+      12: aload_1
+      13: invokevirtual #52                 // Method java/nio/IntBuffer.remaining:()I
+      16: if_icmplt     36
+      19: aload         4
+      21: ifnull        43
+      24: aload         4
+      26: invokevirtual #52                 // Method java/nio/IntBuffer.remaining:()I
+      29: aload_1
+      30: invokevirtual #52                 // Method java/nio/IntBuffer.remaining:()I
+      33: if_icmpge     43
+      36: sipush        1281
+      39: invokestatic  #17                 // Method error:(I)V
+      42: return
+      43: aload_1
+      44: invokevirtual #52                 // Method java/nio/IntBuffer.remaining:()I
+      47: newarray       int
+      49: astore        5
+      51: aload_1
+      52: aload_1
+      53: invokevirtual #55                 // Method java/nio/IntBuffer.position:()I
+      56: aload         5
+      58: invokevirtual #59                 // Method java/nio/IntBuffer.get:(I[I)Ljava/nio/IntBuffer;
+      61: pop
+      62: iload_0
+      63: aload         5
+      65: iload_2
+      66: aload_3
+      67: aload         4
+      69: ifnonnull     76
+      72: aconst_null
+      73: goto          84
+      76: aload         4
+      78: aload         5
+      80: arraylength
+      81: invokestatic  #93                 // Method toArray:(Ljava/nio/IntBuffer;I)[I
+      84: invokestatic  #96                 // Method elements:(I[IILorg/lwjgl/PointerBuffer;[I)V
+      87: return
+
+  public static void elements(int, int[], int, org.lwjgl.PointerBuffer, int[]);
+    Code:
+       0: aload_1
+       1: ifnull        30
+       4: aload_3
+       5: ifnull        30
+       8: aload_3
+       9: invokevirtual #89                 // Method org/lwjgl/PointerBuffer.remaining:()I
+      12: aload_1
+      13: arraylength
+      14: if_icmplt     30
+      17: aload         4
+      19: ifnull        37
+      22: aload         4
+      24: arraylength
+      25: aload_1
+      26: arraylength
+      27: if_icmpge     37
+      30: sipush        1281
+      33: invokestatic  #17                 // Method error:(I)V
+      36: return
+      37: aload_1
+      38: arraylength
+      39: newarray       long
+      41: astore        5
+      43: iconst_0
+      44: istore        6
+      46: iload         6
+      48: aload         5
+      50: arraylength
+      51: if_icmpge     76
+      54: aload         5
+      56: iload         6
+      58: aload_3
+      59: aload_3
+      60: invokevirtual #98                 // Method org/lwjgl/PointerBuffer.position:()I
+      63: iload         6
+      65: iadd
+      66: invokevirtual #101                // Method org/lwjgl/PointerBuffer.get:(I)J
+      69: lastore
+      70: iinc          6, 1
+      73: goto          46
+      76: iload_0
+      77: aload_1
+      78: iload_2
+      79: aload         5
+      81: aload         4
+      83: ifnonnull     93
+      86: aload_1
+      87: arraylength
+      88: newarray       int
+      90: goto          95
+      93: aload         4
+      95: invokestatic  #83                 // Method elements:(I[II[J[I)V
+      98: return
+
+  private static void elements(int, int[], int, long[], int[]);
+    Code:
+       0: iconst_0
+       1: istore        5
+       3: iload         5
+       5: aload_3
+       6: arraylength
+       7: if_icmpge     30
+      10: aload_1
+      11: iload         5
+      13: iaload
+      14: ifge          24
+      17: sipush        1281
+      20: invokestatic  #17                 // Method error:(I)V
+      23: return
+      24: iinc          5, 1
+      27: goto          3
+      30: iconst_0
+      31: istore        5
+      33: iload         5
+      35: aload_3
+      36: arraylength
+      37: if_icmpge     67
+      40: iload_0
+      41: iconst_0
+      42: aload_1
+      43: iload         5
+      45: iaload
+      46: iconst_1
+      47: iload_2
+      48: aload_3
+      49: iload         5
+      51: laload
+      52: iconst_1
+      53: aload         4
+      55: iload         5
+      57: iaload
+      58: invokestatic  #23                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.drawNative:(IIIZIJII)V
+      61: iinc          5, 1
+      64: goto          33
+      67: return
+
+  public static void arraysIndirect(int, long, int, int);
+    Code:
+       0: lload_1
+       1: iload_3
+       2: iload         4
+       4: iconst_4
+       5: invokestatic  #107                // Method commands:(JIII)[[I
+       8: astore        5
+      10: aload         5
+      12: ifnonnull     16
+      15: return
+      16: aload         5
+      18: astore        6
+      20: aload         6
+      22: arraylength
+      23: istore        7
+      25: iconst_0
+      26: istore        8
+      28: iload         8
+      30: iload         7
+      32: if_icmpge     72
+      35: aload         6
+      37: iload         8
+      39: aaload
+      40: astore        9
+      42: iload_0
+      43: aload         9
+      45: iconst_2
+      46: iaload
+      47: aload         9
+      49: iconst_0
+      50: iaload
+      51: iconst_0
+      52: iconst_0
+      53: lconst_0
+      54: aload         9
+      56: iconst_1
+      57: iaload
+      58: iconst_0
+      59: aload         9
+      61: iconst_3
+      62: iaload
+      63: invokestatic  #112                // Method net/vulkanmod/integration/opengl/GlProgramRuntime.drawNative:(IIIZIJIII)V
+      66: iinc          8, 1
+      69: goto          28
+      72: return
+
+  public static void elementsIndirectCount(int, int, long, long, int, int);
+    Code:
+       0: invokestatic  #123                // Method net/vulkanmod/gl/VkGlBuffer.getParameterBuffer:()Lnet/vulkanmod/gl/VkGlBuffer;
+       3: astore        8
+       5: iload         6
+       7: iflt          28
+      10: lload         4
+      12: lconst_0
+      13: lcmp
+      14: iflt          28
+      17: lload         4
+      19: ldc2_w        #124                // long 3l
+      22: land
+      23: lconst_0
+      24: lcmp
+      25: ifeq          35
+      28: sipush        1281
+      31: invokestatic  #17                 // Method error:(I)V
+      34: return
+      35: aload         8
+      37: ifnull        56
+      40: lload         4
+      42: aload         8
+      44: invokevirtual #128                // Method net/vulkanmod/gl/VkGlBuffer.byteSize:()I
+      47: i2l
+      48: ldc2_w        #35                 // long 4l
+      51: lsub
+      52: lcmp
+      53: ifle          63
+      56: sipush        1282
+      59: invokestatic  #17                 // Method error:(I)V
+      62: return
+      63: aload         8
+      65: lload         4
+      67: ldc2_w        #35                 // long 4l
+      70: invokevirtual #132                // Method net/vulkanmod/gl/VkGlBuffer.vertexView:(JJ)Ljava/nio/ByteBuffer;
+      73: astore        9
+      75: aload         9
+      77: ifnonnull     81
+      80: return
+      81: aload         9
+      83: invokestatic  #140                // Method java/nio/ByteOrder.nativeOrder:()Ljava/nio/ByteOrder;
+      86: invokevirtual #144                // Method java/nio/ByteBuffer.order:(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;
+      89: iconst_0
+      90: invokevirtual #148                // Method java/nio/ByteBuffer.getInt:(I)I
+      93: istore        10
+      95: iload         10
+      97: ifge          107
+     100: sipush        1281
+     103: invokestatic  #17                 // Method error:(I)V
+     106: return
+     107: iload_0
+     108: iload_1
+     109: lload_2
+     110: iload         6
+     112: iload         10
+     114: invokestatic  #154                // Method java/lang/Math.min:(II)I
+     117: iload         7
+     119: invokestatic  #158                // Method elementsIndirect:(IIJII)V
+     122: return
+
+  public static void elementsIndirect(int, int, long, int, int);
+    Code:
+       0: iload_1
+       1: tableswitch   { // 5121 to 5125
+                  5121: 36
+                  5122: 48
+                  5123: 40
+                  5124: 48
+                  5125: 44
+               default: 48
+          }
+      36: iconst_1
+      37: goto          49
+      40: iconst_2
+      41: goto          49
+      44: iconst_4
+      45: goto          49
+      48: iconst_0
+      49: istore        6
+      51: iload         6
+      53: ifne          63
+      56: sipush        1280
+      59: invokestatic  #17                 // Method error:(I)V
+      62: return
+      63: lload_2
+      64: iload         4
+      66: iload         5
+      68: iconst_5
+      69: invokestatic  #107                // Method commands:(JIII)[[I
+      72: astore        7
+      74: aload         7
+      76: ifnonnull     80
+      79: return
+      80: aload         7
+      82: astore        8
+      84: aload         8
+      86: arraylength
+      87: istore        9
+      89: iconst_0
+      90: istore        10
+      92: iload         10
+      94: iload         9
+      96: if_icmpge     146
+      99: aload         8
+     101: iload         10
+     103: aaload
+     104: astore        11
+     106: iload_0
+     107: iconst_0
+     108: aload         11
+     110: iconst_0
+     111: iaload
+     112: iconst_1
+     113: iload_1
+     114: aload         11
+     116: iconst_2
+     117: iaload
+     118: invokestatic  #169                // Method java/lang/Integer.toUnsignedLong:(I)J
+     121: iload         6
+     123: i2l
+     124: lmul
+     125: aload         11
+     127: iconst_1
+     128: iaload
+     129: aload         11
+     131: iconst_3
+     132: iaload
+     133: aload         11
+     135: iconst_4
+     136: iaload
+     137: invokestatic  #112                // Method net/vulkanmod/integration/opengl/GlProgramRuntime.drawNative:(IIIZIJIII)V
+     140: iinc          10, 1
+     143: goto          92
+     146: return
+
+  public static void rejectClientIndirect();
+    Code:
+       0: sipush        1282
+       3: invokestatic  #17                 // Method error:(I)V
+       6: return
+
+  private static int[][] commands(long, int, int, int);
+    Code:
+       0: iload_2
+       1: iflt          14
+       4: iload_3
+       5: iflt          14
+       8: iload_3
+       9: iconst_4
+      10: irem
+      11: ifeq          22
+      14: sipush        1281
+      17: invokestatic  #17                 // Method error:(I)V
+      20: aconst_null
+      21: areturn
+      22: lload_0
+      23: lconst_0
+      24: lcmp
+      25: iflt          38
+      28: lload_0
+      29: ldc2_w        #35                 // long 4l
+      32: lrem
+      33: lconst_0
+      34: lcmp
+      35: ifeq          46
+      38: sipush        1281
+      41: invokestatic  #17                 // Method error:(I)V
+      44: aconst_null
+      45: areturn
+      46: invokestatic  #174                // Method net/vulkanmod/gl/VkGlBuffer.getDrawIndirectBufferBound:()Lnet/vulkanmod/gl/VkGlBuffer;
+      49: astore        5
+      51: aload         5
+      53: ifnonnull     64
+      56: sipush        1282
+      59: invokestatic  #17                 // Method error:(I)V
+      62: aconst_null
+      63: areturn
+      64: iload_3
+      65: ifne          78
+      68: ldc2_w        #35                 // long 4l
+      71: iload         4
+      73: i2l
+      74: lmul
+      75: goto          80
+      78: iload_3
+      79: i2l
+      80: lstore        6
+      82: iload_2
+      83: ifne          90
+      86: lconst_0
+      87: goto          105
+      90: lload         6
+      92: iload_2
+      93: i2l
+      94: lconst_1
+      95: lsub
+      96: lmul
+      97: ldc2_w        #35                 // long 4l
+     100: iload         4
+     102: i2l
+     103: lmul
+     104: ladd
+     105: lstore        8
+     107: lload_0
+     108: aload         5
+     110: invokevirtual #128                // Method net/vulkanmod/gl/VkGlBuffer.byteSize:()I
+     113: i2l
+     114: lcmp
+     115: ifgt          132
+     118: lload         8
+     120: aload         5
+     122: invokevirtual #128                // Method net/vulkanmod/gl/VkGlBuffer.byteSize:()I
+     125: i2l
+     126: lload_0
+     127: lsub
+     128: lcmp
+     129: ifle          140
+     132: sipush        1282
+     135: invokestatic  #17                 // Method error:(I)V
+     138: aconst_null
+     139: areturn
+     140: aload         5
+     142: lload_0
+     143: lload         8
+     145: invokevirtual #132                // Method net/vulkanmod/gl/VkGlBuffer.vertexView:(JJ)Ljava/nio/ByteBuffer;
+     148: astore        10
+     150: aload         10
+     152: ifnonnull     157
+     155: aconst_null
+     156: areturn
+     157: iload_2
+     158: iload         4
+     160: multianewarray #109,  2           // class "[[I"
+     164: astore        11
+     166: iconst_0
+     167: istore        12
+     169: iload         12
+     171: iload_2
+     172: if_icmpge     222
+     175: iconst_0
+     176: istore        13
+     178: iload         13
+     180: iload         4
+     182: if_icmpge     216
+     185: aload         11
+     187: iload         12
+     189: aaload
+     190: iload         13
+     192: aload         10
+     194: iload         12
+     196: i2l
+     197: lload         6
+     199: lmul
+     200: l2i
+     201: iconst_4
+     202: iload         13
+     204: imul
+     205: iadd
+     206: invokevirtual #148                // Method java/nio/ByteBuffer.getInt:(I)I
+     209: iastore
+     210: iinc          13, 1
+     213: goto          178
+     216: iinc          12, 1
+     219: goto          169
+     222: aload         11
+     224: areturn
+
+  private static int[] toArray(java.nio.IntBuffer, int);
+    Code:
+       0: iload_1
+       1: newarray       int
+       3: astore_2
+       4: aload_0
+       5: aload_0
+       6: invokevirtual #55                 // Method java/nio/IntBuffer.position:()I
+       9: aload_2
+      10: invokevirtual #59                 // Method java/nio/IntBuffer.get:(I[I)Ljava/nio/IntBuffer;
+      13: pop
+      14: aload_2
+      15: areturn
+
+  private static void error(int);
+    Code:
+       0: invokestatic  #188                // Method net/vulkanmod/vulkan/VRenderSystem.getCompatState:()Lnet/vulkanmod/integration/opengl/GlCompatState;
+       3: invokevirtual #194                // Method net/vulkanmod/integration/opengl/GlCompatState.errors:()Lnet/vulkanmod/integration/opengl/GlCompatErrors;
+       6: iload_0
+       7: invokevirtual #199                // Method net/vulkanmod/integration/opengl/GlCompatErrors.record:(I)V
+      10: return
+}

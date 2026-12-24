@@ -1,0 +1,82 @@
+Compiled from "GlDispatchSupport.java"
+final class net.vulkanmod.integration.opengl.GlDispatchSupport$Snapshot extends java.lang.Record {
+  private final long entered;
+
+  private final long delegatedReturned;
+
+  private final long wrongThread;
+
+  private final long rendererNotReady;
+
+  private final long faults;
+
+  net.vulkanmod.integration.opengl.GlDispatchSupport$Snapshot(long, long, long, long, long);
+    Code:
+       0: aload_0
+       1: invokespecial #24                 // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: lload_1
+       6: putfield      #26                 // Field entered:J
+       9: aload_0
+      10: lload_3
+      11: putfield      #28                 // Field delegatedReturned:J
+      14: aload_0
+      15: lload         5
+      17: putfield      #30                 // Field wrongThread:J
+      20: aload_0
+      21: lload         7
+      23: putfield      #32                 // Field rendererNotReady:J
+      26: aload_0
+      27: lload         9
+      29: putfield      #34                 // Field faults:J
+      32: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #55,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/integration/opengl/GlDispatchSupport$Snapshot;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #60,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/integration/opengl/GlDispatchSupport$Snapshot;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #65,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/integration/opengl/GlDispatchSupport$Snapshot;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public long entered();
+    Code:
+       0: aload_0
+       1: getfield      #26                 // Field entered:J
+       4: lreturn
+
+  public long delegatedReturned();
+    Code:
+       0: aload_0
+       1: getfield      #28                 // Field delegatedReturned:J
+       4: lreturn
+
+  public long wrongThread();
+    Code:
+       0: aload_0
+       1: getfield      #30                 // Field wrongThread:J
+       4: lreturn
+
+  public long rendererNotReady();
+    Code:
+       0: aload_0
+       1: getfield      #32                 // Field rendererNotReady:J
+       4: lreturn
+
+  public long faults();
+    Code:
+       0: aload_0
+       1: getfield      #34                 // Field faults:J
+       4: lreturn
+}

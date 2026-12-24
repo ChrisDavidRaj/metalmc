@@ -1,0 +1,64 @@
+Compiled from "GlDepthReadback.java"
+public final class net.vulkanmod.integration.opengl.GlDepthReadback {
+  private net.vulkanmod.integration.opengl.GlDepthReadback();
+    Code:
+       0: aload_0
+       1: invokespecial #14                 // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static void readPixels(int, int, int, int, int, int, java.nio.FloatBuffer);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: iload         4
+       6: iload         5
+       8: aload         6
+      10: invokestatic  #23                 // Method net/vulkanmod/integration/opengl/GlReadPixels.read:(IIIIIILjava/nio/FloatBuffer;)V
+      13: return
+
+  public static double depth(java.nio.ByteBuffer, int, int);
+    Code:
+       0: iload_2
+       1: tableswitch   { // 124 to 130
+                   124: 69
+                   125: 53
+                   126: 44
+                   127: 85
+                   128: 85
+                   129: 53
+                   130: 44
+               default: 85
+          }
+      44: aload_0
+      45: iload_1
+      46: invokevirtual #40                 // Method java/nio/ByteBuffer.getFloat:(I)F
+      49: f2d
+      50: goto          99
+      53: aload_0
+      54: iload_1
+      55: invokevirtual #44                 // Method java/nio/ByteBuffer.getInt:(I)I
+      58: ldc           #45                 // int 16777215
+      60: iand
+      61: i2d
+      62: ldc2_w        #46                 // double 1.6777215E7d
+      65: ddiv
+      66: goto          99
+      69: aload_0
+      70: iload_1
+      71: invokevirtual #51                 // Method java/nio/ByteBuffer.getShort:(I)S
+      74: ldc           #52                 // int 65535
+      76: iand
+      77: i2d
+      78: ldc2_w        #53                 // double 65535.0d
+      81: ddiv
+      82: goto          99
+      85: new           #56                 // class java/lang/IllegalArgumentException
+      88: dup
+      89: iload_2
+      90: invokedynamic #68,  0             // InvokeDynamic #0:makeConcatWithConstants:(I)Ljava/lang/String;
+      95: invokespecial #71                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      98: athrow
+      99: dreturn
+}

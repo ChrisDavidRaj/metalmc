@@ -1,0 +1,44 @@
+Compiled from "GlDispatchSupport.java"
+final class net.vulkanmod.integration.opengl.GlDispatchSupport$CounterTable {
+  static final java.util.Map<java.lang.String, net.vulkanmod.integration.opengl.GlDispatchSupport$Counters> SERVICE;
+
+  private net.vulkanmod.integration.opengl.GlDispatchSupport$CounterTable();
+    Code:
+       0: aload_0
+       1: invokespecial #18                 // Method java/lang/Object."<init>":()V
+       4: return
+
+  private static java.util.Map<java.lang.String, net.vulkanmod.integration.opengl.GlDispatchSupport$Counters> build();
+    Code:
+       0: new           #25                 // class java/util/HashMap
+       3: dup
+       4: invokespecial #26                 // Method java/util/HashMap."<init>":()V
+       7: astore_0
+       8: getstatic     #32                 // Field net/vulkanmod/integration/opengl/GlCallsiteDispatch.FUNCTIONS:Ljava/util/Set;
+      11: invokeinterface #38,  1           // InterfaceMethod java/util/Set.iterator:()Ljava/util/Iterator;
+      16: astore_1
+      17: aload_1
+      18: invokeinterface #46,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      23: ifeq          54
+      26: aload_1
+      27: invokeinterface #50,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      32: checkcast     #52                 // class java/lang/String
+      35: astore_2
+      36: aload_0
+      37: aload_2
+      38: new           #9                  // class net/vulkanmod/integration/opengl/GlDispatchSupport$Counters
+      41: dup
+      42: invokespecial #53                 // Method net/vulkanmod/integration/opengl/GlDispatchSupport$Counters."<init>":()V
+      45: invokeinterface #57,  3           // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      50: pop
+      51: goto          17
+      54: aload_0
+      55: invokestatic  #61                 // InterfaceMethod java/util/Map.copyOf:(Ljava/util/Map;)Ljava/util/Map;
+      58: areturn
+
+  static {};
+    Code:
+       0: invokestatic  #67                 // Method build:()Ljava/util/Map;
+       3: putstatic     #69                 // Field SERVICE:Ljava/util/Map;
+       6: return
+}

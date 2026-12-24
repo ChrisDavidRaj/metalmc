@@ -1,0 +1,692 @@
+Compiled from "GlCompatFunctions.java"
+public final class net.vulkanmod.integration.opengl.GlCompatFunctions {
+  private static final int MAX_POINTER_ARRAY_ELEMENTS;
+
+  private net.vulkanmod.integration.opengl.GlCompatFunctions();
+    Code:
+       0: aload_0
+       1: invokespecial #17                 // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static int getError();
+    Code:
+       0: invokestatic  #27                 // Method net/vulkanmod/vulkan/VRenderSystem.getCompatState:()Lnet/vulkanmod/integration/opengl/GlCompatState;
+       3: invokevirtual #33                 // Method net/vulkanmod/integration/opengl/GlCompatState.errors:()Lnet/vulkanmod/integration/opengl/GlCompatErrors;
+       6: invokevirtual #38                 // Method net/vulkanmod/integration/opengl/GlCompatErrors.getAndClear:()I
+       9: ireturn
+
+  public static long getString(int);
+    Code:
+       0: lconst_0
+       1: lreturn
+
+  public static void enable(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #47                 // Method net/vulkanmod/vulkan/VRenderSystem.enableCapability:(I)Z
+       4: pop
+       5: return
+
+  public static void disable(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #52                 // Method net/vulkanmod/vulkan/VRenderSystem.disableCapability:(I)Z
+       4: pop
+       5: return
+
+  public static boolean isEnabled(int);
+    Code:
+       0: invokestatic  #27                 // Method net/vulkanmod/vulkan/VRenderSystem.getCompatState:()Lnet/vulkanmod/integration/opengl/GlCompatState;
+       3: iload_0
+       4: invokevirtual #55                 // Method net/vulkanmod/integration/opengl/GlCompatState.isEnabled:(I)Z
+       7: ireturn
+
+  public static void viewport(int, int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: invokestatic  #60                 // Method net/vulkanmod/vulkan/VRenderSystem.setViewport:(IIII)V
+       7: return
+
+  public static void scissor(int, int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: invokestatic  #68                 // Method net/vulkanmod/vulkan/VRenderSystem.setScissorBox:(IIII)V
+       7: return
+
+  public static void depthMask(boolean);
+    Code:
+       0: iload_0
+       1: invokestatic  #72                 // Method net/vulkanmod/vulkan/VRenderSystem.depthMask:(Z)V
+       4: return
+
+  public static void depthFunc(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #77                 // Method net/vulkanmod/vulkan/VRenderSystem.depthFunc:(I)V
+       4: return
+
+  public static void colorMask(boolean, boolean, boolean, boolean);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: invokestatic  #82                 // Method net/vulkanmod/vulkan/VRenderSystem.colorMask:(ZZZZ)V
+       7: return
+
+  public static void cullFace(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #90                 // Method net/vulkanmod/vulkan/VRenderSystem.setCullFace:(I)V
+       4: return
+
+  public static void frontFace(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #95                 // Method net/vulkanmod/vulkan/VRenderSystem.setFrontFace:(I)V
+       4: return
+
+  public static void polygonOffset(float, float);
+    Code:
+       0: fload_0
+       1: fload_1
+       2: invokestatic  #99                 // Method net/vulkanmod/vulkan/VRenderSystem.polygonOffset:(FF)V
+       5: return
+
+  public static void clearColor(float, float, float, float);
+    Code:
+       0: fload_0
+       1: fload_1
+       2: fload_2
+       3: fload_3
+       4: invokestatic  #107                // Method net/vulkanmod/vulkan/VRenderSystem.setClearColor:(FFFF)V
+       7: return
+
+  public static void clearDepth(double);
+    Code:
+       0: dload_0
+       1: invokestatic  #111                // Method net/vulkanmod/vulkan/VRenderSystem.clearDepth:(D)V
+       4: return
+
+  public static void clearStencil(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #116                // Method net/vulkanmod/vulkan/VRenderSystem.clearStencil:(I)V
+       4: return
+
+  public static void clear(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #122                // Method net/vulkanmod/gl/VkGlFramebuffer.clear:(I)V
+       4: return
+
+  public static void blendFunc(int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: invokestatic  #127                // Method net/vulkanmod/vulkan/VRenderSystem.blendFunc:(II)V
+       5: return
+
+  public static void blendFuncSeparate(int, int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: invokestatic  #132                // Method net/vulkanmod/vulkan/VRenderSystem.blendFuncSeparate:(IIII)V
+       7: return
+
+  public static void blendEquation(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #140                // Method net/vulkanmod/vulkan/VRenderSystem.blendOp:(I)V
+       4: return
+
+  public static void blendEquationSeparate(int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: invokestatic  #145                // Method net/vulkanmod/vulkan/VRenderSystem.blendOpSeparate:(II)V
+       5: return
+
+  public static void stencilFunc(int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: invokestatic  #150                // Method net/vulkanmod/vulkan/VRenderSystem.stencilFunc:(III)V
+       6: return
+
+  public static void stencilMask(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #154                // Method net/vulkanmod/vulkan/VRenderSystem.stencilMask:(I)V
+       4: return
+
+  public static void stencilOp(int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: invokestatic  #157                // Method net/vulkanmod/vulkan/VRenderSystem.stencilOp:(III)V
+       6: return
+
+  public static void activeTexture(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #165                // Method net/vulkanmod/gl/VkGlTexture.activeTexture:(I)V
+       4: return
+
+  public static void bindTexture(int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: invokestatic  #169                // Method net/vulkanmod/gl/VkGlTexture.bindTexture:(II)V
+       5: return
+
+  public static void pixelStore(int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: invokestatic  #174                // Method net/vulkanmod/gl/VkGlTexture.pixelStoreI:(II)V
+       5: return
+
+  public static void texParameter(int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: i2f
+       4: invokestatic  #181                // Method net/vulkanmod/gl/VkGlTexture.textureParameter:(IIF)V
+       7: return
+
+  public static void texParameterf(int, int, float);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: fload_2
+       3: invokestatic  #181                // Method net/vulkanmod/gl/VkGlTexture.textureParameter:(IIF)V
+       6: return
+
+  public static void genTextures(int, long);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: invokestatic  #189                // Method validArray:(IJ)Z
+       5: ifne          9
+       8: return
+       9: iconst_0
+      10: istore_3
+      11: iload_3
+      12: iload_0
+      13: if_icmpge     36
+      16: lload_1
+      17: iload_3
+      18: i2l
+      19: ldc2_w        #190                // long 4l
+      22: lmul
+      23: ladd
+      24: invokestatic  #194                // Method net/vulkanmod/gl/VkGlTexture.genTextureId:()I
+      27: invokestatic  #200                // Method org/lwjgl/system/MemoryUtil.memPutInt:(JI)V
+      30: iinc          3, 1
+      33: goto          11
+      36: return
+
+  public static void deleteTextures(int, long);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: invokestatic  #189                // Method validArray:(IJ)Z
+       5: ifne          9
+       8: return
+       9: iconst_0
+      10: istore_3
+      11: iload_3
+      12: iload_0
+      13: if_icmpge     36
+      16: lload_1
+      17: iload_3
+      18: i2l
+      19: ldc2_w        #190                // long 4l
+      22: lmul
+      23: ladd
+      24: invokestatic  #209                // Method org/lwjgl/system/MemoryUtil.memGetInt:(J)I
+      27: invokestatic  #212                // Method net/vulkanmod/gl/VkGlTexture.glDeleteTextures:(I)V
+      30: iinc          3, 1
+      33: goto          11
+      36: return
+
+  public static void texImage2D(int, int, int, int, int, int, int, int, long);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: iload         4
+       6: iconst_1
+       7: iload         5
+       9: iload         6
+      11: iload         7
+      13: lload         8
+      15: iconst_0
+      16: invokestatic  #218                // Method net/vulkanmod/gl/VkGlTexture.texImage:(IIIIIIIIIJZ)V
+      19: return
+
+  public static void texSubImage2D(int, int, int, int, int, int, int, int, long);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: iconst_0
+       5: iload         4
+       7: iload         5
+       9: iconst_1
+      10: iload         6
+      12: iload         7
+      14: lload         8
+      16: iconst_0
+      17: invokestatic  #229                // Method net/vulkanmod/gl/VkGlTexture.texSubImage:(IIIIIIIIIIJZ)V
+      20: return
+
+  public static void texImage2D(int, int, int, int, int, int, int, int, java.nio.ByteBuffer);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: iload         4
+       6: iconst_1
+       7: iload         5
+       9: iload         6
+      11: iload         7
+      13: aload         8
+      15: iconst_0
+      16: invokestatic  #235                // Method net/vulkanmod/gl/VkGlTexture.texImage:(IIIIIIIIILjava/nio/ByteBuffer;Z)V
+      19: return
+
+  public static void texSubImage2D(int, int, int, int, int, int, int, int, java.nio.ByteBuffer);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: iconst_0
+       5: iload         4
+       7: iload         5
+       9: iconst_1
+      10: iload         6
+      12: iload         7
+      14: aload         8
+      16: iconst_0
+      17: invokestatic  #239                // Method net/vulkanmod/gl/VkGlTexture.texSubImage:(IIIIIIIIIILjava/nio/ByteBuffer;Z)V
+      20: return
+
+  public static void getTexParameteriv(int, int, long);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: lload_2
+       3: iconst_0
+       4: invokestatic  #245                // Method net/vulkanmod/gl/VkGlTexture.getTextureParameteriv:(IIJI)Z
+       7: pop
+       8: return
+
+  public static void getTexLevelParameteriv(int, int, int, long);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: lload_3
+       4: invokestatic  #252                // Method net/vulkanmod/gl/VkGlTexture.getTextureLevelParameteriv:(IIIJ)Z
+       7: pop
+       8: return
+
+  public static void generateMipmap(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #256                // Method net/vulkanmod/gl/VkGlTexture.generateTextureMipmap:(I)V
+       4: return
+
+  public static int genBuffer();
+    Code:
+       0: invokestatic  #262                // Method net/vulkanmod/gl/VkGlBuffer.glGenBuffers:()I
+       3: ireturn
+
+  public static void genBuffers(int, long);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: invokestatic  #189                // Method validArray:(IJ)Z
+       5: ifne          9
+       8: return
+       9: iconst_0
+      10: istore_3
+      11: iload_3
+      12: iload_0
+      13: if_icmpge     36
+      16: lload_1
+      17: iload_3
+      18: i2l
+      19: ldc2_w        #190                // long 4l
+      22: lmul
+      23: ladd
+      24: invokestatic  #262                // Method net/vulkanmod/gl/VkGlBuffer.glGenBuffers:()I
+      27: invokestatic  #200                // Method org/lwjgl/system/MemoryUtil.memPutInt:(JI)V
+      30: iinc          3, 1
+      33: goto          11
+      36: return
+
+  public static void deleteBuffers(int, long);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: invokestatic  #189                // Method validArray:(IJ)Z
+       5: ifne          9
+       8: return
+       9: iconst_0
+      10: istore_3
+      11: iload_3
+      12: iload_0
+      13: if_icmpge     36
+      16: lload_1
+      17: iload_3
+      18: i2l
+      19: ldc2_w        #190                // long 4l
+      22: lmul
+      23: ladd
+      24: invokestatic  #209                // Method org/lwjgl/system/MemoryUtil.memGetInt:(J)I
+      27: invokestatic  #268                // Method net/vulkanmod/gl/VkGlBuffer.glDeleteBuffers:(I)V
+      30: iinc          3, 1
+      33: goto          11
+      36: return
+
+  public static void bindBuffer(int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: invokestatic  #272                // Method net/vulkanmod/gl/VkGlBuffer.glBindBuffer:(II)V
+       5: return
+
+  public static void bufferData(int, long, long, int);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: lload_3
+       3: iload         5
+       5: invokestatic  #278                // Method net/vulkanmod/gl/VkGlBuffer.glBufferData:(IJJI)V
+       8: return
+
+  public static void bufferData(int, float[], int);
+    Code:
+       0: iload_0
+       1: aload_1
+       2: iload_2
+       3: invokestatic  #283                // Method net/vulkanmod/gl/VkGlBuffer.glBufferData:(I[FI)V
+       6: return
+
+  public static void bufferData(int, int[], int);
+    Code:
+       0: iload_0
+       1: aload_1
+       2: iload_2
+       3: invokestatic  #287                // Method net/vulkanmod/gl/VkGlBuffer.glBufferData:(I[II)V
+       6: return
+
+  public static void bufferSubData(int, long, long, long);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: lload_3
+       3: lload         5
+       5: invokestatic  #293                // Method net/vulkanmod/gl/VkGlBuffer.glBufferSubData:(IJJJ)V
+       8: return
+
+  public static void bufferSubData(int, long, float[]);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: aload_3
+       3: invokestatic  #297                // Method net/vulkanmod/gl/VkGlBuffer.glBufferSubData:(IJ[F)V
+       6: return
+
+  public static void bufferSubData(int, long, int[]);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: aload_3
+       3: invokestatic  #300                // Method net/vulkanmod/gl/VkGlBuffer.glBufferSubData:(IJ[I)V
+       6: return
+
+  public static void getBufferSubData(int, long, long, long);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: lload_3
+       3: lload         5
+       5: invokestatic  #304                // Method net/vulkanmod/gl/VkGlBuffer.glGetBufferSubData:(IJJJ)V
+       8: return
+
+  public static void getBufferSubData(int, long, float[]);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: aload_3
+       3: invokestatic  #306                // Method net/vulkanmod/gl/VkGlBuffer.glGetBufferSubData:(IJ[F)V
+       6: return
+
+  public static void getBufferSubData(int, long, int[]);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: aload_3
+       3: invokestatic  #308                // Method net/vulkanmod/gl/VkGlBuffer.glGetBufferSubData:(IJ[I)V
+       6: return
+
+  public static void getBufferSubData(int, long, java.nio.ByteBuffer);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: aload_3
+       3: invokestatic  #311                // Method net/vulkanmod/gl/VkGlBuffer.glGetBufferSubData:(IJLjava/nio/ByteBuffer;)V
+       6: return
+
+  public static void getBufferSubData(int, long, java.nio.FloatBuffer);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: aload_3
+       3: invokestatic  #314                // Method net/vulkanmod/gl/VkGlBuffer.glGetBufferSubData:(IJLjava/nio/FloatBuffer;)V
+       6: return
+
+  public static void getBufferSubData(int, long, java.nio.IntBuffer);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: aload_3
+       3: invokestatic  #318                // Method net/vulkanmod/gl/VkGlBuffer.glGetBufferSubData:(IJLjava/nio/IntBuffer;)V
+       6: return
+
+  public static void bindBufferBase(int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: invokestatic  #323                // Method net/vulkanmod/gl/VkGlBuffer.glBindBufferBase:(III)V
+       6: return
+
+  public static void bindBufferRange(int, int, int, long, long);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: lload_3
+       4: lload         5
+       6: invokestatic  #329                // Method net/vulkanmod/gl/VkGlBuffer.glBindBufferRange:(IIIJJ)V
+       9: return
+
+  public static int getUniformBlockIndex(int, java.lang.CharSequence);
+    Code:
+       0: iload_0
+       1: aload_1
+       2: invokestatic  #336                // Method net/vulkanmod/integration/opengl/GlProgramRuntime.glGetUniformBlockIndex:(ILjava/lang/CharSequence;)I
+       5: ireturn
+       6: astore_2
+       7: aload_2
+       8: invokevirtual #339                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException.errorCode:()I
+      11: invokestatic  #342                // Method error:(I)V
+      14: iconst_m1
+      15: ireturn
+    Exception table:
+       from    to  target type
+           0     5     6   Class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException
+
+  public static void uniformBlockBinding(int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: invokestatic  #350                // Method net/vulkanmod/integration/opengl/GlProgramRuntime.glUniformBlockBinding:(III)V
+       6: goto          17
+       9: astore_3
+      10: aload_3
+      11: invokevirtual #339                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException.errorCode:()I
+      14: invokestatic  #342                // Method error:(I)V
+      17: return
+    Exception table:
+       from    to  target type
+           0     6     9   Class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException
+
+  public static void shaderStorageBlockBinding(int, int, int);
+    Code:
+       0: sipush        1282
+       3: invokestatic  #342                // Method error:(I)V
+       6: return
+
+  public static void genFramebuffers(int, long);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: invokestatic  #356                // Method net/vulkanmod/gl/VkGlFramebuffer.genFramebuffers:(IJ)V
+       5: return
+
+  public static void deleteFramebuffers(int, long);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: invokestatic  #360                // Method net/vulkanmod/gl/VkGlFramebuffer.deleteFramebuffers:(IJ)V
+       5: return
+
+  public static void bindFramebuffer(int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: invokestatic  #364                // Method net/vulkanmod/gl/VkGlFramebuffer.glBindFramebuffer:(II)V
+       5: return
+
+  public static void framebufferTexture2D(int, int, int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: iload         4
+       6: invokestatic  #369                // Method net/vulkanmod/gl/VkGlFramebuffer.framebufferTexture2D:(IIIII)V
+       9: return
+
+  public static void framebufferRenderbuffer(int, int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: invokestatic  #374                // Method net/vulkanmod/gl/VkGlFramebuffer.framebufferRenderbuffer:(IIII)V
+       7: return
+
+  public static int checkFramebufferStatus(int);
+    Code:
+       0: iload_0
+       1: invokestatic  #381                // Method net/vulkanmod/gl/VkGlFramebuffer.glCheckFramebufferStatus:(I)I
+       4: ireturn
+
+  public static void genRenderbuffers(int, long);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: invokestatic  #386                // Method net/vulkanmod/gl/VkGlRenderbuffer.genRenderbuffers:(IJ)V
+       5: return
+
+  public static void deleteRenderbuffers(int, long);
+    Code:
+       0: iload_0
+       1: lload_1
+       2: invokestatic  #390                // Method net/vulkanmod/gl/VkGlRenderbuffer.deleteRenderbuffers:(IJ)V
+       5: return
+
+  public static void bindRenderbuffer(int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: invokestatic  #393                // Method net/vulkanmod/gl/VkGlRenderbuffer.bindRenderbuffer:(II)V
+       5: return
+
+  public static void renderbufferStorage(int, int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: iload_3
+       4: invokestatic  #396                // Method net/vulkanmod/gl/VkGlRenderbuffer.renderbufferStorage:(IIII)V
+       7: return
+
+  private static boolean validArray(int, long);
+    Code:
+       0: iload_0
+       1: iflt          10
+       4: iload_0
+       5: ldc           #13                 // int 1000000
+       7: if_icmple     18
+      10: sipush        1281
+      13: invokestatic  #342                // Method error:(I)V
+      16: iconst_0
+      17: ireturn
+      18: iload_0
+      19: ifeq          36
+      22: lload_1
+      23: lconst_0
+      24: lcmp
+      25: ifne          36
+      28: sipush        1281
+      31: invokestatic  #342                // Method error:(I)V
+      34: iconst_0
+      35: ireturn
+      36: iconst_1
+      37: ireturn
+
+  private static boolean validOutput(long);
+    Code:
+       0: lload_0
+       1: lconst_0
+       2: lcmp
+       3: ifne          14
+       6: sipush        1281
+       9: invokestatic  #342                // Method error:(I)V
+      12: iconst_0
+      13: ireturn
+      14: iconst_1
+      15: ireturn
+
+  private static void error(int);
+    Code:
+       0: invokestatic  #27                 // Method net/vulkanmod/vulkan/VRenderSystem.getCompatState:()Lnet/vulkanmod/integration/opengl/GlCompatState;
+       3: invokevirtual #33                 // Method net/vulkanmod/integration/opengl/GlCompatState.errors:()Lnet/vulkanmod/integration/opengl/GlCompatErrors;
+       6: iload_0
+       7: invokevirtual #402                // Method net/vulkanmod/integration/opengl/GlCompatErrors.record:(I)V
+      10: return
+}

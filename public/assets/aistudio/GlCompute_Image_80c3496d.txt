@@ -1,0 +1,71 @@
+Compiled from "GlCompute.java"
+final class net.vulkanmod.integration.opengl.GlCompute$Image extends java.lang.Record {
+  private final int id;
+
+  private final int level;
+
+  private final int access;
+
+  private final int format;
+
+  private net.vulkanmod.integration.opengl.GlCompute$Image(int, int, int, int);
+    Code:
+       0: aload_0
+       1: invokespecial #23                 // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: iload_1
+       6: putfield      #25                 // Field id:I
+       9: aload_0
+      10: iload_2
+      11: putfield      #27                 // Field level:I
+      14: aload_0
+      15: iload_3
+      16: putfield      #29                 // Field access:I
+      19: aload_0
+      20: iload         4
+      22: putfield      #31                 // Field format:I
+      25: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #51,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/integration/opengl/GlCompute$Image;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #56,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/integration/opengl/GlCompute$Image;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #61,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/integration/opengl/GlCompute$Image;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public int id();
+    Code:
+       0: aload_0
+       1: getfield      #25                 // Field id:I
+       4: ireturn
+
+  public int level();
+    Code:
+       0: aload_0
+       1: getfield      #27                 // Field level:I
+       4: ireturn
+
+  public int access();
+    Code:
+       0: aload_0
+       1: getfield      #29                 // Field access:I
+       4: ireturn
+
+  public int format();
+    Code:
+       0: aload_0
+       1: getfield      #31                 // Field format:I
+       4: ireturn
+}

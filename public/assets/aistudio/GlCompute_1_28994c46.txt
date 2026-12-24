@@ -1,0 +1,29 @@
+Compiled from "GlCompute.java"
+class net.vulkanmod.integration.opengl.GlCompute$1 extends net.vulkanmod.vulkan.shader.descriptor.ImageDescriptor {
+  final net.vulkanmod.vulkan.texture.VulkanImage val$image;
+
+  net.vulkanmod.integration.opengl.GlCompute$1(int, java.lang.String, java.lang.String, int, boolean, net.vulkanmod.vulkan.texture.VulkanImage);
+    Code:
+       0: aload_0
+       1: aload         6
+       3: putfield      #16                 // Field val$image:Lnet/vulkanmod/vulkan/texture/VulkanImage;
+       6: aload_0
+       7: iload_1
+       8: aload_2
+       9: aload_3
+      10: iload         4
+      12: iload         5
+      14: invokespecial #19                 // Method net/vulkanmod/vulkan/shader/descriptor/ImageDescriptor."<init>":(ILjava/lang/String;Ljava/lang/String;IZ)V
+      17: return
+
+  public net.vulkanmod.vulkan.texture.VulkanImage getImage();
+    Code:
+       0: aload_0
+       1: getfield      #16                 // Field val$image:Lnet/vulkanmod/vulkan/texture/VulkanImage;
+       4: areturn
+
+  public int getStages();
+    Code:
+       0: bipush        32
+       2: ireturn
+}

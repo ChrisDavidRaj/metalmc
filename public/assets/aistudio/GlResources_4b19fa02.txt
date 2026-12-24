@@ -1,0 +1,768 @@
+Compiled from "GlResources.java"
+final class net.vulkanmod.integration.opengl.GlResources {
+  private net.vulkanmod.integration.opengl.GlResources();
+    Code:
+       0: aload_0
+       1: invokespecial #28                 // Method java/lang/Object."<init>":()V
+       4: return
+
+  private static void report(net.vulkanmod.integration.opengl.shader.GlShaderProgramStore$ApiException);
+    Code:
+       0: invokestatic  #38                 // Method net/vulkanmod/vulkan/VRenderSystem.getCompatState:()Lnet/vulkanmod/integration/opengl/GlCompatState;
+       3: invokevirtual #44                 // Method net/vulkanmod/integration/opengl/GlCompatState.errors:()Lnet/vulkanmod/integration/opengl/GlCompatErrors;
+       6: aload_0
+       7: invokevirtual #48                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException.errorCode:()I
+      10: invokevirtual #54                 // Method net/vulkanmod/integration/opengl/GlCompatErrors.record:(I)V
+      13: return
+
+  private static net.vulkanmod.integration.opengl.shader.GlShaderProgramStore$ApiException invalid();
+    Code:
+       0: new           #7                  // class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException
+       3: dup
+       4: sipush        1280
+       7: ldc           #60                 // String unsupported interface or property
+       9: invokespecial #63                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException."<init>":(ILjava/lang/String;)V
+      12: areturn
+
+  private static int count(int, int);
+    Code:
+       0: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+       3: iload_0
+       4: ldc           #72                 // int 35714
+       6: invokevirtual #75                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.getProgrami:(II)I
+       9: ifne          25
+      12: new           #7                  // class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException
+      15: dup
+      16: sipush        1282
+      19: ldc           #77                 // String program unlinked
+      21: invokespecial #63                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException."<init>":(ILjava/lang/String;)V
+      24: athrow
+      25: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+      28: iload_0
+      29: invokevirtual #81                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.computeProgram:(I)Lnet/vulkanmod/integration/opengl/shader/GlComputeProgram;
+      32: astore_2
+      33: iload_1
+      34: tableswitch   { // 37601 to 37606
+                 37601: 99
+                 37602: 132
+                 37603: 72
+                 37604: 84
+                 37605: 164
+                 37606: 144
+               default: 164
+          }
+      72: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+      75: iload_0
+      76: ldc           #82                 // int 35721
+      78: invokevirtual #75                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.getProgrami:(II)I
+      81: goto          168
+      84: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+      87: iload_0
+      88: invokevirtual #86                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.outputs:(I)Ljava/util/List;
+      91: invokeinterface #91,  1           // InterfaceMethod java/util/List.size:()I
+      96: goto          168
+      99: aload_2
+     100: ifnonnull     115
+     103: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     106: iload_0
+     107: ldc           #92                 // int 35718
+     109: invokevirtual #75                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.getProgrami:(II)I
+     112: goto          168
+     115: aload_2
+     116: invokevirtual #95                 // Method net/vulkanmod/integration/opengl/shader/GlComputeProgram.uniformCount:()I
+     119: aload_2
+     120: invokevirtual #99                 // Method net/vulkanmod/integration/opengl/shader/GlComputeProgram.images:()Ljava/util/List;
+     123: invokeinterface #91,  1           // InterfaceMethod java/util/List.size:()I
+     128: iadd
+     129: goto          168
+     132: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     135: iload_0
+     136: ldc           #100                // int 35382
+     138: invokevirtual #75                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.getProgrami:(II)I
+     141: goto          168
+     144: aload_2
+     145: ifnonnull     152
+     148: iconst_0
+     149: goto          168
+     152: aload_2
+     153: invokevirtual #103                // Method net/vulkanmod/integration/opengl/shader/GlComputeProgram.blocks:()Ljava/util/List;
+     156: invokeinterface #91,  1           // InterfaceMethod java/util/List.size:()I
+     161: goto          168
+     164: invokestatic  #105                // Method invalid:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;
+     167: athrow
+     168: ireturn
+
+  static int query(int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: invokestatic  #114                // Method count:(II)I
+       5: istore_3
+       6: iload_2
+       7: ldc           #115                // int 37621
+       9: if_icmpne     14
+      12: iload_3
+      13: ireturn
+      14: iload_2
+      15: ldc           #116                // int 37622
+      17: if_icmpeq     36
+      20: iload_2
+      21: ldc           #117                // int 37623
+      23: if_icmpne     32
+      26: iload_1
+      27: ldc           #118                // int 37602
+      29: if_icmpeq     36
+      32: invokestatic  #105                // Method invalid:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;
+      35: athrow
+      36: iconst_0
+      37: istore        4
+      39: iconst_0
+      40: istore        5
+      42: iload         5
+      44: iload_3
+      45: if_icmpge     93
+      48: iload         4
+      50: iload_2
+      51: ldc           #116                // int 37622
+      53: if_icmpne     69
+      56: iload_0
+      57: iload_1
+      58: iload         5
+      60: invokestatic  #122                // Method resource:(III)Ljava/lang/String;
+      63: invokestatic  #126                // Method length:(Ljava/lang/String;)I
+      66: goto          82
+      69: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+      72: iload_0
+      73: iload         5
+      75: ldc           #127                // int 35394
+      77: invokevirtual #131                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.activeUniformBlockProperty:(III)[I
+      80: iconst_0
+      81: iaload
+      82: invokestatic  #136                // Method java/lang/Math.max:(II)I
+      85: istore        4
+      87: iinc          5, 1
+      90: goto          42
+      93: iload         4
+      95: ireturn
+      96: astore_3
+      97: aload_3
+      98: invokestatic  #138                // Method report:(Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;)V
+     101: iconst_0
+     102: ireturn
+    Exception table:
+       from    to  target type
+           0    13    96   Class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException
+          14    95    96   Class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException
+
+  private static int length(java.lang.String);
+    Code:
+       0: aload_0
+       1: getstatic     #147                // Field java/nio/charset/StandardCharsets.UTF_8:Ljava/nio/charset/Charset;
+       4: invokevirtual #153                // Method java/lang/String.getBytes:(Ljava/nio/charset/Charset;)[B
+       7: arraylength
+       8: iconst_1
+       9: iadd
+      10: ireturn
+
+  private static java.lang.String resource(int, int, int);
+    Code:
+       0: iload_2
+       1: iflt          13
+       4: iload_2
+       5: iload_0
+       6: iload_1
+       7: invokestatic  #114                // Method count:(II)I
+      10: if_icmplt     26
+      13: new           #7                  // class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException
+      16: dup
+      17: sipush        1281
+      20: ldc           #157                // String resource index
+      22: invokespecial #63                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException."<init>":(ILjava/lang/String;)V
+      25: athrow
+      26: iload_1
+      27: tableswitch   { // 37601 to 37606
+                 37601: 100
+                 37602: 151
+                 37603: 64
+                 37604: 78
+                 37605: 187
+                 37606: 162
+               default: 187
+          }
+      64: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+      67: iload_0
+      68: iload_2
+      69: invokevirtual #161                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.activeAttrib:(II)Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveVariable;
+      72: invokevirtual #165                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveVariable.name:()Ljava/lang/String;
+      75: goto          191
+      78: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+      81: iload_0
+      82: invokevirtual #86                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.outputs:(I)Ljava/util/List;
+      85: iload_2
+      86: invokeinterface #169,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      91: checkcast     #15                 // class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$FragmentOutput
+      94: invokevirtual #170                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$FragmentOutput.name:()Ljava/lang/String;
+      97: goto          191
+     100: iload_0
+     101: iload_2
+     102: invokestatic  #173                // Method computeImage:(II)I
+     105: ifge          122
+     108: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     111: iload_0
+     112: iload_2
+     113: invokevirtual #177                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.activeUniform:(II)Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform;
+     116: invokevirtual #178                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform.name:()Ljava/lang/String;
+     119: goto          191
+     122: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     125: iload_0
+     126: invokevirtual #81                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.computeProgram:(I)Lnet/vulkanmod/integration/opengl/shader/GlComputeProgram;
+     129: invokevirtual #99                 // Method net/vulkanmod/integration/opengl/shader/GlComputeProgram.images:()Ljava/util/List;
+     132: iload_0
+     133: iload_2
+     134: invokestatic  #173                // Method computeImage:(II)I
+     137: invokeinterface #169,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     142: checkcast     #21                 // class net/vulkanmod/integration/opengl/shader/GlComputeProgram$Resource
+     145: invokevirtual #179                // Method net/vulkanmod/integration/opengl/shader/GlComputeProgram$Resource.name:()Ljava/lang/String;
+     148: goto          191
+     151: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     154: iload_0
+     155: iload_2
+     156: invokevirtual #183                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.activeUniformBlockName:(II)Ljava/lang/String;
+     159: goto          191
+     162: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     165: iload_0
+     166: invokevirtual #81                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.computeProgram:(I)Lnet/vulkanmod/integration/opengl/shader/GlComputeProgram;
+     169: invokevirtual #103                // Method net/vulkanmod/integration/opengl/shader/GlComputeProgram.blocks:()Ljava/util/List;
+     172: iload_2
+     173: invokeinterface #169,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     178: checkcast     #21                 // class net/vulkanmod/integration/opengl/shader/GlComputeProgram$Resource
+     181: invokevirtual #179                // Method net/vulkanmod/integration/opengl/shader/GlComputeProgram$Resource.name:()Ljava/lang/String;
+     184: goto          191
+     187: invokestatic  #105                // Method invalid:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;
+     190: athrow
+     191: areturn
+
+  private static int computeImage(int, int);
+    Code:
+       0: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+       3: iload_0
+       4: invokevirtual #81                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.computeProgram:(I)Lnet/vulkanmod/integration/opengl/shader/GlComputeProgram;
+       7: astore_2
+       8: aload_2
+       9: ifnull        20
+      12: iload_1
+      13: aload_2
+      14: invokevirtual #95                 // Method net/vulkanmod/integration/opengl/shader/GlComputeProgram.uniformCount:()I
+      17: if_icmpge     24
+      20: iconst_m1
+      21: goto          30
+      24: iload_1
+      25: aload_2
+      26: invokevirtual #95                 // Method net/vulkanmod/integration/opengl/shader/GlComputeProgram.uniformCount:()I
+      29: isub
+      30: ireturn
+
+  static java.lang.String name(int, int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: ldc           #184                // int 2147483647
+       5: invokestatic  #187                // Method name:(IIII)Ljava/lang/String;
+       8: areturn
+
+  static java.lang.String name(int, int, int, int);
+    Code:
+       0: iload_3
+       1: ifge          17
+       4: new           #7                  // class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException
+       7: dup
+       8: sipush        1281
+      11: ldc           #189                // String negative buffer size
+      13: invokespecial #63                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException."<init>":(ILjava/lang/String;)V
+      16: athrow
+      17: iload_0
+      18: iload_1
+      19: iload_2
+      20: invokestatic  #122                // Method resource:(III)Ljava/lang/String;
+      23: astore        4
+      25: iconst_0
+      26: istore        5
+      28: iconst_0
+      29: istore        6
+      31: iload         5
+      33: aload         4
+      35: invokevirtual #191                // Method java/lang/String.length:()I
+      38: if_icmpge     86
+      41: aload         4
+      43: iload         5
+      45: iconst_1
+      46: invokevirtual #194                // Method java/lang/String.offsetByCodePoints:(II)I
+      49: istore        7
+      51: iload         6
+      53: aload         4
+      55: iload         5
+      57: iload         7
+      59: invokevirtual #197                // Method java/lang/String.substring:(II)Ljava/lang/String;
+      62: invokestatic  #126                // Method length:(Ljava/lang/String;)I
+      65: iconst_1
+      66: isub
+      67: iadd
+      68: istore        6
+      70: iload         6
+      72: iload_3
+      73: if_icmplt     79
+      76: goto          86
+      79: iload         7
+      81: istore        5
+      83: goto          31
+      86: aload         4
+      88: iconst_0
+      89: iload         5
+      91: invokevirtual #197                // Method java/lang/String.substring:(II)Ljava/lang/String;
+      94: areturn
+      95: astore        4
+      97: aload         4
+      99: invokestatic  #138                // Method report:(Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;)V
+     102: ldc           #199                // String
+     104: areturn
+    Exception table:
+       from    to  target type
+           0    94    95   Class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException
+
+  private static int property(int, int, int, java.lang.String, int);
+    Code:
+       0: iload         4
+       2: ldc           #206                // int 37625
+       4: if_icmpne     12
+       7: aload_3
+       8: invokestatic  #126                // Method length:(Ljava/lang/String;)I
+      11: ireturn
+      12: iload         4
+      14: ldc           #207                // int 37643
+      16: if_icmpne     35
+      19: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+      22: iload_0
+      23: invokevirtual #81                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.computeProgram:(I)Lnet/vulkanmod/integration/opengl/shader/GlComputeProgram;
+      26: ifnonnull     33
+      29: iconst_0
+      30: goto          34
+      33: iconst_1
+      34: ireturn
+      35: iload_1
+      36: ldc           #208                // int 37606
+      38: if_icmpne     71
+      41: iload         4
+      43: ldc           #209                // int 37634
+      45: if_icmpne     71
+      48: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+      51: iload_0
+      52: invokevirtual #81                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.computeProgram:(I)Lnet/vulkanmod/integration/opengl/shader/GlComputeProgram;
+      55: invokevirtual #103                // Method net/vulkanmod/integration/opengl/shader/GlComputeProgram.blocks:()Ljava/util/List;
+      58: iload_2
+      59: invokeinterface #169,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+      64: checkcast     #21                 // class net/vulkanmod/integration/opengl/shader/GlComputeProgram$Resource
+      67: invokevirtual #212                // Method net/vulkanmod/integration/opengl/shader/GlComputeProgram$Resource.binding:()I
+      70: ireturn
+      71: iload_1
+      72: ldc           #118                // int 37602
+      74: if_icmpne     172
+      77: iload         4
+      79: tableswitch   { // 37634 to 37642
+                 37634: 128
+                 37635: 133
+                 37636: 138
+                 37637: 153
+                 37638: 148
+                 37639: 153
+                 37640: 153
+                 37641: 153
+                 37642: 143
+               default: 153
+          }
+     128: ldc           #213                // int 35391
+     130: goto          157
+     133: ldc           #214                // int 35392
+     135: goto          157
+     138: ldc           #127                // int 35394
+     140: goto          157
+     143: ldc           #215                // int 35398
+     145: goto          157
+     148: ldc           #216                // int 35396
+     150: goto          157
+     153: invokestatic  #105                // Method invalid:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;
+     156: athrow
+     157: istore        5
+     159: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     162: iload_0
+     163: iload_2
+     164: iload         5
+     166: invokevirtual #131                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.activeUniformBlockProperty:(III)[I
+     169: iconst_0
+     170: iaload
+     171: ireturn
+     172: iload_1
+     173: ldc           #217                // int 37603
+     175: if_icmpne     256
+     178: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     181: iload_0
+     182: iload_2
+     183: invokevirtual #161                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.activeAttrib:(II)Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveVariable;
+     186: astore        5
+     188: iload         4
+     190: lookupswitch  { // 3
+                 37626: 224
+                 37627: 232
+                 37646: 240
+               default: 251
+          }
+     224: aload         5
+     226: invokevirtual #219                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveVariable.type:()I
+     229: goto          255
+     232: aload         5
+     234: invokevirtual #220                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveVariable.size:()I
+     237: goto          255
+     240: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     243: iload_0
+     244: aload_3
+     245: invokevirtual #224                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.getAttribLocation:(ILjava/lang/CharSequence;)I
+     248: goto          255
+     251: invokestatic  #105                // Method invalid:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;
+     254: athrow
+     255: ireturn
+     256: iload_1
+     257: ldc           #225                // int 37604
+     259: if_icmpne     427
+     262: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     265: iload_0
+     266: invokevirtual #86                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.outputs:(I)Ljava/util/List;
+     269: iload_2
+     270: invokeinterface #169,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     275: checkcast     #15                 // class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$FragmentOutput
+     278: astore        5
+     280: iload         4
+     282: lookupswitch  { // 4
+                 37626: 348
+                 37627: 340
+                 37646: 324
+                 37647: 332
+               default: 422
+          }
+     324: aload         5
+     326: invokevirtual #228                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$FragmentOutput.location:()I
+     329: goto          426
+     332: aload         5
+     334: invokevirtual #231                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$FragmentOutput.index:()I
+     337: goto          426
+     340: aload         5
+     342: invokevirtual #233                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$FragmentOutput.count:()I
+     345: goto          426
+     348: aload         5
+     350: invokevirtual #236                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$FragmentOutput.components:()I
+     353: iconst_1
+     354: if_icmpne     387
+     357: iconst_3
+     358: newarray       int
+     360: dup
+     361: iconst_0
+     362: sipush        5126
+     365: iastore
+     366: dup
+     367: iconst_1
+     368: sipush        5124
+     371: iastore
+     372: dup
+     373: iconst_2
+     374: sipush        5125
+     377: iastore
+     378: aload         5
+     380: invokevirtual #239                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$FragmentOutput.numericType:()I
+     383: iaload
+     384: goto          426
+     387: iconst_3
+     388: newarray       int
+     390: dup
+     391: iconst_0
+     392: ldc           #240                // int 35664
+     394: iastore
+     395: dup
+     396: iconst_1
+     397: ldc           #241                // int 35667
+     399: iastore
+     400: dup
+     401: iconst_2
+     402: ldc           #242                // int 36294
+     404: iastore
+     405: aload         5
+     407: invokevirtual #239                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$FragmentOutput.numericType:()I
+     410: iaload
+     411: aload         5
+     413: invokevirtual #236                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$FragmentOutput.components:()I
+     416: iadd
+     417: iconst_2
+     418: isub
+     419: goto          426
+     422: invokestatic  #105                // Method invalid:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;
+     425: athrow
+     426: ireturn
+     427: iload_1
+     428: ldc           #243                // int 37601
+     430: if_icmpne     741
+     433: iload_0
+     434: iload_2
+     435: invokestatic  #173                // Method computeImage:(II)I
+     438: iflt          502
+     441: iload         4
+     443: lookupswitch  { // 4
+                 37626: 484
+                 37627: 489
+                 37629: 493
+                 37646: 493
+               default: 497
+          }
+     484: ldc           #244                // int 36941
+     486: goto          501
+     489: iconst_1
+     490: goto          501
+     493: iconst_m1
+     494: goto          501
+     497: invokestatic  #105                // Method invalid:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;
+     500: athrow
+     501: ireturn
+     502: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     505: iload_0
+     506: iload_2
+     507: invokevirtual #177                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.activeUniform:(II)Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform;
+     510: astore        5
+     512: iload         4
+     514: tableswitch   { // 37626 to 37646
+                 37626: 612
+                 37627: 620
+                 37628: 659
+                 37629: 651
+                 37630: 667
+                 37631: 675
+                 37632: 683
+                 37633: 736
+                 37634: 736
+                 37635: 736
+                 37636: 736
+                 37637: 736
+                 37638: 699
+                 37639: 736
+                 37640: 736
+                 37641: 736
+                 37642: 717
+                 37643: 736
+                 37644: 736
+                 37645: 736
+                 37646: 628
+               default: 736
+          }
+     612: aload         5
+     614: invokevirtual #245                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform.type:()I
+     617: goto          740
+     620: aload         5
+     622: invokevirtual #246                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform.size:()I
+     625: goto          740
+     628: aload         5
+     630: invokevirtual #249                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform.blockIndex:()I
+     633: ifge          647
+     636: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     639: iload_0
+     640: aload_3
+     641: invokevirtual #252                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.getUniformLocation:(ILjava/lang/CharSequence;)I
+     644: goto          740
+     647: iconst_m1
+     648: goto          740
+     651: aload         5
+     653: invokevirtual #249                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform.blockIndex:()I
+     656: goto          740
+     659: aload         5
+     661: invokevirtual #255                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform.offset:()I
+     664: goto          740
+     667: aload         5
+     669: invokevirtual #258                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform.arrayStride:()I
+     672: goto          740
+     675: aload         5
+     677: invokevirtual #261                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform.matrixStride:()I
+     680: goto          740
+     683: aload         5
+     685: invokevirtual #265                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform.rowMajor:()Z
+     688: ifeq          695
+     691: iconst_1
+     692: goto          740
+     695: iconst_0
+     696: goto          740
+     699: aload         5
+     701: invokevirtual #268                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform.stages:()I
+     704: iconst_1
+     705: iand
+     706: ifeq          713
+     709: iconst_1
+     710: goto          740
+     713: iconst_0
+     714: goto          740
+     717: aload         5
+     719: invokevirtual #268                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ActiveUniform.stages:()I
+     722: bipush        16
+     724: iand
+     725: ifeq          732
+     728: iconst_1
+     729: goto          740
+     732: iconst_0
+     733: goto          740
+     736: invokestatic  #105                // Method invalid:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;
+     739: athrow
+     740: ireturn
+     741: invokestatic  #105                // Method invalid:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;
+     744: athrow
+
+  static void properties(int, int, int, int[], int[], int[]);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iload_2
+       3: aload_3
+       4: ifnonnull     11
+       7: aconst_null
+       8: goto          15
+      11: aload_3
+      12: invokestatic  #285                // Method java/nio/IntBuffer.wrap:([I)Ljava/nio/IntBuffer;
+      15: aload         4
+      17: ifnonnull     24
+      20: aconst_null
+      21: goto          29
+      24: aload         4
+      26: invokestatic  #285                // Method java/nio/IntBuffer.wrap:([I)Ljava/nio/IntBuffer;
+      29: aload         5
+      31: ifnonnull     38
+      34: aconst_null
+      35: goto          43
+      38: aload         5
+      40: invokestatic  #285                // Method java/nio/IntBuffer.wrap:([I)Ljava/nio/IntBuffer;
+      43: invokestatic  #288                // Method properties:(IIILjava/nio/IntBuffer;Ljava/nio/IntBuffer;Ljava/nio/IntBuffer;)V
+      46: return
+
+  static void properties(int, int, int, java.nio.IntBuffer, java.nio.IntBuffer, java.nio.IntBuffer);
+    Code:
+       0: aload_3
+       1: ifnull        45
+       4: aload_3
+       5: invokevirtual #293                // Method java/nio/IntBuffer.hasRemaining:()Z
+       8: ifeq          45
+      11: aload         5
+      13: ifnull        45
+      16: aload         5
+      18: invokevirtual #296                // Method java/nio/IntBuffer.isReadOnly:()Z
+      21: ifne          45
+      24: aload         4
+      26: ifnull        59
+      29: aload         4
+      31: invokevirtual #293                // Method java/nio/IntBuffer.hasRemaining:()Z
+      34: ifeq          45
+      37: aload         4
+      39: invokevirtual #296                // Method java/nio/IntBuffer.isReadOnly:()Z
+      42: ifeq          59
+      45: new           #7                  // class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException
+      48: dup
+      49: sipush        1281
+      52: ldc_w         #298                // String invalid query buffers
+      55: invokespecial #63                 // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException."<init>":(ILjava/lang/String;)V
+      58: athrow
+      59: iload_0
+      60: iload_1
+      61: iload_2
+      62: invokestatic  #122                // Method resource:(III)Ljava/lang/String;
+      65: astore        6
+      67: aload         5
+      69: invokevirtual #301                // Method java/nio/IntBuffer.remaining:()I
+      72: invokestatic  #305                // Method java/nio/IntBuffer.allocate:(I)Ljava/nio/IntBuffer;
+      75: astore        7
+      77: aload_3
+      78: invokevirtual #308                // Method java/nio/IntBuffer.position:()I
+      81: istore        8
+      83: iload         8
+      85: aload_3
+      86: invokevirtual #311                // Method java/nio/IntBuffer.limit:()I
+      89: if_icmpge     208
+      92: aload_3
+      93: iload         8
+      95: invokevirtual #314                // Method java/nio/IntBuffer.get:(I)I
+      98: istore        9
+     100: iload         9
+     102: ldc_w         #315                // int 37637
+     105: if_icmpne     174
+     108: iload_1
+     109: ldc           #118                // int 37602
+     111: if_icmpne     174
+     114: invokestatic  #71                 // Method net/vulkanmod/integration/opengl/GlProgramRuntime.store:()Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore;
+     117: iload_0
+     118: iload_2
+     119: ldc_w         #316                // int 35395
+     122: invokevirtual #131                // Method net/vulkanmod/integration/opengl/shader/GlShaderProgramStore.activeUniformBlockProperty:(III)[I
+     125: astore        10
+     127: aload         10
+     129: arraylength
+     130: istore        11
+     132: iconst_0
+     133: istore        12
+     135: iload         12
+     137: iload         11
+     139: if_icmpge     171
+     142: aload         10
+     144: iload         12
+     146: iaload
+     147: istore        13
+     149: aload         7
+     151: invokevirtual #293                // Method java/nio/IntBuffer.hasRemaining:()Z
+     154: ifeq          165
+     157: aload         7
+     159: iload         13
+     161: invokevirtual #319                // Method java/nio/IntBuffer.put:(I)Ljava/nio/IntBuffer;
+     164: pop
+     165: iinc          12, 1
+     168: goto          135
+     171: goto          202
+     174: iload_0
+     175: iload_1
+     176: iload_2
+     177: aload         6
+     179: iload         9
+     181: invokestatic  #321                // Method property:(IIILjava/lang/String;I)I
+     184: istore        10
+     186: aload         7
+     188: invokevirtual #293                // Method java/nio/IntBuffer.hasRemaining:()Z
+     191: ifeq          202
+     194: aload         7
+     196: iload         10
+     198: invokevirtual #319                // Method java/nio/IntBuffer.put:(I)Ljava/nio/IntBuffer;
+     201: pop
+     202: iinc          8, 1
+     205: goto          83
+     208: aload         7
+     210: invokevirtual #308                // Method java/nio/IntBuffer.position:()I
+     213: istore        8
+     215: aload         5
+     217: invokevirtual #325                // Method java/nio/IntBuffer.duplicate:()Ljava/nio/IntBuffer;
+     220: aload         7
+     222: invokevirtual #328                // Method java/nio/IntBuffer.flip:()Ljava/nio/IntBuffer;
+     225: invokevirtual #331                // Method java/nio/IntBuffer.put:(Ljava/nio/IntBuffer;)Ljava/nio/IntBuffer;
+     228: pop
+     229: aload         4
+     231: ifnull        247
+     234: aload         4
+     236: aload         4
+     238: invokevirtual #308                // Method java/nio/IntBuffer.position:()I
+     241: iload         8
+     243: invokevirtual #334                // Method java/nio/IntBuffer.put:(II)Ljava/nio/IntBuffer;
+     246: pop
+     247: goto          257
+     250: astore        6
+     252: aload         6
+     254: invokestatic  #138                // Method report:(Lnet/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException;)V
+     257: return
+    Exception table:
+       from    to  target type
+           0   247   250   Class net/vulkanmod/integration/opengl/shader/GlShaderProgramStore$ApiException
+}

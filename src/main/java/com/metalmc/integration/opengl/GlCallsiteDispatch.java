@@ -3,8 +3,6 @@ package com.metalmc.integration.opengl;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.GLCapabilities;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.DoubleBuffer;
@@ -21,71 +19,105 @@ import java.util.function.IntFunction;
 /**
  * Pure JDK + LWJGL runtime dispatch target for redirected OpenGL callsites under MetalMC.
  */
-public final class GlCallsiteDispatch {
+public final class GlCallsiteDispatch extends GlDispatchSupport {
     private static final int MAX_TRACKED_BUFFER_BYTES = 64 * 1024 * 1024;
     private static final int GL_BUFFER_SIZE = 0x8764;
     private static final int GL_BUFFER_MAPPED = 0x88BC;
-    private static final int GL_FRAMEBUFFER_COMPLETE = 0x8CD5;
+    private static final int GL_READ_FRAMEBUFFER = 0x8CA8;
+    private static final int GL_DRAW_FRAMEBUFFER = 0x8CA9;
+    private static final int GL_FRAMEBUFFER = 0x8D40;
+    private static final int GL_VIEWPORT = 0x0BA2;
+    private static final int GL_SCISSOR_BOX = 0x0C10;
+    private static final int GL_DONT_CARE = 0x1100;
+    private static final int GL_FASTEST = 0x1101;
+    private static final int GL_NICEST = 0x1102;
 
     private static final AtomicInteger NEXT_BUFFER = new AtomicInteger(1);
     private static final AtomicInteger NEXT_TEXTURE = new AtomicInteger(1);
     private static final AtomicInteger NEXT_FRAMEBUFFER = new AtomicInteger(1);
     private static final AtomicInteger NEXT_RENDERBUFFER = new AtomicInteger(1);
     private static final AtomicInteger NEXT_VAO = new AtomicInteger(1);
-    private static final AtomicInteger NEXT_SHADER = new AtomicInteger(1);
-    private static final AtomicInteger NEXT_PROGRAM = new AtomicInteger(1);
     private static final AtomicInteger NEXT_QUERY = new AtomicInteger(1);
 
     private static final Map<Integer, Integer> BOUND_BUFFERS = new ConcurrentHashMap<>();
     private static final Map<Integer, Long> BUFFER_SIZES = new ConcurrentHashMap<>();
     private static final Map<Integer, ByteBuffer> BUFFER_DATA = new ConcurrentHashMap<>();
     private static final Set<Integer> MAPPED_BUFFERS = ConcurrentHashMap.newKeySet();
-
-    private static volatile GLCapabilities blankCapabilities;
+    private static final Set<Integer> ENABLED_CAPS = ConcurrentHashMap.newKeySet();
+    private static final Set<Integer> KNOWN_TEXTURES = ConcurrentHashMap.newKeySet();
+    private static final int[] VIEWPORT = new int[4];
+    private static final int[] SCISSOR_BOX = new int[4];
+    private static volatile int drawFramebuffer = 0;
+    private static volatile int readFramebuffer = 0;
 
     private GlCallsiteDispatch() {
     }
 
-    public static boolean capability(String name) {
-        return false;
-    }
-
-    public static GLCapabilities getCapabilities() {
-        return ensureBlankCapabilities();
-    }
-
-    public static GLCapabilities createCapabilities() {
-        return ensureBlankCapabilities();
-    }
-
     public static GLCapabilities createCapabilities(boolean forwardCompatible) {
-        return ensureBlankCapabilities();
+        return getCapabilities();
     }
 
     public static GLCapabilities createCapabilities(boolean forwardCompatible, IntFunction<PointerBuffer> bufferFactory) {
-        return ensureBlankCapabilities();
+        return getCapabilities();
     }
 
-    private static GLCapabilities ensureBlankCapabilities() {
-        GLCapabilities cached = blankCapabilities;
-        if (cached != null) {
-            return cached;
+    // ---- Package-private state hooks for helper classes ----
+
+    static int getBoundBuffer(int target) {
+        return BOUND_BUFFERS.getOrDefault(target, 0);
+    }
+
+    static long getBufferSize(int buffer) {
+        return buffer == 0 ? 0L : BUFFER_SIZES.getOrDefault(buffer, 0L);
+    }
+
+    static ByteBuffer getBufferDataView(int target, long offset, long length) {
+        Integer buffer = BOUND_BUFFERS.get(target);
+        if (buffer == null || offset < 0L || length < 0L || length > Integer.MAX_VALUE) {
+            return null;
         }
-        synchronized (GlCallsiteDispatch.class) {
-            if (blankCapabilities != null) {
-                return blankCapabilities;
-            }
-            try {
-                Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
-                Field theUnsafe = unsafeClass.getDeclaredField("theUnsafe");
-                theUnsafe.setAccessible(true);
-                Object unsafe = theUnsafe.get(null);
-                Method allocateInstance = unsafeClass.getMethod("allocateInstance", Class.class);
-                blankCapabilities = (GLCapabilities) allocateInstance.invoke(unsafe, GLCapabilities.class);
-            } catch (Throwable ignored) {
-                blankCapabilities = null;
-            }
-            return blankCapabilities;
+        ByteBuffer backing = BUFFER_DATA.get(buffer);
+        if (backing == null || offset > backing.capacity() || length > backing.capacity() - offset) {
+            return null;
+        }
+        int start = (int) offset;
+        int end = start + (int) length;
+        ByteBuffer view = backing.duplicate().order(ByteOrder.nativeOrder());
+        view.position(start).limit(end);
+        return view.slice().order(ByteOrder.nativeOrder()).asReadOnlyBuffer();
+    }
+
+    static boolean isKnownTexture(int texture) {
+        return texture != 0 && KNOWN_TEXTURES.contains(texture);
+    }
+
+    static void trackFramebuffer(int target, int framebuffer) {
+        if (target == GL_FRAMEBUFFER) {
+            drawFramebuffer = framebuffer;
+            readFramebuffer = framebuffer;
+        } else if (target == GL_DRAW_FRAMEBUFFER) {
+            drawFramebuffer = framebuffer;
+        } else if (target == GL_READ_FRAMEBUFFER) {
+            readFramebuffer = framebuffer;
+        } else {
+            recordError(GL_INVALID_ENUM);
+        }
+    }
+
+    static int checkFramebufferStatusImpl(int target) {
+        if (target != GL_FRAMEBUFFER && target != GL_DRAW_FRAMEBUFFER && target != GL_READ_FRAMEBUFFER) {
+            recordError(GL_INVALID_ENUM);
+            return 0;
+        }
+        return GL_FRAMEBUFFER_COMPLETE;
+    }
+
+    static void trackScissor(int x, int y, int width, int height) {
+        synchronized (SCISSOR_BOX) {
+            SCISSOR_BOX[0] = x;
+            SCISSOR_BOX[1] = y;
+            SCISSOR_BOX[2] = width;
+            SCISSOR_BOX[3] = height;
         }
     }
 
@@ -105,9 +137,13 @@ public final class GlCallsiteDispatch {
             case 0x8824 -> 8;     // GL_MAX_DRAW_BUFFERS
             case 0x821B -> 4;     // GL_MAJOR_VERSION
             case 0x821C -> 1;     // GL_MINOR_VERSION
+            case 0x821D -> 0;     // GL_NUM_EXTENSIONS
+            case 0x821E -> 0;     // GL_CONTEXT_FLAGS
+            case 0x9126 -> 1;     // GL_CONTEXT_PROFILE_MASK (CORE_PROFILE_BIT)
             case 0x8073 -> 2048;  // GL_MAX_3D_TEXTURE_SIZE
             case 0x851C -> 16384; // GL_MAX_CUBE_MAP_TEXTURE_SIZE
             case 0x88FF -> 2048;  // GL_MAX_ARRAY_TEXTURE_LAYERS
+            case 0x80EF -> BOUND_BUFFERS.getOrDefault(GlMultiDraw.GL_PARAMETER_BUFFER, 0); // GL_PARAMETER_BUFFER_BINDING
             case 0x8894 -> BOUND_BUFFERS.getOrDefault(0x8892, 0); // GL_ARRAY_BUFFER_BINDING
             case 0x8895 -> BOUND_BUFFERS.getOrDefault(0x8893, 0); // GL_ELEMENT_ARRAY_BUFFER_BINDING
             case 0x88ED -> BOUND_BUFFERS.getOrDefault(0x88EB, 0); // GL_PIXEL_PACK_BUFFER_BINDING
@@ -121,20 +157,42 @@ public final class GlCallsiteDispatch {
             case 0x90D3 -> BOUND_BUFFERS.getOrDefault(0x90D2, 0); // GL_SHADER_STORAGE_BUFFER_BINDING
             case 0x90EF -> BOUND_BUFFERS.getOrDefault(0x90EE, 0); // GL_DISPATCH_INDIRECT_BUFFER_BINDING
             case 0x92C1 -> BOUND_BUFFERS.getOrDefault(0x92C0, 0); // GL_ATOMIC_COUNTER_BUFFER_BINDING
+            case 0x8B8D -> GlProgramRuntime.currentProgram();     // GL_CURRENT_PROGRAM
+            case 0x8CA6 -> drawFramebuffer;                       // GL_DRAW_FRAMEBUFFER_BINDING
+            case 0x8CAA -> readFramebuffer;                       // GL_READ_FRAMEBUFFER_BINDING
             default -> 0;
         };
     }
 
     public static void glGetIntegerv(int pname, int[] params) {
-        if (params != null && params.length > 0) {
-            params[0] = glGetInteger(pname);
+        if (params == null || params.length == 0) {
+            return;
         }
+        if ((pname == GL_VIEWPORT || pname == GL_SCISSOR_BOX) && params.length >= 4) {
+            int[] src = pname == GL_VIEWPORT ? VIEWPORT : SCISSOR_BOX;
+            synchronized (src) {
+                System.arraycopy(src, 0, params, 0, 4);
+            }
+            return;
+        }
+        params[0] = glGetInteger(pname);
     }
 
     public static void glGetIntegerv(int pname, IntBuffer params) {
-        if (params != null && params.hasRemaining()) {
-            params.put(params.position(), glGetInteger(pname));
+        if (params == null || !params.hasRemaining() || params.isReadOnly()) {
+            return;
         }
+        if ((pname == GL_VIEWPORT || pname == GL_SCISSOR_BOX) && params.remaining() >= 4) {
+            int[] src = pname == GL_VIEWPORT ? VIEWPORT : SCISSOR_BOX;
+            int pos = params.position();
+            synchronized (src) {
+                for (int i = 0; i < 4; i++) {
+                    params.put(pos + i, src[i]);
+                }
+            }
+            return;
+        }
+        params.put(params.position(), glGetInteger(pname));
     }
 
     public static float glGetFloat(int pname) {
@@ -173,23 +231,38 @@ public final class GlCallsiteDispatch {
     }
 
     public static int glGetError() {
-        return 0;
+        return getAndClearError();
     }
 
     public static boolean glIsEnabled(int cap) {
-        return false;
+        return ENABLED_CAPS.contains(cap);
     }
 
     public static void glEnable(int target) {
+        ENABLED_CAPS.add(target);
     }
 
     public static void glDisable(int target) {
+        ENABLED_CAPS.remove(target);
     }
 
     public static void glViewport(int x, int y, int width, int height) {
+        if (width < 0 || height < 0) {
+            recordError(GL_INVALID_VALUE);
+            return;
+        }
+        synchronized (VIEWPORT) {
+            VIEWPORT[0] = x;
+            VIEWPORT[1] = y;
+            VIEWPORT[2] = width;
+            VIEWPORT[3] = height;
+        }
     }
 
-    public static void glScissor(int x, int y, int width, int height) {
+    public static void glHint(int target, int mode) {
+        if (mode != GL_DONT_CARE && mode != GL_FASTEST && mode != GL_NICEST) {
+            recordError(GL_INVALID_ENUM);
+        }
     }
 
     public static void glClear(int mask) {
@@ -273,6 +346,10 @@ public final class GlCallsiteDispatch {
     public static void glReadPixels(int x, int y, int width, int height, int format, int type, IntBuffer pixels) {
     }
 
+    public static void glReadPixels(int x, int y, int width, int height, int format, int type, FloatBuffer pixels) {
+        GlDepthReadback.readPixels(x, y, width, height, format, type, pixels);
+    }
+
     public static void glDrawArrays(int mode, int first, int count) {
     }
 
@@ -285,16 +362,58 @@ public final class GlCallsiteDispatch {
     public static void glDrawElements(int mode, IntBuffer indices) {
     }
 
+    public static void glDrawRangeElements(int mode, int start, int end, int count, int type, long indices) {
+        GlMultiDraw.drawRangeElements(mode, start, end, count, type, indices, 0);
+    }
+
+    public static void glMultiDrawArrays(int mode, long first, long count, int drawcount) {
+        GlMultiDraw.arrays(mode, first, count, drawcount);
+    }
+
+    public static void glMultiDrawArrays(int mode, IntBuffer first, IntBuffer count) {
+        GlMultiDraw.arrays(mode, first, count);
+    }
+
+    public static void glMultiDrawArrays(int mode, int[] first, int[] count) {
+        GlMultiDraw.arrays(mode, first, count);
+    }
+
+    public static void glMultiDrawElements(int mode, long count, int type, long indices, int drawcount) {
+        GlMultiDraw.elements(mode, count, type, indices, drawcount, 0L);
+    }
+
+    public static void glMultiDrawElements(int mode, IntBuffer count, int type, PointerBuffer indices) {
+        GlMultiDraw.elements(mode, count, type, indices, null);
+    }
+
+    public static void glMultiDrawElements(int mode, int[] count, int type, PointerBuffer indices) {
+        GlMultiDraw.elements(mode, count, type, indices, null);
+    }
+
+    public static void glMultiDrawElementsBaseVertex(int mode, long count, int type, long indices, int drawcount, long basevertex) {
+        GlMultiDraw.elements(mode, count, type, indices, drawcount, basevertex);
+    }
+
+    public static void glMultiDrawElementsBaseVertex(int mode, IntBuffer count, int type, PointerBuffer indices, IntBuffer basevertex) {
+        GlMultiDraw.elements(mode, count, type, indices, basevertex);
+    }
+
+    public static void glMultiDrawElementsBaseVertex(int mode, int[] count, int type, PointerBuffer indices, int[] basevertex) {
+        GlMultiDraw.elements(mode, count, type, indices, basevertex);
+    }
+
     // ---- GL11 / GL12 / GL13 textures ----
 
     public static int glGenTextures() {
-        return NEXT_TEXTURE.getAndIncrement();
+        int id = NEXT_TEXTURE.getAndIncrement();
+        KNOWN_TEXTURES.add(id);
+        return id;
     }
 
     public static void glGenTextures(int[] textures) {
         if (textures != null) {
             for (int i = 0; i < textures.length; i++) {
-                textures[i] = NEXT_TEXTURE.getAndIncrement();
+                textures[i] = glGenTextures();
             }
         }
     }
@@ -302,18 +421,33 @@ public final class GlCallsiteDispatch {
     public static void glGenTextures(IntBuffer textures) {
         if (textures != null) {
             for (int i = textures.position(); i < textures.limit(); i++) {
-                textures.put(i, NEXT_TEXTURE.getAndIncrement());
+                textures.put(i, glGenTextures());
             }
         }
     }
 
     public static void glDeleteTextures(int texture) {
+        if (texture == 0) {
+            return;
+        }
+        KNOWN_TEXTURES.remove(texture);
+        GlCompute.deleted(texture);
     }
 
     public static void glDeleteTextures(int[] textures) {
+        if (textures != null) {
+            for (int texture : textures) {
+                glDeleteTextures(texture);
+            }
+        }
     }
 
     public static void glDeleteTextures(IntBuffer textures) {
+        if (textures != null) {
+            for (int i = textures.position(); i < textures.limit(); i++) {
+                glDeleteTextures(textures.get(i));
+            }
+        }
     }
 
     public static void glBindTexture(int target, int texture) {
@@ -394,7 +528,7 @@ public final class GlCallsiteDispatch {
     }
 
     public static boolean glIsTexture(int texture) {
-        return false;
+        return isKnownTexture(texture);
     }
 
     // ---- GL14 blending ----
@@ -839,76 +973,151 @@ public final class GlCallsiteDispatch {
     // ---- GL20 shaders, programs, uniforms, attribs ----
 
     public static int glCreateShader(int type) {
-        return NEXT_SHADER.getAndIncrement();
+        return GlProgramRuntime.createShader(type);
     }
 
     public static void glDeleteShader(int shader) {
+        GlProgramRuntime.deleteShader(shader);
+    }
+
+    public static boolean glIsShader(int shader) {
+        return GlProgramRuntime.isShader(shader);
     }
 
     public static void glShaderSource(int shader, CharSequence string) {
+        GlProgramRuntime.shaderSource(shader, string);
     }
 
     public static void glShaderSource(int shader, CharSequence[] strings) {
+        GlProgramRuntime.shaderSource(shader, strings);
+    }
+
+    public static String glGetShaderSource(int shader) {
+        return GlProgramRuntime.getShaderSource(shader, Integer.MAX_VALUE);
+    }
+
+    public static String glGetShaderSource(int shader, int bufSize) {
+        return GlProgramRuntime.getShaderSource(shader, bufSize);
     }
 
     public static void glCompileShader(int shader) {
+        GlProgramRuntime.compileShader(shader);
     }
 
     public static int glGetShaderi(int shader, int pname) {
-        return pname == 0x8B81 ? 1 : 0; // GL_COMPILE_STATUS
+        return GlProgramRuntime.getShaderi(shader, pname);
     }
 
     public static String glGetShaderInfoLog(int shader) {
-        return "";
+        return GlProgramRuntime.getShaderInfoLog(shader, Integer.MAX_VALUE);
     }
 
     public static String glGetShaderInfoLog(int shader, int maxLength) {
-        return "";
+        return GlProgramRuntime.getShaderInfoLog(shader, maxLength);
     }
 
     public static int glCreateProgram() {
-        return NEXT_PROGRAM.getAndIncrement();
+        return GlProgramRuntime.createProgram();
     }
 
     public static void glDeleteProgram(int program) {
+        GlProgramRuntime.deleteProgram(program);
+    }
+
+    public static boolean glIsProgram(int program) {
+        return GlProgramRuntime.isProgram(program);
     }
 
     public static void glAttachShader(int program, int shader) {
+        GlProgramRuntime.attachShader(program, shader);
     }
 
     public static void glDetachShader(int program, int shader) {
+        GlProgramRuntime.detachShader(program, shader);
+    }
+
+    public static void glGetAttachedShaders(int program, int[] count, int[] shaders) {
+        IntBuffer countBuf = count == null ? null : IntBuffer.wrap(count);
+        IntBuffer shaderBuf = shaders == null ? null : IntBuffer.wrap(shaders);
+        int maxCount = shaders == null ? 0 : shaders.length;
+        GlProgramRuntime.getAttachedShaders(program, maxCount, countBuf, shaderBuf);
+    }
+
+    public static void glGetAttachedShaders(int program, IntBuffer count, IntBuffer shaders) {
+        int maxCount = shaders == null ? 0 : shaders.remaining();
+        GlProgramRuntime.getAttachedShaders(program, maxCount, count, shaders);
     }
 
     public static void glLinkProgram(int program) {
+        GlProgramRuntime.linkProgram(program);
     }
 
     public static void glValidateProgram(int program) {
+        GlProgramRuntime.validateProgram(program);
     }
 
     public static void glUseProgram(int program) {
+        GlProgramRuntime.useProgram(program);
     }
 
     public static int glGetProgrami(int program, int pname) {
-        return (pname == 0x8B82 || pname == 0x8B83) ? 1 : 0; // GL_LINK_STATUS, GL_VALIDATE_STATUS
+        return GlProgramRuntime.getProgrami(program, pname);
     }
 
     public static String glGetProgramInfoLog(int program) {
-        return "";
+        return GlProgramRuntime.getProgramInfoLog(program, Integer.MAX_VALUE);
     }
 
     public static String glGetProgramInfoLog(int program, int maxLength) {
-        return "";
+        return GlProgramRuntime.getProgramInfoLog(program, maxLength);
     }
 
     public static int glGetUniformLocation(int program, CharSequence name) {
-        return -1;
+        return GlProgramRuntime.getUniformLocation(program, name);
     }
 
     public static int glGetAttribLocation(int program, CharSequence name) {
-        return -1;
+        return GlProgramRuntime.getAttribLocation(program, name);
     }
 
     public static void glBindAttribLocation(int program, int index, CharSequence name) {
+        GlProgramRuntime.bindAttribLocation(program, index, name);
+    }
+
+    public static void glBindFragDataLocation(int program, int colorNumber, CharSequence name) {
+        GlProgramRuntime.bindFragDataLocation(program, colorNumber, name);
+    }
+
+    public static int glGetFragDataLocation(int program, CharSequence name) {
+        return GlProgramRuntime.getFragDataLocation(program, name);
+    }
+
+    public static int glGetUniformBlockIndex(int program, CharSequence uniformBlockName) {
+        return GlCompatFunctions.getUniformBlockIndex(program, uniformBlockName);
+    }
+
+    public static void glUniformBlockBinding(int program, int uniformBlockIndex, int uniformBlockBinding) {
+        GlCompatFunctions.uniformBlockBinding(program, uniformBlockIndex, uniformBlockBinding);
+    }
+
+    public static int glGetProgramInterfacei(int program, int programInterface, int pname) {
+        return GlResources.query(program, programInterface, pname);
+    }
+
+    public static String glGetProgramResourceName(int program, int programInterface, int index) {
+        return GlResources.name(program, programInterface, index);
+    }
+
+    public static String glGetProgramResourceName(int program, int programInterface, int index, int bufSize) {
+        return GlResources.name(program, programInterface, index, bufSize);
+    }
+
+    public static void glGetProgramResourceiv(int program, int programInterface, int index, int[] props, int[] length, int[] params) {
+        GlResources.properties(program, programInterface, index, props, length, params);
+    }
+
+    public static void glGetProgramResourceiv(int program, int programInterface, int index, IntBuffer props, IntBuffer length, IntBuffer params) {
+        GlResources.properties(program, programInterface, index, props, length, params);
     }
 
     public static void glUniform1i(int location, int v0) {
@@ -1008,20 +1217,32 @@ public final class GlCallsiteDispatch {
         }
     }
 
-    public static void glBindFramebuffer(int target, int framebuffer) {
-    }
-
     public static void glDeleteFramebuffers(int framebuffer) {
+        if (framebuffer == 0) {
+            return;
+        }
+        if (drawFramebuffer == framebuffer) {
+            drawFramebuffer = 0;
+        }
+        if (readFramebuffer == framebuffer) {
+            readFramebuffer = 0;
+        }
     }
 
     public static void glDeleteFramebuffers(int[] framebuffers) {
+        if (framebuffers != null) {
+            for (int fbo : framebuffers) {
+                glDeleteFramebuffers(fbo);
+            }
+        }
     }
 
     public static void glDeleteFramebuffers(IntBuffer framebuffers) {
-    }
-
-    public static int glCheckFramebufferStatus(int target) {
-        return GL_FRAMEBUFFER_COMPLETE;
+        if (framebuffers != null) {
+            for (int i = framebuffers.position(); i < framebuffers.limit(); i++) {
+                glDeleteFramebuffers(framebuffers.get(i));
+            }
+        }
     }
 
     public static void glFramebufferTexture2D(int target, int attachment, int textarget, int texture, int level) {
@@ -1088,6 +1309,7 @@ public final class GlCallsiteDispatch {
     }
 
     public static void glTransformFeedbackVaryings(int program, CharSequence[] varyings, int bufferMode) {
+        GlProgramRuntime.transformFeedbackVaryings(program, varyings, bufferMode);
     }
 
     public static void glBeginTransformFeedback(int primitiveMode) {
@@ -1110,13 +1332,44 @@ public final class GlCallsiteDispatch {
     public static void glDrawElementsBaseVertex(int mode, int count, int type, long indices, int basevertex) {
     }
 
+    public static void glDrawArraysIndirect(int mode, long indirect) {
+        GlMultiDraw.arraysIndirect(mode, indirect, 1, 0);
+    }
+
+    public static void glDrawElementsIndirect(int mode, int type, long indirect) {
+        GlMultiDraw.elementsIndirect(mode, type, indirect, 1, 0);
+    }
+
+    public static void glMultiDrawArraysIndirect(int mode, long indirect, int drawcount, int stride) {
+        GlMultiDraw.arraysIndirect(mode, indirect, drawcount, stride);
+    }
+
+    public static void glMultiDrawElementsIndirect(int mode, int type, long indirect, int drawcount, int stride) {
+        GlMultiDraw.elementsIndirect(mode, type, indirect, drawcount, stride);
+    }
+
+    public static void glMultiDrawElementsIndirectCountARB(int mode, int type, long indirect, long drawcount, int maxdrawcount, int stride) {
+        GlMultiDraw.elementsIndirectCount(mode, type, indirect, drawcount, maxdrawcount, stride);
+    }
+
+    public static void glBindImageTexture(int unit, int texture, int level, boolean layered, int layer, int access, int format) {
+        GlCompute.bindImage(unit, texture, level, layered, layer, access, format);
+    }
+
+    public static int glGetImageBindingParameteri(int unit, int pname) {
+        return GlCompute.imageParameter(unit, pname);
+    }
+
     public static void glMemoryBarrier(int barriers) {
+        GlCompute.barrier(barriers);
     }
 
     public static void glTextureBarrier() {
+        unadvertised();
     }
 
     public static void glDispatchCompute(int numGroupsX, int numGroupsY, int numGroupsZ) {
+        GlCompute.dispatchCompute(numGroupsX, numGroupsY, numGroupsZ);
     }
 
     public static long glFenceSync(int condition, int flags) {

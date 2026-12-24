@@ -1,0 +1,71 @@
+Compiled from "GlCompute.java"
+final class net.vulkanmod.integration.opengl.GlCompute$Transfer extends java.lang.Record {
+  private final int binding;
+
+  private final long address;
+
+  private final int size;
+
+  private final net.vulkanmod.vulkan.memory.buffer.Buffer gpu;
+
+  private net.vulkanmod.integration.opengl.GlCompute$Transfer(int, long, int, net.vulkanmod.vulkan.memory.buffer.Buffer);
+    Code:
+       0: aload_0
+       1: invokespecial #25                 // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: iload_1
+       6: putfield      #27                 // Field binding:I
+       9: aload_0
+      10: lload_2
+      11: putfield      #29                 // Field address:J
+      14: aload_0
+      15: iload         4
+      17: putfield      #31                 // Field size:I
+      20: aload_0
+      21: aload         5
+      23: putfield      #33                 // Field gpu:Lnet/vulkanmod/vulkan/memory/buffer/Buffer;
+      26: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #53,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/integration/opengl/GlCompute$Transfer;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #58,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/integration/opengl/GlCompute$Transfer;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #63,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/integration/opengl/GlCompute$Transfer;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public int binding();
+    Code:
+       0: aload_0
+       1: getfield      #27                 // Field binding:I
+       4: ireturn
+
+  public long address();
+    Code:
+       0: aload_0
+       1: getfield      #29                 // Field address:J
+       4: lreturn
+
+  public int size();
+    Code:
+       0: aload_0
+       1: getfield      #31                 // Field size:I
+       4: ireturn
+
+  public net.vulkanmod.vulkan.memory.buffer.Buffer gpu();
+    Code:
+       0: aload_0
+       1: getfield      #33                 // Field gpu:Lnet/vulkanmod/vulkan/memory/buffer/Buffer;
+       4: areturn
+}

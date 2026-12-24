@@ -1,0 +1,46 @@
+Compiled from "GlDispatchSupport.java"
+final class net.vulkanmod.integration.opengl.GlDispatchSupport$EmptyCapabilities {
+  static final org.lwjgl.opengl.GLCapabilities INSTANCE;
+
+  private net.vulkanmod.integration.opengl.GlDispatchSupport$EmptyCapabilities();
+    Code:
+       0: aload_0
+       1: invokespecial #14                 // Method java/lang/Object."<init>":()V
+       4: return
+
+  private static org.lwjgl.opengl.GLCapabilities allocate();
+    Code:
+       0: ldc           #22                 // class sun/misc/Unsafe
+       2: ldc           #24                 // String theUnsafe
+       4: invokevirtual #30                 // Method java/lang/Class.getDeclaredField:(Ljava/lang/String;)Ljava/lang/reflect/Field;
+       7: astore_0
+       8: aload_0
+       9: iconst_1
+      10: invokevirtual #36                 // Method java/lang/reflect/Field.setAccessible:(Z)V
+      13: aload_0
+      14: aconst_null
+      15: invokevirtual #40                 // Method java/lang/reflect/Field.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      18: checkcast     #22                 // class sun/misc/Unsafe
+      21: astore_1
+      22: aload_1
+      23: ldc           #42                 // class org/lwjgl/opengl/GLCapabilities
+      25: invokevirtual #46                 // Method sun/misc/Unsafe.allocateInstance:(Ljava/lang/Class;)Ljava/lang/Object;
+      28: checkcast     #42                 // class org/lwjgl/opengl/GLCapabilities
+      31: areturn
+      32: astore_0
+      33: new           #48                 // class java/lang/IllegalStateException
+      36: dup
+      37: ldc           #50                 // String Cannot create the empty GL capabilities object
+      39: aload_0
+      40: invokespecial #53                 // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;Ljava/lang/Throwable;)V
+      43: athrow
+    Exception table:
+       from    to  target type
+           0    31    32   Class java/lang/ReflectiveOperationException
+
+  static {};
+    Code:
+       0: invokestatic  #62                 // Method allocate:()Lorg/lwjgl/opengl/GLCapabilities;
+       3: putstatic     #64                 // Field INSTANCE:Lorg/lwjgl/opengl/GLCapabilities;
+       6: return
+}
