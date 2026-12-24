@@ -1,0 +1,91 @@
+Compiled from "GlBuffer.java"
+final class net.vulkanmod.gpu.blaze3d.opengl.GlBuffer extends net.vulkanmod.gpu.blaze3d.buffers.GpuBuffer {
+  final int id;
+
+  private boolean closed;
+
+  net.vulkanmod.gpu.blaze3d.opengl.GlBuffer(int, long, int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: lload_2
+       3: invokespecial #14                 // Method net/vulkanmod/gpu/blaze3d/buffers/GpuBuffer."<init>":(IJ)V
+       6: aload_0
+       7: iload         4
+       9: putfield      #16                 // Field id:I
+      12: return
+
+  protected void readBytes(long, java.nio.ByteBuffer);
+    Code:
+       0: ldc           #24                 // int 35053
+       2: invokestatic  #30                 // Method org/lwjgl/opengl/GL11.glGetInteger:(I)I
+       5: istore        4
+       7: aload_3
+       8: invokevirtual #36                 // Method java/nio/ByteBuffer.isDirect:()Z
+      11: ifeq          18
+      14: aload_3
+      15: goto          25
+      18: aload_3
+      19: invokevirtual #40                 // Method java/nio/ByteBuffer.remaining:()I
+      22: invokestatic  #46                 // Method org/lwjgl/system/MemoryUtil.memAlloc:(I)Ljava/nio/ByteBuffer;
+      25: astore        5
+      27: ldc           #47                 // int 35051
+      29: aload_0
+      30: getfield      #16                 // Field id:I
+      33: invokestatic  #53                 // Method com/mojang/blaze3d/platform/GlStateManager._glBindBuffer:(II)V
+      36: ldc           #47                 // int 35051
+      38: lload_1
+      39: aload         5
+      41: invokestatic  #59                 // Method org/lwjgl/opengl/GL15.glGetBufferSubData:(IJLjava/nio/ByteBuffer;)V
+      44: aload         5
+      46: aload_3
+      47: if_acmpeq     57
+      50: aload_3
+      51: aload         5
+      53: invokevirtual #63                 // Method java/nio/ByteBuffer.put:(Ljava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;
+      56: pop
+      57: ldc           #47                 // int 35051
+      59: iload         4
+      61: invokestatic  #53                 // Method com/mojang/blaze3d/platform/GlStateManager._glBindBuffer:(II)V
+      64: aload         5
+      66: aload_3
+      67: if_acmpeq     101
+      70: aload         5
+      72: invokestatic  #67                 // Method org/lwjgl/system/MemoryUtil.memFree:(Ljava/nio/Buffer;)V
+      75: goto          101
+      78: astore        6
+      80: ldc           #47                 // int 35051
+      82: iload         4
+      84: invokestatic  #53                 // Method com/mojang/blaze3d/platform/GlStateManager._glBindBuffer:(II)V
+      87: aload         5
+      89: aload_3
+      90: if_acmpeq     98
+      93: aload         5
+      95: invokestatic  #67                 // Method org/lwjgl/system/MemoryUtil.memFree:(Ljava/nio/Buffer;)V
+      98: aload         6
+     100: athrow
+     101: return
+    Exception table:
+       from    to  target type
+          27    57    78   any
+          78    80    78   any
+
+  public boolean isClosed();
+    Code:
+       0: aload_0
+       1: getfield      #77                 // Field closed:Z
+       4: ireturn
+
+  public void close();
+    Code:
+       0: aload_0
+       1: getfield      #77                 // Field closed:Z
+       4: ifne          19
+       7: aload_0
+       8: iconst_1
+       9: putfield      #77                 // Field closed:Z
+      12: aload_0
+      13: getfield      #16                 // Field id:I
+      16: invokestatic  #83                 // Method com/mojang/blaze3d/platform/GlStateManager._glDeleteBuffers:(I)V
+      19: return
+}

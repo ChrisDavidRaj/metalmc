@@ -1,0 +1,60 @@
+Compiled from "GlDeviceBackend.java"
+final class net.vulkanmod.gpu.blaze3d.opengl.GlDeviceBackend$Readback extends java.lang.Record {
+  private final long sync;
+
+  private final java.lang.Runnable onDone;
+
+  private final java.lang.Runnable onCancel;
+
+  private net.vulkanmod.gpu.blaze3d.opengl.GlDeviceBackend$Readback(long, java.lang.Runnable, java.lang.Runnable);
+    Code:
+       0: aload_0
+       1: invokespecial #23                 // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: lload_1
+       6: putfield      #25                 // Field sync:J
+       9: aload_0
+      10: aload_3
+      11: putfield      #27                 // Field onDone:Ljava/lang/Runnable;
+      14: aload_0
+      15: aload         4
+      17: putfield      #29                 // Field onCancel:Ljava/lang/Runnable;
+      20: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #48,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/gpu/blaze3d/opengl/GlDeviceBackend$Readback;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #53,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/gpu/blaze3d/opengl/GlDeviceBackend$Readback;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #58,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/gpu/blaze3d/opengl/GlDeviceBackend$Readback;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public long sync();
+    Code:
+       0: aload_0
+       1: getfield      #25                 // Field sync:J
+       4: lreturn
+
+  public java.lang.Runnable onDone();
+    Code:
+       0: aload_0
+       1: getfield      #27                 // Field onDone:Ljava/lang/Runnable;
+       4: areturn
+
+  public java.lang.Runnable onCancel();
+    Code:
+       0: aload_0
+       1: getfield      #29                 // Field onCancel:Ljava/lang/Runnable;
+       4: areturn
+}

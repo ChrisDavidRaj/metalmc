@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exclusions": [
+    {
+      "id": "embeddium",
+      "reason": "VulkanMod integrates the Embeddium/Sodium terrain pipeline directly",
+      "mods": ["embeddium"],
+      "prefixes": ["org.embeddedt.", "me.jellysquid.mods.sodium.", "net.caffeinemc.mods."]
+    },
+    {
+      "id": "oculus",
+      "reason": "Shader-pack pipelines own their render stages; not a call-site compatibility problem",
+      "mods": ["oculus"],
+      "prefixes": ["net.irisshaders.", "net.coderbot.iris.", "io.github.douira.", "oculus.", "de.odysseus.ithaka."]
+    },
+    {
+      "id": "oculus-flywheel-compat",
+      "reason": "Bridges two renderer backends; handled by integration, never by call-site rewriting",
+      "mods": ["irisflw"],
+      "prefixes": ["top.leonx.irisflw."]
+    },
+    {
+      "id": "chloride",
+      "reason": "Renderer/option tweaks already guarded by VulkanMod mixins",
+      "mods": ["chloride"],
+      "prefixes": ["me.srrapero720.chloride."]
+    },
+    {
+      "id": "immediatelyfast",
+      "reason": "Replaces vanilla immediate-mode batching; must not be rewritten under VulkanMod",
+      "mods": ["immediatelyfast"],
+      "prefixes": ["net.raphimc.immediatelyfast.", "net.raphimc.immediatelyfastapi."]
+    },
+    {
+      "id": "flerovium",
+      "reason": "Renderer optimisation already guarded by VulkanMod mixins",
+      "mods": ["flerovium"],
+      "prefixes": ["com.moepus.flerovium."]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+Compiled from "GlDeviceBackend.java"
+final class net.vulkanmod.gpu.blaze3d.opengl.GlDeviceBackend$Attachments extends java.lang.Record {
+  private final net.vulkanmod.gpu.blaze3d.opengl.GlTexture color;
+
+  private final net.vulkanmod.gpu.blaze3d.opengl.GlTexture depth;
+
+  private final int level;
+
+  private net.vulkanmod.gpu.blaze3d.opengl.GlDeviceBackend$Attachments(net.vulkanmod.gpu.blaze3d.opengl.GlTexture, net.vulkanmod.gpu.blaze3d.opengl.GlTexture, int);
+    Code:
+       0: aload_0
+       1: invokespecial #24                 // Method java/lang/Record."<init>":()V
+       4: aload_0
+       5: aload_1
+       6: putfield      #26                 // Field color:Lnet/vulkanmod/gpu/blaze3d/opengl/GlTexture;
+       9: aload_0
+      10: aload_2
+      11: putfield      #28                 // Field depth:Lnet/vulkanmod/gpu/blaze3d/opengl/GlTexture;
+      14: aload_0
+      15: iload_3
+      16: putfield      #30                 // Field level:I
+      19: return
+
+  public final java.lang.String toString();
+    Code:
+       0: aload_0
+       1: invokedynamic #49,  0             // InvokeDynamic #0:toString:(Lnet/vulkanmod/gpu/blaze3d/opengl/GlDeviceBackend$Attachments;)Ljava/lang/String;
+       6: areturn
+
+  public final int hashCode();
+    Code:
+       0: aload_0
+       1: invokedynamic #54,  0             // InvokeDynamic #0:hashCode:(Lnet/vulkanmod/gpu/blaze3d/opengl/GlDeviceBackend$Attachments;)I
+       6: ireturn
+
+  public final boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #59,  0             // InvokeDynamic #0:equals:(Lnet/vulkanmod/gpu/blaze3d/opengl/GlDeviceBackend$Attachments;Ljava/lang/Object;)Z
+       7: ireturn
+
+  public net.vulkanmod.gpu.blaze3d.opengl.GlTexture color();
+    Code:
+       0: aload_0
+       1: getfield      #26                 // Field color:Lnet/vulkanmod/gpu/blaze3d/opengl/GlTexture;
+       4: areturn
+
+  public net.vulkanmod.gpu.blaze3d.opengl.GlTexture depth();
+    Code:
+       0: aload_0
+       1: getfield      #28                 // Field depth:Lnet/vulkanmod/gpu/blaze3d/opengl/GlTexture;
+       4: areturn
+
+  public int level();
+    Code:
+       0: aload_0
+       1: getfield      #30                 // Field level:I
+       4: ireturn
+}

@@ -13,6 +13,7 @@ import java.nio.IntBuffer;
 import java.nio.LongBuffer;
 import java.nio.ShortBuffer;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntFunction;
@@ -37,7 +38,8 @@ public final class GlCallsiteDispatch {
 
     private static final Map<Integer, Integer> BOUND_BUFFERS = new ConcurrentHashMap<>();
     private static final Map<Integer, Long> BUFFER_SIZES = new ConcurrentHashMap<>();
-    private static final Map<Integer, ByteBuffer> MAPPED_BUFFERS = new ConcurrentHashMap<>();
+    private static final Map<Integer, ByteBuffer> BUFFER_DATA = new ConcurrentHashMap<>();
+    private static final Set<Integer> MAPPED_BUFFERS = ConcurrentHashMap.newKeySet();
 
     private static volatile GLCapabilities blankCapabilities;
 
@@ -106,6 +108,19 @@ public final class GlCallsiteDispatch {
             case 0x8073 -> 2048;  // GL_MAX_3D_TEXTURE_SIZE
             case 0x851C -> 16384; // GL_MAX_CUBE_MAP_TEXTURE_SIZE
             case 0x88FF -> 2048;  // GL_MAX_ARRAY_TEXTURE_LAYERS
+            case 0x8894 -> BOUND_BUFFERS.getOrDefault(0x8892, 0); // GL_ARRAY_BUFFER_BINDING
+            case 0x8895 -> BOUND_BUFFERS.getOrDefault(0x8893, 0); // GL_ELEMENT_ARRAY_BUFFER_BINDING
+            case 0x88ED -> BOUND_BUFFERS.getOrDefault(0x88EB, 0); // GL_PIXEL_PACK_BUFFER_BINDING
+            case 0x88EF -> BOUND_BUFFERS.getOrDefault(0x88EC, 0); // GL_PIXEL_UNPACK_BUFFER_BINDING
+            case 0x8A28 -> BOUND_BUFFERS.getOrDefault(0x8A11, 0); // GL_UNIFORM_BUFFER_BINDING
+            case 0x8C2A -> BOUND_BUFFERS.getOrDefault(0x8C2A, 0); // GL_TEXTURE_BUFFER_BINDING
+            case 0x8C8F -> BOUND_BUFFERS.getOrDefault(0x8C8E, 0); // GL_TRANSFORM_FEEDBACK_BUFFER_BINDING
+            case 0x8F36 -> BOUND_BUFFERS.getOrDefault(0x8F36, 0); // GL_COPY_READ_BUFFER_BINDING
+            case 0x8F37 -> BOUND_BUFFERS.getOrDefault(0x8F37, 0); // GL_COPY_WRITE_BUFFER_BINDING
+            case 0x8F43 -> BOUND_BUFFERS.getOrDefault(0x8F3F, 0); // GL_DRAW_INDIRECT_BUFFER_BINDING
+            case 0x90D3 -> BOUND_BUFFERS.getOrDefault(0x90D2, 0); // GL_SHADER_STORAGE_BUFFER_BINDING
+            case 0x90EF -> BOUND_BUFFERS.getOrDefault(0x90EE, 0); // GL_DISPATCH_INDIRECT_BUFFER_BINDING
+            case 0x92C1 -> BOUND_BUFFERS.getOrDefault(0x92C0, 0); // GL_ATOMIC_COUNTER_BUFFER_BINDING
             default -> 0;
         };
     }
@@ -431,6 +446,7 @@ public final class GlCallsiteDispatch {
             return;
         }
         BUFFER_SIZES.remove(buffer);
+        BUFFER_DATA.remove(buffer);
         MAPPED_BUFFERS.remove(buffer);
         BOUND_BUFFERS.values().removeIf(v -> v == buffer);
     }
@@ -460,6 +476,7 @@ public final class GlCallsiteDispatch {
         if (buffer != null) {
             long safeSize = Math.max(0L, Math.min(size, MAX_TRACKED_BUFFER_BYTES));
             BUFFER_SIZES.put(buffer, safeSize);
+            BUFFER_DATA.remove(buffer);
             MAPPED_BUFFERS.remove(buffer);
         }
     }
@@ -467,66 +484,180 @@ public final class GlCallsiteDispatch {
     public static void glBufferData(int target, ByteBuffer data, int usage) {
         Integer buffer = BOUND_BUFFERS.get(target);
         if (buffer != null) {
-            long size = data == null ? 0L : Math.min(data.remaining(), MAX_TRACKED_BUFFER_BYTES);
-            BUFFER_SIZES.put(buffer, size);
+            int size = data == null ? 0 : Math.min(data.remaining(), MAX_TRACKED_BUFFER_BYTES);
+            BUFFER_SIZES.put(buffer, (long) size);
             MAPPED_BUFFERS.remove(buffer);
-        }
-    }
-
-    public static void glBufferData(int target, ShortBuffer data, int usage) {
-        glBufferData(target, data == null ? 0L : (long) data.remaining() * Short.BYTES, usage);
-    }
-
-    public static void glBufferData(int target, IntBuffer data, int usage) {
-        glBufferData(target, data == null ? 0L : (long) data.remaining() * Integer.BYTES, usage);
-    }
-
-    public static void glBufferData(int target, FloatBuffer data, int usage) {
-        glBufferData(target, data == null ? 0L : (long) data.remaining() * Float.BYTES, usage);
-    }
-
-    public static void glBufferData(int target, DoubleBuffer data, int usage) {
-        glBufferData(target, data == null ? 0L : (long) data.remaining() * Double.BYTES, usage);
-    }
-
-    public static void glBufferData(int target, LongBuffer data, int usage) {
-        glBufferData(target, data == null ? 0L : (long) data.remaining() * Long.BYTES, usage);
-    }
-
-    public static void glBufferData(int target, float[] data, int usage) {
-        glBufferData(target, data == null ? 0L : (long) data.length * Float.BYTES, usage);
-    }
-
-    public static void glBufferData(int target, int[] data, int usage) {
-        glBufferData(target, data == null ? 0L : (long) data.length * Integer.BYTES, usage);
-    }
-
-    public static void glBufferSubData(int target, long offset, ByteBuffer data) {
-        Integer buffer = BOUND_BUFFERS.get(target);
-        if (buffer != null && data != null) {
-            ByteBuffer mapped = MAPPED_BUFFERS.get(buffer);
-            if (mapped != null && offset >= 0 && offset + data.remaining() <= mapped.capacity()) {
-                ByteBuffer dup = mapped.duplicate();
-                dup.position((int) offset);
-                dup.put(data.duplicate());
+            if (size == 0) {
+                BUFFER_DATA.remove(buffer);
+            } else {
+                ByteBuffer backing = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder());
+                ByteBuffer src = data.duplicate();
+                src.limit(src.position() + size);
+                backing.put(src);
+                backing.clear();
+                BUFFER_DATA.put(buffer, backing);
             }
         }
     }
 
+    public static void glBufferData(int target, ShortBuffer data, int usage) {
+        Integer buffer = BOUND_BUFFERS.get(target);
+        if (buffer != null) {
+            int elems = data == null ? 0 : Math.min(data.remaining(), MAX_TRACKED_BUFFER_BYTES / Short.BYTES);
+            int size = elems * Short.BYTES;
+            BUFFER_SIZES.put(buffer, (long) size);
+            MAPPED_BUFFERS.remove(buffer);
+            if (size == 0) {
+                BUFFER_DATA.remove(buffer);
+            } else {
+                ByteBuffer backing = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder());
+                ShortBuffer src = data.duplicate();
+                src.limit(src.position() + elems);
+                backing.asShortBuffer().put(src);
+                BUFFER_DATA.put(buffer, backing);
+            }
+        }
+    }
+
+    public static void glBufferData(int target, IntBuffer data, int usage) {
+        Integer buffer = BOUND_BUFFERS.get(target);
+        if (buffer != null) {
+            int elems = data == null ? 0 : Math.min(data.remaining(), MAX_TRACKED_BUFFER_BYTES / Integer.BYTES);
+            int size = elems * Integer.BYTES;
+            BUFFER_SIZES.put(buffer, (long) size);
+            MAPPED_BUFFERS.remove(buffer);
+            if (size == 0) {
+                BUFFER_DATA.remove(buffer);
+            } else {
+                ByteBuffer backing = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder());
+                IntBuffer src = data.duplicate();
+                src.limit(src.position() + elems);
+                backing.asIntBuffer().put(src);
+                BUFFER_DATA.put(buffer, backing);
+            }
+        }
+    }
+
+    public static void glBufferData(int target, FloatBuffer data, int usage) {
+        Integer buffer = BOUND_BUFFERS.get(target);
+        if (buffer != null) {
+            int elems = data == null ? 0 : Math.min(data.remaining(), MAX_TRACKED_BUFFER_BYTES / Float.BYTES);
+            int size = elems * Float.BYTES;
+            BUFFER_SIZES.put(buffer, (long) size);
+            MAPPED_BUFFERS.remove(buffer);
+            if (size == 0) {
+                BUFFER_DATA.remove(buffer);
+            } else {
+                ByteBuffer backing = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder());
+                FloatBuffer src = data.duplicate();
+                src.limit(src.position() + elems);
+                backing.asFloatBuffer().put(src);
+                BUFFER_DATA.put(buffer, backing);
+            }
+        }
+    }
+
+    public static void glBufferData(int target, DoubleBuffer data, int usage) {
+        Integer buffer = BOUND_BUFFERS.get(target);
+        if (buffer != null) {
+            int elems = data == null ? 0 : Math.min(data.remaining(), MAX_TRACKED_BUFFER_BYTES / Double.BYTES);
+            int size = elems * Double.BYTES;
+            BUFFER_SIZES.put(buffer, (long) size);
+            MAPPED_BUFFERS.remove(buffer);
+            if (size == 0) {
+                BUFFER_DATA.remove(buffer);
+            } else {
+                ByteBuffer backing = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder());
+                DoubleBuffer src = data.duplicate();
+                src.limit(src.position() + elems);
+                backing.asDoubleBuffer().put(src);
+                BUFFER_DATA.put(buffer, backing);
+            }
+        }
+    }
+
+    public static void glBufferData(int target, LongBuffer data, int usage) {
+        Integer buffer = BOUND_BUFFERS.get(target);
+        if (buffer != null) {
+            int elems = data == null ? 0 : Math.min(data.remaining(), MAX_TRACKED_BUFFER_BYTES / Long.BYTES);
+            int size = elems * Long.BYTES;
+            BUFFER_SIZES.put(buffer, (long) size);
+            MAPPED_BUFFERS.remove(buffer);
+            if (size == 0) {
+                BUFFER_DATA.remove(buffer);
+            } else {
+                ByteBuffer backing = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder());
+                LongBuffer src = data.duplicate();
+                src.limit(src.position() + elems);
+                backing.asLongBuffer().put(src);
+                BUFFER_DATA.put(buffer, backing);
+            }
+        }
+    }
+
+    public static void glBufferData(int target, float[] data, int usage) {
+        glBufferData(target, data == null ? null : FloatBuffer.wrap(data), usage);
+    }
+
+    public static void glBufferData(int target, int[] data, int usage) {
+        glBufferData(target, data == null ? null : IntBuffer.wrap(data), usage);
+    }
+
+    public static void glBufferSubData(int target, long offset, ByteBuffer data) {
+        Integer buffer = BOUND_BUFFERS.get(target);
+        if (buffer == null || data == null || !data.hasRemaining() || offset < 0L || offset >= MAX_TRACKED_BUFFER_BYTES) {
+            return;
+        }
+        int copyBytes = (int) Math.min(data.remaining(), MAX_TRACKED_BUFFER_BYTES - offset);
+        int end = (int) (offset + copyBytes);
+        long trackedSize = BUFFER_SIZES.merge(buffer, (long) end, Math::max);
+        int required = (int) Math.min(Math.max(trackedSize, end), MAX_TRACKED_BUFFER_BYTES);
+        ByteBuffer backing = ensureBufferData(buffer, required, null);
+        ByteBuffer dup = backing.duplicate().order(ByteOrder.nativeOrder());
+        dup.position((int) offset);
+        ByteBuffer src = data.duplicate();
+        src.limit(src.position() + copyBytes);
+        dup.put(src);
+    }
+
     public static void glBufferSubData(int target, long offset, IntBuffer data) {
         Integer buffer = BOUND_BUFFERS.get(target);
-        if (buffer != null && data != null) {
-            long end = offset + (long) data.remaining() * Integer.BYTES;
-            BUFFER_SIZES.merge(buffer, Math.min(end, MAX_TRACKED_BUFFER_BYTES), Math::max);
+        if (buffer == null || data == null || !data.hasRemaining() || offset < 0L || offset >= MAX_TRACKED_BUFFER_BYTES) {
+            return;
         }
+        int elems = (int) Math.min(data.remaining(), (MAX_TRACKED_BUFFER_BYTES - offset) / Integer.BYTES);
+        if (elems <= 0) {
+            return;
+        }
+        int end = (int) (offset + (long) elems * Integer.BYTES);
+        long trackedSize = BUFFER_SIZES.merge(buffer, (long) end, Math::max);
+        int required = (int) Math.min(Math.max(trackedSize, end), MAX_TRACKED_BUFFER_BYTES);
+        ByteBuffer backing = ensureBufferData(buffer, required, null);
+        ByteBuffer dup = backing.duplicate().order(ByteOrder.nativeOrder());
+        dup.position((int) offset);
+        IntBuffer src = data.duplicate();
+        src.limit(src.position() + elems);
+        dup.asIntBuffer().put(src);
     }
 
     public static void glBufferSubData(int target, long offset, FloatBuffer data) {
         Integer buffer = BOUND_BUFFERS.get(target);
-        if (buffer != null && data != null) {
-            long end = offset + (long) data.remaining() * Float.BYTES;
-            BUFFER_SIZES.merge(buffer, Math.min(end, MAX_TRACKED_BUFFER_BYTES), Math::max);
+        if (buffer == null || data == null || !data.hasRemaining() || offset < 0L || offset >= MAX_TRACKED_BUFFER_BYTES) {
+            return;
         }
+        int elems = (int) Math.min(data.remaining(), (MAX_TRACKED_BUFFER_BYTES - offset) / Float.BYTES);
+        if (elems <= 0) {
+            return;
+        }
+        int end = (int) (offset + (long) elems * Float.BYTES);
+        long trackedSize = BUFFER_SIZES.merge(buffer, (long) end, Math::max);
+        int required = (int) Math.min(Math.max(trackedSize, end), MAX_TRACKED_BUFFER_BYTES);
+        ByteBuffer backing = ensureBufferData(buffer, required, null);
+        ByteBuffer dup = backing.duplicate().order(ByteOrder.nativeOrder());
+        dup.position((int) offset);
+        FloatBuffer src = data.duplicate();
+        src.limit(src.position() + elems);
+        dup.asFloatBuffer().put(src);
     }
 
     public static ByteBuffer glMapBuffer(int target, int access) {
@@ -537,9 +668,13 @@ public final class GlCallsiteDispatch {
         Integer buffer = BOUND_BUFFERS.get(target);
         long size = buffer == null ? 0L : BUFFER_SIZES.getOrDefault(buffer, 0L);
         int cap = (int) Math.max(0L, Math.min(size, MAX_TRACKED_BUFFER_BYTES));
-        ByteBuffer backing = getOrAllocateMapped(buffer, cap, oldBuffer);
-        backing.clear().limit(cap);
-        return backing;
+        ByteBuffer backing = ensureBufferData(buffer, cap, oldBuffer);
+        if (buffer != null) {
+            MAPPED_BUFFERS.add(buffer);
+        }
+        ByteBuffer view = backing.duplicate().order(ByteOrder.nativeOrder());
+        view.clear().limit(cap);
+        return view;
     }
 
     public static ByteBuffer glMapBuffer(int target, int access, long length, ByteBuffer oldBuffer) {
@@ -548,9 +683,13 @@ public final class GlCallsiteDispatch {
         if (buffer != null) {
             BUFFER_SIZES.put(buffer, (long) cap);
         }
-        ByteBuffer backing = getOrAllocateMapped(buffer, cap, oldBuffer);
-        backing.clear().limit(cap);
-        return backing;
+        ByteBuffer backing = ensureBufferData(buffer, cap, oldBuffer);
+        if (buffer != null) {
+            MAPPED_BUFFERS.add(buffer);
+        }
+        ByteBuffer view = backing.duplicate().order(ByteOrder.nativeOrder());
+        view.clear().limit(cap);
+        return view;
     }
 
     public static ByteBuffer glMapBufferRange(int target, long offset, long length, int access) {
@@ -564,7 +703,10 @@ public final class GlCallsiteDispatch {
         if (buffer != null) {
             BUFFER_SIZES.merge(buffer, required, Math::max);
         }
-        ByteBuffer backing = getOrAllocateMapped(buffer, (int) required, oldBuffer);
+        ByteBuffer backing = ensureBufferData(buffer, (int) required, oldBuffer);
+        if (buffer != null) {
+            MAPPED_BUFFERS.add(buffer);
+        }
         int start = (int) Math.max(0L, Math.min(offset, backing.capacity()));
         int end = (int) Math.min(backing.capacity(), start + safeLen);
         ByteBuffer slice = backing.duplicate().order(ByteOrder.nativeOrder());
@@ -573,6 +715,10 @@ public final class GlCallsiteDispatch {
     }
 
     public static boolean glUnmapBuffer(int target) {
+        Integer buffer = BOUND_BUFFERS.get(target);
+        if (buffer != null) {
+            MAPPED_BUFFERS.remove(buffer);
+        }
         return true;
     }
 
@@ -588,7 +734,7 @@ public final class GlCallsiteDispatch {
             return (int) Math.min(Integer.MAX_VALUE, BUFFER_SIZES.getOrDefault(buffer, 0L));
         }
         if (pname == GL_BUFFER_MAPPED) {
-            return MAPPED_BUFFERS.containsKey(buffer) ? 1 : 0;
+            return MAPPED_BUFFERS.contains(buffer) ? 1 : 0;
         }
         return 0;
     }
@@ -602,7 +748,7 @@ public final class GlCallsiteDispatch {
             return BUFFER_SIZES.getOrDefault(buffer, 0L);
         }
         if (pname == GL_BUFFER_MAPPED) {
-            return MAPPED_BUFFERS.containsKey(buffer) ? 1L : 0L;
+            return MAPPED_BUFFERS.contains(buffer) ? 1L : 0L;
         }
         return 0L;
     }
@@ -619,10 +765,10 @@ public final class GlCallsiteDispatch {
         }
         ByteBuffer dst = data.duplicate();
         Integer buffer = BOUND_BUFFERS.get(target);
-        ByteBuffer mapped = buffer == null ? null : MAPPED_BUFFERS.get(buffer);
-        if (mapped != null && offset >= 0 && offset < mapped.capacity()) {
-            int count = (int) Math.min(dst.remaining(), mapped.capacity() - offset);
-            ByteBuffer src = mapped.duplicate();
+        ByteBuffer backing = buffer == null ? null : BUFFER_DATA.get(buffer);
+        if (backing != null && offset >= 0 && offset < backing.capacity()) {
+            int count = (int) Math.min(dst.remaining(), backing.capacity() - offset);
+            ByteBuffer src = backing.duplicate();
             src.position((int) offset).limit((int) offset + count);
             dst.put(src);
         }
@@ -634,22 +780,27 @@ public final class GlCallsiteDispatch {
     public static void glCopyBufferSubData(int readTarget, int writeTarget, long readOffset, long writeOffset, long size) {
     }
 
-    private static ByteBuffer getOrAllocateMapped(Integer buffer, int capacity, ByteBuffer reusable) {
+    private static ByteBuffer ensureBufferData(Integer buffer, int capacity, ByteBuffer reusable) {
         int safeCap = Math.max(0, Math.min(capacity, MAX_TRACKED_BUFFER_BYTES));
-        if (buffer != null) {
-            ByteBuffer existing = MAPPED_BUFFERS.get(buffer);
-            if (existing != null && existing.capacity() >= safeCap) {
-                return existing;
-            }
+        ByteBuffer existing = buffer == null ? null : BUFFER_DATA.get(buffer);
+        if (existing != null && existing.capacity() >= safeCap) {
+            return existing;
         }
         ByteBuffer allocated;
-        if (reusable != null && reusable.isDirect() && reusable.capacity() >= safeCap) {
+        if (existing == null && reusable != null && reusable.isDirect() && reusable.capacity() >= safeCap) {
             allocated = reusable.order(ByteOrder.nativeOrder());
         } else {
             allocated = ByteBuffer.allocateDirect(safeCap).order(ByteOrder.nativeOrder());
         }
+        if (existing != null && existing.capacity() > 0 && safeCap > 0) {
+            ByteBuffer src = existing.duplicate();
+            src.clear().limit(Math.min(existing.capacity(), safeCap));
+            ByteBuffer dst = allocated.duplicate();
+            dst.clear();
+            dst.put(src);
+        }
         if (buffer != null) {
-            MAPPED_BUFFERS.put(buffer, allocated);
+            BUFFER_DATA.put(buffer, allocated);
         }
         return allocated;
     }
