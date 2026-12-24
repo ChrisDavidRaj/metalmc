@@ -1,5 +1,6 @@
 package com.metalmc.integration.opengl;
 
+import com.metalmc.MetalMCMod;
 import com.metalmc.integration.opengl.glsl.GlslPreprocessor;
 import com.metalmc.integration.opengl.glsl.GlslReflection.AttribInfo;
 import com.metalmc.integration.opengl.glsl.GlslReflection.ProgramLayout;
@@ -334,7 +335,7 @@ public final class GlProgramRuntime {
                 prog.linked = false;
                 prog.validated = false;
                 prog.infoLog = layout.errorMessage();
-                System.err.println("[MetalMC-GL] Program " + prog.id + " GLSL->MSL translation failed: " + prog.infoLog);
+                MetalMCMod.LOGGER.error("[MetalMC-GL] Program {} GLSL->MSL translation failed: {}", prog.id, prog.infoLog);
                 return;
             }
 
@@ -372,15 +373,22 @@ public final class GlProgramRuntime {
             prog.infoLog = (err == null || err.isEmpty()) ? "Metal dynamic program compilation failed" : err;
             prog.linked = false;
             prog.validated = false;
-            System.err.println("[MetalMC-GL] Program " + prog.id + " MSL compile failed: " + prog.infoLog);
             String src = prog.layout.mslSource();
-            System.err.println("[MetalMC-GL] Generated MSL (preview):\n" + (src.length() > 3000 ? src.substring(0, 3000) : src));
+            MetalMCMod.LOGGER.error("[MetalMC-GL] Program {} MSL compile failed: {}\n--- MSL (len={}) ---\n{}",
+                prog.id, prog.infoLog, src.length(), src.length() > 12000 ? src.substring(0, 12000) : src);
             return 0;
         }
         prog.metalHandle = handle;
         prog.linked = true;
         prog.validated = true;
         prog.infoLog = "";
+        MetalMCMod.LOGGER.info(
+            "[MetalMC-GL] Linked prog={} metal={} hasFrag={} compute={} attrs={} uniforms={} tex={} tbo={} tf={}({}B)",
+            prog.id, handle, prog.layout.hasFragment(), prog.layout.hasCompute(),
+            prog.layout.attributes().size(), prog.layout.uniformsByName().size(),
+            prog.layout.textureBindings().size(), prog.layout.bufferBindings().size(),
+            prog.layout.tfVaryings().size(), prog.layout.tfStrideBytes()
+        );
         return handle;
     }
 

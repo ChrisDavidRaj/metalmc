@@ -1,5 +1,6 @@
 package com.metalmc.integration.opengl;
 
+import com.metalmc.MetalMCMod;
 import com.metalmc.integration.opengl.glsl.GlslReflection.AttribInfo;
 import com.metalmc.integration.opengl.glsl.GlslReflection.BindingKind;
 import com.metalmc.integration.opengl.glsl.GlslReflection.ProgramLayout;
@@ -130,6 +131,9 @@ public final class GlMetalBackend {
     private static final long[] DRAW_TBO_OFFSETS = new long[12];
     private static final int[] STATE_INTS = new int[21];
     private static final float[] STATE_FLOATS = new float[2];
+    private static int diagDrawLogs = 0;
+    private static int diagDrawFailLogs = 0;
+    private static int diagSkipLogs = 0;
 
     private GlMetalBackend() {}
 
@@ -1244,11 +1248,22 @@ public final class GlMetalBackend {
     ) {
         if (!metalReady() || count <= 0 || instanceCount <= 0) return false;
         int progId = GlProgramRuntime.currentProgram();
-        if (progId <= 0) return false;
+        if (progId <= 0) {
+            if (diagSkipLogs < 8) {
+                diagSkipLogs++;
+                MetalMCMod.LOGGER.warn("[MetalMC-GL] draw skipped: no active program (mode={} count={})", glMode, count);
+            }
+            return false;
+        }
 
         int metalProgId = GlProgramRuntime.ensureCompiledMetalHandle(progId);
         ProgramLayout layout = GlProgramRuntime.getActiveLayout();
         if (metalProgId <= 0 || layout == null || layout.hasCompute()) {
+            if (diagSkipLogs < 12) {
+                diagSkipLogs++;
+                MetalMCMod.LOGGER.warn("[MetalMC-GL] draw skipped: prog={} metalHandle={} hasLayout={} compute={}",
+                    progId, metalProgId, layout != null, layout != null && layout.hasCompute());
+            }
             return false;
         }
 
@@ -1373,6 +1388,21 @@ public final class GlMetalBackend {
             );
             MCommandEncoder.invalidatePipelineState();
             MTextureSelector.reset();
+            if (!ok && diagDrawFailLogs < 12) {
+                diagDrawFailLogs++;
+                MetalMCMod.LOGGER.error(
+                    "[MetalMC-GL] glDrawGeneric returned FALSE: prog={} metal={} fbo={} mode={} first={} count={} inst={} idxType={} ibo={} attribs={} tf={} discard={} tfBuf={} tfStride={}",
+                    progId, metalProgId, fboId, glMode, firstOrBaseVertex, count, instanceCount,
+                    indexType, indexBufId, packedCount, tfActive, rasterizerDiscard, tfBufId, layout.tfStrideBytes()
+                );
+            } else if (ok && diagDrawLogs < 12) {
+                diagDrawLogs++;
+                MetalMCMod.LOGGER.info(
+                    "[MetalMC-GL] draw OK: prog={} metal={} fbo={} mode={} count={} inst={} idxType={} ibo={} attribs={} tf={} discard={} tfBuf={} tfStride={}",
+                    progId, metalProgId, fboId, glMode, count, instanceCount,
+                    indexType, indexBufId, packedCount, tfActive, rasterizerDiscard, tfBufId, layout.tfStrideBytes()
+                );
+            }
             return ok;
         }
     }
