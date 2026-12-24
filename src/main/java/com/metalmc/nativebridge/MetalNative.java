@@ -78,4 +78,41 @@ public final class MetalNative {
     public static native void blitRenderTargetToScreen(long ctx, int fboId, int width, int height, boolean disableBlend);
     public static native void blitFramebuffer(long ctx, int srcFboId, int dstFboId, int sx0, int sy0, int sx1, int sy1, int dx0, int dy0, int dx1, int dy1, int mask, boolean linear);
     public static native void deleteRenderTarget(long ctx, int fboId);
+
+    // Generic OpenGL-on-Metal compatibility backend
+    public static native int glCompileDynamicProgram(long ctx, String mslSource, boolean hasFragment, boolean hasCompute);
+    public static native String glGetLastDynamicError(long ctx);
+    public static native void glDestroyDynamicProgram(long ctx, int progId);
+    public static native void glCreateOrUpdateBuffer(long ctx, int bufId, long dataPtr, int sizeBytes);
+    public static native void glUpdateBufferSubData(long ctx, int bufId, long offset, long dataPtr, int sizeBytes);
+    public static native void glReadBufferSubData(long ctx, int bufId, long offset, long dstPtr, int sizeBytes);
+    public static native void glCopyBufferSubData(long ctx, int srcBufId, int dstBufId, long srcOffset, long dstOffset, int sizeBytes);
+    public static native void glDeleteBuffer(long ctx, int bufId);
+    public static native void glUploadTexture2D(long ctx, int texId, int target, int level, int x, int y, int w, int h, int internalFmt, int glFmt, int glType, long pixelsPtr, int fullAlloc, int fullW, int fullH);
+    public static native void glUploadTexture3D(long ctx, int texId, int target, int level, int x, int y, int z, int w, int h, int d, int internalFmt, int glFmt, int glType, long pixelsPtr, int fullAlloc, int fullW, int fullH, int fullD);
+    public static native void glSetTextureSampler(long ctx, int texId, boolean linear, boolean clampS, boolean clampT, boolean clampR, boolean mipmapped);
+    public static native void glGenerateMipmap(long ctx, int texId);
+    public static native void glDestroyTexture(long ctx, int texId);
+    public static native void glRegisterFboAttachment(long ctx, int fboId, int colorTexId, int depthTexId);
+    public static native void glDeleteFbo(long ctx, int fboId);
+    public static native boolean glDrawGeneric(
+        long ctx, int progId, int fboId, int glMode,
+        int firstOrBaseVertex, int count, int instanceCount,
+        int indexType, int indexBufId, long indexByteOffset,
+        long attribsPtr, int attribCount,
+        long uniformPtr, int uniformLen,
+        int[] texIds, int[] texTypes,
+        int[] tboBufIds, long[] tboOffsets,
+        int[] stateInts, float[] stateFloats,
+        int tfActive, int rasterizerDiscard,
+        int tfBufId, long tfBufOffset, int tfStrideBytes
+    );
+    public static native boolean glDispatchComputeGeneric(
+        long ctx, int progId, int gx, int gy, int gz,
+        int lx, int ly, int lz,
+        long uniformPtr, int uniformLen,
+        int[] texIds, int[] texTypes,
+        int[] tboBufIds, long[] tboOffsets
+    );
+    public static native void glSyncGpu(long ctx);
 }

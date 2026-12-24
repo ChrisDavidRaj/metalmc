@@ -1,5 +1,15 @@
 package com.metalmc.integration.opengl;
 
+import com.metalmc.integration.opengl.glsl.GlslPreprocessor;
+import com.metalmc.integration.opengl.glsl.GlslReflection.AttribInfo;
+import com.metalmc.integration.opengl.glsl.GlslReflection.ProgramLayout;
+import com.metalmc.integration.opengl.glsl.GlslReflection.UniformInfo;
+import com.metalmc.integration.opengl.glsl.GlslToMslTranslator;
+import com.metalmc.nativebridge.MetalNative;
+import com.metalmc.render.MRenderSystem;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.IntBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -136,8 +146,14 @@ public final class GlProgramRuntime {
             return;
         }
         synchronized (state) {
+            if (state.source == null || state.source.isBlank()) {
+                state.compiled = false;
+                state.infoLog = "Empty shader source";
+                return;
+            }
+            GlslPreprocessor.Result prep = GlslPreprocessor.preprocess(state.source, Collections.emptyMap());
             state.compiled = true;
-            state.infoLog = "";
+            state.infoLog = prep.diagnostics().isEmpty() ? "" : String.join("\n", prep.diagnostics());
         }
     }
 
@@ -277,18 +293,95 @@ public final class GlProgramRuntime {
             return;
         }
         synchronized (prog) {
-            prog.linked = true;
-            prog.validated = true;
-            prog.infoLog = "";
+            // Destroy previous Metal handle if re-linking
+            if (prog.metalHandle > 0 && MRenderSystem.isInitialized()) {
+                MetalNative.glDestroyDynamicProgram(MRenderSystem.ctx(), prog.metalHandle);
+            }
+            prog.metalHandle = 0;
+            prog.metalCompileAttempted = false;
+            prog.layout = null;
+            prog.uniformBuf = null;
             prog.hasComputeShader = false;
+
+            String vertSrc = null;
+            String fragSrc = null;
+            String compSrc = null;
             for (int shaderId : prog.attached) {
                 ShaderState sh = SHADERS.get(shaderId);
-                if (sh != null && sh.type == GL_COMPUTE_SHADER) {
-                    prog.hasComputeShader = true;
-                    break;
+                if (sh == null) continue;
+                switch (sh.type) {
+                    case GL_VERTEX_SHADER -> vertSrc = sh.source;
+                    case GL_FRAGMENT_SHADER -> fragSrc = sh.source;
+                    case GL_COMPUTE_SHADER -> {
+                        compSrc = sh.source;
+                        prog.hasComputeShader = true;
+                    }
+                    default -> {}
                 }
             }
+
+            ProgramLayout layout = GlslToMslTranslator.translate(
+                vertSrc,
+                fragSrc,
+                compSrc,
+                prog.attribBindings,
+                prog.fragDataBindings,
+                prog.transformFeedbackVaryings,
+                prog.transformFeedbackMode
+            );
+            prog.layout = layout;
+            if (!layout.isValid()) {
+                prog.linked = false;
+                prog.validated = false;
+                prog.infoLog = layout.errorMessage();
+                System.err.println("[MetalMC-GL] Program " + prog.id + " GLSL->MSL translation failed: " + prog.infoLog);
+                return;
+            }
+
+            int bufSize = Math.max(16, layout.uniformBufferSize());
+            prog.uniformBuf = ByteBuffer.allocateDirect(bufSize).order(ByteOrder.nativeOrder());
+            for (int i = 0; i < prog.samplerUnits.length; i++) {
+                prog.samplerUnits[i] = i;
+            }
+            for (int i = 0; i < prog.tboUnits.length; i++) {
+                prog.tboUnits[i] = i;
+            }
+
+            if (MRenderSystem.isInitialized()) {
+                compileMetalHandleLocked(prog);
+            } else {
+                prog.linked = true;
+                prog.validated = true;
+                prog.infoLog = "";
+            }
         }
+    }
+
+    private static int compileMetalHandleLocked(ProgramState prog) {
+        if (prog.metalHandle > 0) {
+            return prog.metalHandle;
+        }
+        if (prog.metalCompileAttempted || prog.layout == null || !prog.layout.isValid() || !MRenderSystem.isInitialized()) {
+            return 0;
+        }
+        prog.metalCompileAttempted = true;
+        long ctx = MRenderSystem.ctx();
+        int handle = MetalNative.glCompileDynamicProgram(ctx, prog.layout.mslSource(), prog.layout.hasFragment(), prog.layout.hasCompute());
+        if (handle <= 0) {
+            String err = MetalNative.glGetLastDynamicError(ctx);
+            prog.infoLog = (err == null || err.isEmpty()) ? "Metal dynamic program compilation failed" : err;
+            prog.linked = false;
+            prog.validated = false;
+            System.err.println("[MetalMC-GL] Program " + prog.id + " MSL compile failed: " + prog.infoLog);
+            String src = prog.layout.mslSource();
+            System.err.println("[MetalMC-GL] Generated MSL (preview):\n" + (src.length() > 3000 ? src.substring(0, 3000) : src));
+            return 0;
+        }
+        prog.metalHandle = handle;
+        prog.linked = true;
+        prog.validated = true;
+        prog.infoLog = "";
+        return handle;
     }
 
     public static void validateProgram(int program) {
@@ -351,12 +444,12 @@ public final class GlProgramRuntime {
                 case GL_VALIDATE_STATUS -> prog.validated ? 1 : 0;
                 case GL_INFO_LOG_LENGTH -> prog.infoLog.isEmpty() ? 0 : utf8LengthWithNull(prog.infoLog);
                 case GL_ATTACHED_SHADERS -> prog.attached.size();
-                case GL_ACTIVE_ATTRIBUTES -> 0;
-                case GL_ACTIVE_ATTRIBUTE_MAX_LENGTH -> 0;
-                case GL_ACTIVE_UNIFORMS -> 0;
-                case GL_ACTIVE_UNIFORM_MAX_LENGTH -> 0;
-                case GL_ACTIVE_UNIFORM_BLOCKS -> 0;
-                case GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH -> 0;
+                case GL_ACTIVE_ATTRIBUTES -> prog.layout == null ? 0 : prog.layout.attributes().size();
+                case GL_ACTIVE_ATTRIBUTE_MAX_LENGTH -> prog.layout == null ? 0 : maxAttribNameLen(prog.layout);
+                case GL_ACTIVE_UNIFORMS -> prog.layout == null ? 0 : prog.layout.uniformsByName().size();
+                case GL_ACTIVE_UNIFORM_MAX_LENGTH -> prog.layout == null ? 0 : maxUniformNameLen(prog.layout);
+                case GL_ACTIVE_UNIFORM_BLOCKS -> prog.layout == null ? 0 : prog.layout.uniformBlockBindings().size();
+                case GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH -> prog.layout == null ? 0 : maxUtf8Length(new ArrayList<>(prog.layout.uniformBlockBindings().keySet()));
                 case GL_TRANSFORM_FEEDBACK_BUFFER_MODE -> prog.transformFeedbackMode;
                 case GL_TRANSFORM_FEEDBACK_VARYINGS -> prog.transformFeedbackVaryings.size();
                 case GL_TRANSFORM_FEEDBACK_VARYING_MAX_LENGTH -> maxUtf8Length(prog.transformFeedbackVaryings);
@@ -405,6 +498,12 @@ public final class GlProgramRuntime {
             return -1;
         }
         synchronized (prog) {
+            if (prog.layout != null) {
+                Integer reflected = prog.layout.attribLocations().get(name.toString());
+                if (reflected != null) {
+                    return reflected;
+                }
+            }
             Integer loc = prog.attribBindings.get(name.toString());
             return loc == null ? -1 : loc;
         }
@@ -446,7 +545,9 @@ public final class GlProgramRuntime {
         if (prog == null) {
             return -1;
         }
-        return -1;
+        synchronized (prog) {
+            return prog.layout == null ? -1 : prog.layout.findUniformLocation(name.toString());
+        }
     }
 
     public static int glGetUniformBlockIndex(int program, CharSequence name) {
@@ -511,8 +612,79 @@ public final class GlProgramRuntime {
         }
     }
 
+    static int ensureCompiledMetalHandle(int program) {
+        ProgramState prog = PROGRAMS.get(program);
+        if (prog == null) return 0;
+        synchronized (prog) {
+            return compileMetalHandleLocked(prog);
+        }
+    }
+
+    static ProgramLayout getActiveLayout() {
+        int id = currentProgram;
+        if (id == 0) return null;
+        ProgramState prog = PROGRAMS.get(id);
+        return prog == null ? null : prog.layout;
+    }
+
+    static UniformInfo findActiveUniformByLocation(int location) {
+        int id = currentProgram;
+        if (id == 0 || location < 0) return null;
+        ProgramState prog = PROGRAMS.get(id);
+        if (prog == null || prog.layout == null) return null;
+        UniformInfo direct = prog.layout.uniformsByLocation().get(location);
+        if (direct != null) return direct;
+        for (UniformInfo ui : prog.layout.uniformsByName().values()) {
+            if (location >= ui.location() && location < ui.location() + ui.arraySize()) {
+                return ui;
+            }
+        }
+        return null;
+    }
+
+    static ByteBuffer currentUniformBuffer() {
+        int id = currentProgram;
+        if (id == 0) return null;
+        ProgramState prog = PROGRAMS.get(id);
+        return prog == null ? null : prog.uniformBuf;
+    }
+
+    static int[] currentSamplerUnits() {
+        int id = currentProgram;
+        if (id == 0) return null;
+        ProgramState prog = PROGRAMS.get(id);
+        return prog == null ? null : prog.samplerUnits;
+    }
+
+    static int[] currentTboUnits() {
+        int id = currentProgram;
+        if (id == 0) return null;
+        ProgramState prog = PROGRAMS.get(id);
+        return prog == null ? null : prog.tboUnits;
+    }
+
+    static void setActiveSamplerUnit(int slot, boolean isTbo, int unit) {
+        int id = currentProgram;
+        if (id == 0 || slot < 0) return;
+        ProgramState prog = PROGRAMS.get(id);
+        if (prog == null) return;
+        synchronized (prog) {
+            if (isTbo) {
+                if (slot < prog.tboUnits.length) prog.tboUnits[slot] = unit;
+            } else {
+                if (slot < prog.samplerUnits.length) prog.samplerUnits[slot] = unit;
+            }
+        }
+    }
+
     static List<ActiveVariable> activeAttribs(int program) {
-        return Collections.emptyList();
+        ProgramState prog = PROGRAMS.get(program);
+        if (prog == null || prog.layout == null) return Collections.emptyList();
+        List<ActiveVariable> list = new ArrayList<>();
+        for (AttribInfo a : prog.layout.attributes()) {
+            list.add(new ActiveVariable(a.name(), a.glType(), a.arraySize()));
+        }
+        return list;
     }
 
     static List<FragmentOutput> activeOutputs(int program) {
@@ -520,7 +692,13 @@ public final class GlProgramRuntime {
     }
 
     static List<ActiveUniform> activeUniforms(int program) {
-        return Collections.emptyList();
+        ProgramState prog = PROGRAMS.get(program);
+        if (prog == null || prog.layout == null) return Collections.emptyList();
+        List<ActiveUniform> list = new ArrayList<>();
+        for (UniformInfo u : prog.layout.uniformsByName().values()) {
+            list.add(new ActiveUniform(u.name(), u.glType(), u.arraySize(), -1, u.offset(), u.elementStride(), u.elementStride(), false, 3));
+        }
+        return list;
     }
 
     static List<NamedBlock> activeUniformBlocks(int program) {
@@ -540,6 +718,15 @@ public final class GlProgramRuntime {
     }
 
     public static void shutdown() {
+        if (MRenderSystem.isInitialized()) {
+            long ctx = MRenderSystem.ctx();
+            for (ProgramState p : PROGRAMS.values()) {
+                if (p.metalHandle > 0) {
+                    MetalNative.glDestroyDynamicProgram(ctx, p.metalHandle);
+                    p.metalHandle = 0;
+                }
+            }
+        }
         currentProgram = 0;
         PROGRAMS.clear();
         SHADERS.clear();
@@ -608,6 +795,10 @@ public final class GlProgramRuntime {
     }
 
     private static void detachAllAndRemove(ProgramState prog) {
+        if (prog.metalHandle > 0 && MRenderSystem.isInitialized()) {
+            MetalNative.glDestroyDynamicProgram(MRenderSystem.ctx(), prog.metalHandle);
+            prog.metalHandle = 0;
+        }
         for (int shaderId : prog.attached) {
             ShaderState sh = SHADERS.get(shaderId);
             if (sh != null) {
@@ -662,6 +853,22 @@ public final class GlProgramRuntime {
         return max;
     }
 
+    private static int maxAttribNameLen(ProgramLayout layout) {
+        int max = 0;
+        for (AttribInfo a : layout.attributes()) {
+            max = Math.max(max, utf8LengthWithNull(a.name()));
+        }
+        return max;
+    }
+
+    private static int maxUniformNameLen(ProgramLayout layout) {
+        int max = 0;
+        for (UniformInfo u : layout.uniformsByName().values()) {
+            max = Math.max(max, utf8LengthWithNull(u.name()));
+        }
+        return max;
+    }
+
     private static final class ShaderState {
         final int id;
         final int type;
@@ -690,6 +897,12 @@ public final class GlProgramRuntime {
         final Map<Integer, Integer> uniformBlockBindings = new LinkedHashMap<>();
         List<String> transformFeedbackVaryings = Collections.emptyList();
         int transformFeedbackMode = GL_INTERLEAVED_ATTRIBS;
+        ProgramLayout layout = null;
+        int metalHandle = 0;
+        boolean metalCompileAttempted = false;
+        ByteBuffer uniformBuf = null;
+        final int[] samplerUnits = new int[16];
+        final int[] tboUnits = new int[12];
 
         ProgramState(int id) {
             this.id = id;

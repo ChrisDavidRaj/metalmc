@@ -220,6 +220,56 @@ struct MetalContext {
     std::unordered_map<uint32_t, id<MTLDepthStencilState>> depthCache;
     id<MTLRenderPipelineState> blitPipeline = nil;
     id<MTLRenderPipelineState> blitBlendPipeline = nil;
+
+    // Generic OpenGL-on-Metal compatibility backend storage
+    struct GlTextureEntry {
+        id<MTLTexture> texture = nil;
+        MTLTextureType type = MTLTextureType2D;
+        MTLPixelFormat pixelFormat = MTLPixelFormatRGBA8Unorm;
+        int width = 0;
+        int height = 0;
+        int depth = 1;
+        int mipLevels = 1;
+        bool linear = false;
+        bool clampS = false;
+        bool clampT = false;
+        bool clampR = false;
+        bool mipmapped = false;
+        bool isInteger = false;
+    };
+    struct GlBufferEntry {
+        id<MTLBuffer> buffer = nil;
+        size_t size = 0;
+        bool gpuDirty = false;
+    };
+    struct DynamicGlProgram {
+        id<MTLLibrary> library = nil;
+        id<MTLFunction> vsFunc = nil;
+        id<MTLFunction> fsFunc = nil;
+        id<MTLFunction> csFunc = nil;
+        id<MTLComputePipelineState> computePso = nil;
+        std::unordered_map<uint64_t, id<MTLRenderPipelineState>> psoCache;
+        std::string infoLog;
+    };
+    struct GlFboEntry {
+        int colorTexId = 0;
+        int depthTexId = 0;
+        bool colorCleared = false;
+        bool depthCleared = false;
+    };
+
+    int nextDynamicProgId = 1;
+    bool glAnyGpuWritePending = false;
+    std::string lastDynamicError;
+    id<MTLTexture> fallback2DArrayTex = nil;
+    id<MTLTexture> fallback3DTex = nil;
+    id<MTLTexture> fallbackCubeTex = nil;
+    id<MTLBuffer> fallbackZeroBuf = nil;
+    std::unordered_map<uint32_t, id<MTLSamplerState>> glSamplerCache;
+    std::unordered_map<int, GlTextureEntry> glTextures;
+    std::unordered_map<int, GlBufferEntry> glBuffers;
+    std::unordered_map<int, DynamicGlProgram> dynamicPrograms;
+    std::unordered_map<int, GlFboEntry> glFbos;
 };
 
 static MTLBlendFactor metalBlendFactor(int idx) {
@@ -1182,6 +1232,11 @@ void metalmc_shutdown(long ptr) {
         }
         NSLog(@"[MetalMC] FINAL_RESOURCE_CENSUS buffers=%zu textures=%zu fbos=%zu psos=%zu",
               liveBuffers, liveTextures, ctx->fbos.size(), ctx->pipelineCache.size());
+        ctx->glTextures.clear();
+        ctx->glBuffers.clear();
+        ctx->dynamicPrograms.clear();
+        ctx->glFbos.clear();
+        ctx->glSamplerCache.clear();
         if (acquired == kMaxFramesInFlight) {
             delete ctx;
         }
@@ -2687,6 +2742,1361 @@ JNIEXPORT jstring JNICALL Java_com_metalmc_nativebridge_MetalNative_getDeviceNam
         auto *ctx = reinterpret_cast<MetalContext *>(ptr);
         const char *name = ctx->device ? [[ctx->device name] UTF8String] : "Unknown Metal Device";
         return env->NewStringUTF(name ? name : "Unknown Metal Device");
+    }
+}
+
+} // extern "C"
+
+// ---------------------------------------------------------------------------
+// Generic OpenGL-on-Metal Compatibility Backend (Layer 1/2/3)
+// ---------------------------------------------------------------------------
+
+namespace {
+
+struct GlAttribDesc {
+    int32_t location;
+    int32_t bufferId;
+    int32_t size;
+    int32_t glType;
+    int32_t flags; // bit 0: normalized, bit 1: integerAttrib
+    int32_t stride;
+    int32_t offset;
+    int32_t divisor;
+};
+static_assert(sizeof(GlAttribDesc) == 32, "GlAttribDesc must be 32 bytes");
+
+struct GlTfMeta {
+    uint32_t outOffsetFloats;
+    uint32_t maxVerts;
+    uint32_t strideFloats;
+    uint32_t baseVertex;
+};
+
+static bool glIsIntegerPixelFormat(MTLPixelFormat pf) {
+    switch (pf) {
+        case MTLPixelFormatR8Uint:
+        case MTLPixelFormatR8Sint:
+        case MTLPixelFormatR16Uint:
+        case MTLPixelFormatR16Sint:
+        case MTLPixelFormatR32Uint:
+        case MTLPixelFormatR32Sint:
+        case MTLPixelFormatRG8Uint:
+        case MTLPixelFormatRG8Sint:
+        case MTLPixelFormatRG16Uint:
+        case MTLPixelFormatRG16Sint:
+        case MTLPixelFormatRG32Uint:
+        case MTLPixelFormatRG32Sint:
+        case MTLPixelFormatRGBA8Uint:
+        case MTLPixelFormatRGBA8Sint:
+        case MTLPixelFormatRGBA16Uint:
+        case MTLPixelFormatRGBA16Sint:
+        case MTLPixelFormatRGBA32Uint:
+        case MTLPixelFormatRGBA32Sint:
+            return true;
+        default:
+            return false;
+    }
+}
+
+static size_t glPixelFormatBytesPerPixel(MTLPixelFormat pf) {
+    switch (pf) {
+        case MTLPixelFormatR8Unorm:
+        case MTLPixelFormatR8Uint:
+        case MTLPixelFormatR8Sint:
+            return 1;
+        case MTLPixelFormatRG8Unorm:
+        case MTLPixelFormatRG8Uint:
+        case MTLPixelFormatRG8Sint:
+        case MTLPixelFormatR16Float:
+        case MTLPixelFormatR16Uint:
+        case MTLPixelFormatR16Sint:
+            return 2;
+        case MTLPixelFormatRGBA8Unorm:
+        case MTLPixelFormatBGRA8Unorm:
+        case MTLPixelFormatRGBA8Uint:
+        case MTLPixelFormatRGBA8Sint:
+        case MTLPixelFormatRG16Float:
+        case MTLPixelFormatRG16Uint:
+        case MTLPixelFormatRG16Sint:
+        case MTLPixelFormatR32Float:
+        case MTLPixelFormatR32Uint:
+        case MTLPixelFormatR32Sint:
+        case MTLPixelFormatDepth32Float:
+            return 4;
+        case MTLPixelFormatRGBA16Float:
+        case MTLPixelFormatRGBA16Uint:
+        case MTLPixelFormatRGBA16Sint:
+        case MTLPixelFormatRG32Float:
+        case MTLPixelFormatRG32Uint:
+        case MTLPixelFormatRG32Sint:
+            return 8;
+        case MTLPixelFormatRGBA32Float:
+        case MTLPixelFormatRGBA32Uint:
+        case MTLPixelFormatRGBA32Sint:
+            return 16;
+        default:
+            return 4;
+    }
+}
+
+static MTLPixelFormat glChooseMetalFormat(int internalFmt, int glFmt, int glType) {
+    switch (internalFmt) {
+        case 0x8229: /*GL_R8*/     return MTLPixelFormatR8Unorm;
+        case 0x822B: /*GL_RG8*/    return MTLPixelFormatRG8Unorm;
+        case 0x8051: /*GL_RGB8*/
+        case 0x8058: /*GL_RGBA8*/  return MTLPixelFormatRGBA8Unorm;
+        case 0x822D: /*GL_R16F*/   return MTLPixelFormatR16Float;
+        case 0x822F: /*GL_RG16F*/  return MTLPixelFormatRG16Float;
+        case 0x881B: /*GL_RGB16F*/
+        case 0x881A: /*GL_RGBA16F*/return MTLPixelFormatRGBA16Float;
+        case 0x822E: /*GL_R32F*/   return MTLPixelFormatR32Float;
+        case 0x8230: /*GL_RG32F*/  return MTLPixelFormatRG32Float;
+        case 0x8815: /*GL_RGB32F*/
+        case 0x8814: /*GL_RGBA32F*/return MTLPixelFormatRGBA32Float;
+        case 0x8232: /*GL_R8UI*/   return MTLPixelFormatR8Uint;
+        case 0x8231: /*GL_R8I*/    return MTLPixelFormatR8Sint;
+        case 0x8236: /*GL_R32UI*/  return MTLPixelFormatR32Uint;
+        case 0x8235: /*GL_R32I*/   return MTLPixelFormatR32Sint;
+        case 0x823C: /*GL_RG32UI*/ return MTLPixelFormatRG32Uint;
+        case 0x823B: /*GL_RG32I*/  return MTLPixelFormatRG32Sint;
+        case 0x8D7C: /*GL_RGBA8UI*/return MTLPixelFormatRGBA8Uint;
+        case 0x8D8E: /*GL_RGBA8I*/ return MTLPixelFormatRGBA8Sint;
+        case 0x8D76: /*GL_RGBA16UI*/return MTLPixelFormatRGBA16Uint;
+        case 0x8D88: /*GL_RGBA16I*/return MTLPixelFormatRGBA16Sint;
+        case 0x8D70: /*GL_RGBA32UI*/return MTLPixelFormatRGBA32Uint;
+        case 0x8D82: /*GL_RGBA32I*/return MTLPixelFormatRGBA32Sint;
+        case 0x81A5: /*GL_DEPTH_COMPONENT16*/
+        case 0x81A6: /*GL_DEPTH_COMPONENT24*/
+        case 0x8CAC: /*GL_DEPTH_COMPONENT32F*/
+        case 0x1902: /*GL_DEPTH_COMPONENT*/
+            return MTLPixelFormatDepth32Float;
+        default: break;
+    }
+    if (glType == 0x1406 /*GL_FLOAT*/) {
+        if (glFmt == 0x1903 /*GL_RED*/) return MTLPixelFormatR32Float;
+        if (glFmt == 0x8227 /*GL_RG*/)  return MTLPixelFormatRG32Float;
+        return MTLPixelFormatRGBA32Float;
+    }
+    if (glType == 0x140B /*GL_HALF_FLOAT*/) {
+        if (glFmt == 0x1903) return MTLPixelFormatR16Float;
+        if (glFmt == 0x8227) return MTLPixelFormatRG16Float;
+        return MTLPixelFormatRGBA16Float;
+    }
+    if (glFmt == 0x1903 || glFmt == 0x1906 || glFmt == 0x1909) return MTLPixelFormatR8Unorm;
+    if (glFmt == 0x8227 || glFmt == 0x190A) return MTLPixelFormatRG8Unorm;
+    if (glFmt == 0x80E1 /*GL_BGRA*/) return MTLPixelFormatBGRA8Unorm;
+    return MTLPixelFormatRGBA8Unorm;
+}
+
+static void glConvertPixels(
+    const uint8_t *src, size_t countPixels,
+    int glFmt, int glType, MTLPixelFormat dstPf,
+    std::vector<uint8_t> &out
+) {
+    size_t dstBpp = glPixelFormatBytesPerPixel(dstPf);
+    out.resize(countPixels * dstBpp);
+    if (!src || countPixels == 0) {
+        std::memset(out.data(), 0, out.size());
+        return;
+    }
+    int srcComps = 4;
+    bool isBgra = (glFmt == 0x80E1 /*GL_BGRA*/ || glFmt == 0x8D9B /*GL_BGRA_INTEGER*/);
+    if (glFmt == 0x1907 /*GL_RGB*/ || glFmt == 0x80E0 /*GL_BGR*/ || glFmt == 0x8D98 /*GL_RGB_INTEGER*/) srcComps = 3;
+    else if (glFmt == 0x8227 /*GL_RG*/ || glFmt == 0x8228 /*GL_RG_INTEGER*/ || glFmt == 0x190A /*GL_LUMINANCE_ALPHA*/) srcComps = 2;
+    else if (glFmt == 0x1903 /*GL_RED*/ || glFmt == 0x8D94 /*GL_RED_INTEGER*/ || glFmt == 0x1906 /*GL_ALPHA*/ || glFmt == 0x1909 /*GL_LUMINANCE*/ || glFmt == 0x1902 /*GL_DEPTH_COMPONENT*/) srcComps = 1;
+
+    // Fast path: RGBA32F -> RGBA32F, RGBA8 -> RGBA8, R8 -> R8, RG8 -> RG8, R32F -> R32F, RG32F -> RG32F, BGRA8 -> BGRA8
+    if (glType == 0x1406 /*GL_FLOAT*/ && !isBgra &&
+        ((srcComps == 4 && dstPf == MTLPixelFormatRGBA32Float) ||
+         (srcComps == 2 && dstPf == MTLPixelFormatRG32Float) ||
+         (srcComps == 1 && dstPf == MTLPixelFormatR32Float))) {
+        std::memcpy(out.data(), src, countPixels * dstBpp);
+        return;
+    }
+    if (glType == 0x1401 /*GL_UNSIGNED_BYTE*/ &&
+        ((srcComps == 4 && dstPf == MTLPixelFormatRGBA8Unorm && !isBgra) ||
+         (srcComps == 4 && dstPf == MTLPixelFormatBGRA8Unorm && isBgra) ||
+         (srcComps == 2 && dstPf == MTLPixelFormatRG8Unorm) ||
+         (srcComps == 1 && dstPf == MTLPixelFormatR8Unorm))) {
+        std::memcpy(out.data(), src, countPixels * dstBpp);
+        return;
+    }
+    if ((glType == 0x1404 /*GL_INT*/ || glType == 0x1405 /*GL_UNSIGNED_INT*/) && !isBgra &&
+        ((srcComps == 1 && (dstPf == MTLPixelFormatR32Sint || dstPf == MTLPixelFormatR32Uint)) ||
+         (srcComps == 2 && (dstPf == MTLPixelFormatRG32Sint || dstPf == MTLPixelFormatRG32Uint)) ||
+         (srcComps == 4 && (dstPf == MTLPixelFormatRGBA32Sint || dstPf == MTLPixelFormatRGBA32Uint)))) {
+        std::memcpy(out.data(), src, countPixels * dstBpp);
+        return;
+    }
+    if (glType == 0x8033 /*GL_UNSIGNED_SHORT_4_4_4_4*/ || glType == 0x8367 /*GL_UNSIGNED_INT_8_8_8_8_REV*/) {
+        // GL_UNSIGNED_INT_8_8_8_8_REV with BGRA on little-endian macOS is B,G,R,A byte order in memory
+        if (glType == 0x8367 && srcComps == 4 && dstPf == MTLPixelFormatRGBA8Unorm) {
+            for (size_t i = 0; i < countPixels; ++i) {
+                out[i * 4 + 0] = src[i * 4 + (isBgra ? 2 : 0)];
+                out[i * 4 + 1] = src[i * 4 + 1];
+                out[i * 4 + 2] = src[i * 4 + (isBgra ? 0 : 2)];
+                out[i * 4 + 3] = src[i * 4 + 3];
+            }
+            return;
+        }
+    }
+
+    // Float destination conversion (handles RGB32F -> RGBA32F, RGBA8 -> RGBA32F, etc.)
+    if (dstPf == MTLPixelFormatRGBA32Float || dstPf == MTLPixelFormatRG32Float || dstPf == MTLPixelFormatR32Float) {
+        int dstComps = (dstPf == MTLPixelFormatRGBA32Float) ? 4 : (dstPf == MTLPixelFormatRG32Float ? 2 : 1);
+        float *df = reinterpret_cast<float *>(out.data());
+        for (size_t i = 0; i < countPixels; ++i) {
+            float v[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+            for (int c = 0; c < srcComps && c < 4; ++c) {
+                if (glType == 0x1406 /*GL_FLOAT*/) {
+                    v[c] = reinterpret_cast<const float *>(src)[i * srcComps + c];
+                } else if (glType == 0x1401 /*GL_UNSIGNED_BYTE*/) {
+                    v[c] = src[i * srcComps + c] / 255.0f;
+                } else if (glType == 0x1403 /*GL_UNSIGNED_SHORT*/) {
+                    v[c] = reinterpret_cast<const uint16_t *>(src)[i * srcComps + c] / 65535.0f;
+                } else {
+                    v[c] = 0.0f;
+                }
+            }
+            if (isBgra && srcComps == 4) std::swap(v[0], v[2]);
+            for (int c = 0; c < dstComps; ++c) df[i * dstComps + c] = v[c];
+        }
+        return;
+    }
+
+    // RGBA8 fallback conversion (handles RGB8 -> RGBA8, BGRA -> RGBA, ARGB, etc.)
+    if (dstPf == MTLPixelFormatRGBA8Unorm || dstPf == MTLPixelFormatBGRA8Unorm) {
+        bool wantBgra = (dstPf == MTLPixelFormatBGRA8Unorm);
+        for (size_t i = 0; i < countPixels; ++i) {
+            uint8_t v[4] = {0, 0, 0, 255};
+            for (int c = 0; c < srcComps && c < 4; ++c) {
+                if (glType == 0x1401 /*GL_UNSIGNED_BYTE*/) {
+                    v[c] = src[i * srcComps + c];
+                } else if (glType == 0x1406 /*GL_FLOAT*/) {
+                    float fv = std::clamp(reinterpret_cast<const float *>(src)[i * srcComps + c], 0.0f, 1.0f);
+                    v[c] = static_cast<uint8_t>(fv * 255.0f + 0.5f);
+                } else if (glType == 0x1403 /*GL_UNSIGNED_SHORT*/) {
+                    v[c] = static_cast<uint8_t>(reinterpret_cast<const uint16_t *>(src)[i * srcComps + c] >> 8);
+                }
+            }
+            if (srcComps == 1 && glFmt == 0x1906 /*GL_ALPHA*/) {
+                v[3] = v[0]; v[0] = v[1] = v[2] = 255;
+            } else if (srcComps == 1 && glFmt == 0x1909 /*GL_LUMINANCE*/) {
+                v[1] = v[2] = v[0];
+            } else if (srcComps == 2 && glFmt == 0x190A /*GL_LUMINANCE_ALPHA*/) {
+                v[3] = v[1]; v[1] = v[2] = v[0];
+            }
+            if (isBgra != wantBgra) std::swap(v[0], v[2]);
+            out[i * 4 + 0] = v[0];
+            out[i * 4 + 1] = v[1];
+            out[i * 4 + 2] = v[2];
+            out[i * 4 + 3] = v[3];
+        }
+        return;
+    }
+
+    // Best-effort raw copy bounded by destination size
+    size_t srcElemBytes = (glType == 0x1406 || glType == 0x1404 || glType == 0x1405) ? 4 :
+                          (glType == 0x1402 || glType == 0x1403 || glType == 0x140B) ? 2 : 1;
+    size_t srcTotal = countPixels * static_cast<size_t>(srcComps) * srcElemBytes;
+    if (srcTotal == out.size()) {
+        std::memcpy(out.data(), src, srcTotal);
+    } else {
+        std::memset(out.data(), 0, out.size());
+        size_t copyBpp = std::min(dstBpp, static_cast<size_t>(srcComps) * srcElemBytes);
+        for (size_t i = 0; i < countPixels; ++i) {
+            std::memcpy(out.data() + i * dstBpp, src + i * srcComps * srcElemBytes, copyBpp);
+        }
+    }
+}
+
+static void glEnsureFallbacks(MetalContext *ctx) {
+    if (ctx->fallbackZeroBuf == nil) {
+        ctx->fallbackZeroBuf = [ctx->device newBufferWithLength:4096 options:MTLResourceStorageModeShared];
+        if (ctx->fallbackZeroBuf != nil) {
+            std::memset([ctx->fallbackZeroBuf contents], 0, 4096);
+        }
+    }
+    if (ctx->fallback2DArrayTex == nil) {
+        MTLTextureDescriptor *td = [[MTLTextureDescriptor alloc] init];
+        td.textureType = MTLTextureType2DArray;
+        td.pixelFormat = MTLPixelFormatRGBA8Unorm;
+        td.width = 1; td.height = 1; td.depth = 1; td.arrayLength = 1; td.mipmapLevelCount = 1;
+        td.storageMode = MTLStorageModeManaged;
+        td.usage = MTLTextureUsageShaderRead;
+        ctx->fallback2DArrayTex = [ctx->device newTextureWithDescriptor:td];
+        uint32_t white = 0xFFFFFFFF;
+        [ctx->fallback2DArrayTex replaceRegion:MTLRegionMake2D(0, 0, 1, 1) mipmapLevel:0 slice:0 withBytes:&white bytesPerRow:4 bytesPerImage:4];
+    }
+    if (ctx->fallback3DTex == nil) {
+        MTLTextureDescriptor *td = [[MTLTextureDescriptor alloc] init];
+        td.textureType = MTLTextureType3D;
+        td.pixelFormat = MTLPixelFormatRGBA8Unorm;
+        td.width = 1; td.height = 1; td.depth = 1; td.mipmapLevelCount = 1;
+        td.storageMode = MTLStorageModeManaged;
+        td.usage = MTLTextureUsageShaderRead;
+        ctx->fallback3DTex = [ctx->device newTextureWithDescriptor:td];
+        uint32_t white = 0xFFFFFFFF;
+        [ctx->fallback3DTex replaceRegion:MTLRegionMake3D(0, 0, 0, 1, 1, 1) mipmapLevel:0 slice:0 withBytes:&white bytesPerRow:4 bytesPerImage:4];
+    }
+    if (ctx->fallbackCubeTex == nil) {
+        MTLTextureDescriptor *td = [MTLTextureDescriptor textureCubeDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm size:1 mipmapped:NO];
+        td.storageMode = MTLStorageModeManaged;
+        td.usage = MTLTextureUsageShaderRead;
+        ctx->fallbackCubeTex = [ctx->device newTextureWithDescriptor:td];
+        uint32_t white = 0xFFFFFFFF;
+        for (NSUInteger f = 0; f < 6; ++f) {
+            [ctx->fallbackCubeTex replaceRegion:MTLRegionMake2D(0, 0, 1, 1) mipmapLevel:0 slice:f withBytes:&white bytesPerRow:4 bytesPerImage:4];
+        }
+    }
+}
+
+static id<MTLSamplerState> glGetOrCreateSampler(MetalContext *ctx, bool linear, bool clampS, bool clampT, bool clampR, bool mipmapped) {
+    uint32_t key = (linear ? 1U : 0U)
+                 | (clampS ? 2U : 0U)
+                 | (clampT ? 4U : 0U)
+                 | (clampR ? 8U : 0U)
+                 | (mipmapped ? 16U : 0U);
+    auto it = ctx->glSamplerCache.find(key);
+    if (it != ctx->glSamplerCache.end()) return it->second;
+    MTLSamplerDescriptor *sd = [[MTLSamplerDescriptor alloc] init];
+    MTLSamplerMinMagFilter f = linear ? MTLSamplerMinMagFilterLinear : MTLSamplerMinMagFilterNearest;
+    sd.minFilter = f;
+    sd.magFilter = f;
+    sd.mipFilter = mipmapped ? (linear ? MTLSamplerMipFilterLinear : MTLSamplerMipFilterNearest) : MTLSamplerMipFilterNotMipmapped;
+    sd.sAddressMode = clampS ? MTLSamplerAddressModeClampToEdge : MTLSamplerAddressModeRepeat;
+    sd.tAddressMode = clampT ? MTLSamplerAddressModeClampToEdge : MTLSamplerAddressModeRepeat;
+    sd.rAddressMode = clampR ? MTLSamplerAddressModeClampToEdge : MTLSamplerAddressModeRepeat;
+    sd.maxAnisotropy = 1;
+    id<MTLSamplerState> s = [ctx->device newSamplerStateWithDescriptor:sd];
+    if (s != nil) ctx->glSamplerCache[key] = s;
+    return s;
+}
+
+static void glFlushAndSyncGpu(MetalContext *ctx) {
+    if (!ctx) return;
+    flushPendingBlits(ctx);
+    endActiveBlitEncoder(ctx);
+    endActiveEncoder(ctx);
+    if (ctx->commandBuffer != nil) {
+        id<MTLCommandBuffer> cb = ctx->commandBuffer;
+        ctx->commandBuffer = nil;
+        [cb commit];
+        [cb waitUntilCompleted];
+        // Completed handler signaled inFlightSemaphore; re-acquire and open fresh CB.
+        dispatch_semaphore_wait(ctx->inFlightSemaphore, DISPATCH_TIME_FOREVER);
+        ctx->commandBuffer = [ctx->commandQueue commandBuffer];
+        dispatch_semaphore_t sema = ctx->inFlightSemaphore;
+        [ctx->commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> _Nonnull) {
+            dispatch_semaphore_signal(sema);
+        }];
+    }
+    ctx->activePso = nil;
+    ctx->activeDepthState = nil;
+    ctx->activeCull = -1;
+    ctx->activePolyUnits = -9999.0f;
+    ctx->activePolyFactor = -9999.0f;
+    ctx->activeTexPtrs[0] = ctx->activeTexPtrs[1] = ctx->activeTexPtrs[2] = nil;
+    ctx->activeSamps[0] = ctx->activeSamps[1] = ctx->activeSamps[2] = nil;
+    ctx->activeDummyBound = false;
+    ctx->activeGlobalBuf = nil;
+    ctx->activeGlobalOff = NSUIntegerMax;
+    ctx->activeDrawBuf = nil;
+    ctx->activeDrawOff = NSUIntegerMax;
+    ctx->chunkOffsetDirty = true;
+    ctx->glAnyGpuWritePending = false;
+    for (auto &kv : ctx->glBuffers) {
+        kv.second.gpuDirty = false;
+    }
+}
+
+static MTLVertexFormat glAttribToMetal(int size, int glType, bool normalized, bool isInt) {
+    int c = std::clamp(size, 1, 4);
+    if (glType == 0x1406 /*GL_FLOAT*/) {
+        static const MTLVertexFormat kF[4] = {MTLVertexFormatFloat, MTLVertexFormatFloat2, MTLVertexFormatFloat3, MTLVertexFormatFloat4};
+        return kF[c - 1];
+    }
+    if (glType == 0x140B /*GL_HALF_FLOAT*/) {
+        if (c == 1) return MTLVertexFormatFloat;
+        return (c == 2) ? MTLVertexFormatHalf2 : (c == 3 ? MTLVertexFormatHalf3 : MTLVertexFormatHalf4);
+    }
+    if (glType == 0x1401 /*GL_UNSIGNED_BYTE*/) {
+        if (isInt) return (c == 1) ? MTLVertexFormatUChar : (c == 2 ? MTLVertexFormatUChar2 : (c == 3 ? MTLVertexFormatUChar3 : MTLVertexFormatUChar4));
+        if (normalized) return (c == 1) ? MTLVertexFormatUCharNormalized : (c == 2 ? MTLVertexFormatUChar2Normalized : (c == 3 ? MTLVertexFormatUChar3Normalized : MTLVertexFormatUChar4Normalized));
+        return (c == 1) ? MTLVertexFormatUChar : (c == 2 ? MTLVertexFormatUChar2 : (c == 3 ? MTLVertexFormatUChar3 : MTLVertexFormatUChar4));
+    }
+    if (glType == 0x1400 /*GL_BYTE*/) {
+        if (isInt) return (c == 1) ? MTLVertexFormatChar : (c == 2 ? MTLVertexFormatChar2 : (c == 3 ? MTLVertexFormatChar3 : MTLVertexFormatChar4));
+        if (normalized) return (c == 1) ? MTLVertexFormatCharNormalized : (c == 2 ? MTLVertexFormatChar2Normalized : (c == 3 ? MTLVertexFormatChar3Normalized : MTLVertexFormatChar4Normalized));
+        return (c == 1) ? MTLVertexFormatChar : (c == 2 ? MTLVertexFormatChar2 : (c == 3 ? MTLVertexFormatChar3 : MTLVertexFormatChar4));
+    }
+    if (glType == 0x1403 /*GL_UNSIGNED_SHORT*/) {
+        if (isInt) return (c == 1) ? MTLVertexFormatUShort : (c == 2 ? MTLVertexFormatUShort2 : (c == 3 ? MTLVertexFormatUShort3 : MTLVertexFormatUShort4));
+        if (normalized) return (c == 1) ? MTLVertexFormatUShortNormalized : (c == 2 ? MTLVertexFormatUShort2Normalized : (c == 3 ? MTLVertexFormatUShort3Normalized : MTLVertexFormatUShort4Normalized));
+        return (c == 1) ? MTLVertexFormatUShort : (c == 2 ? MTLVertexFormatUShort2 : (c == 3 ? MTLVertexFormatUShort3 : MTLVertexFormatUShort4));
+    }
+    if (glType == 0x1402 /*GL_SHORT*/) {
+        if (isInt) return (c == 1) ? MTLVertexFormatShort : (c == 2 ? MTLVertexFormatShort2 : (c == 3 ? MTLVertexFormatShort3 : MTLVertexFormatShort4));
+        if (normalized) return (c == 1) ? MTLVertexFormatShortNormalized : (c == 2 ? MTLVertexFormatShort2Normalized : (c == 3 ? MTLVertexFormatShort3Normalized : MTLVertexFormatShort4Normalized));
+        return (c == 1) ? MTLVertexFormatShort : (c == 2 ? MTLVertexFormatShort2 : (c == 3 ? MTLVertexFormatShort3 : MTLVertexFormatShort4));
+    }
+    if (glType == 0x1404 /*GL_INT*/) {
+        static const MTLVertexFormat kI[4] = {MTLVertexFormatInt, MTLVertexFormatInt2, MTLVertexFormatInt3, MTLVertexFormatInt4};
+        return kI[c - 1];
+    }
+    if (glType == 0x1405 /*GL_UNSIGNED_INT*/) {
+        static const MTLVertexFormat kU[4] = {MTLVertexFormatUInt, MTLVertexFormatUInt2, MTLVertexFormatUInt3, MTLVertexFormatUInt4};
+        return kU[c - 1];
+    }
+    return MTLVertexFormatFloat4;
+}
+
+static size_t glAttribByteSize(int size, int glType) {
+    size_t elem = 4;
+    if (glType == 0x1400 || glType == 0x1401) elem = 1;
+    else if (glType == 0x1402 || glType == 0x1403 || glType == 0x140B) elem = 2;
+    return static_cast<size_t>(std::clamp(size, 1, 4)) * elem;
+}
+
+static MTLPrimitiveType glModeToMetal(int glMode) {
+    switch (glMode) {
+        case 0x0000: /*GL_POINTS*/         return MTLPrimitiveTypePoint;
+        case 0x0001: /*GL_LINES*/          return MTLPrimitiveTypeLine;
+        case 0x0003: /*GL_LINE_STRIP*/     return MTLPrimitiveTypeLineStrip;
+        case 0x0004: /*GL_TRIANGLES*/      return MTLPrimitiveTypeTriangle;
+        case 0x0005: /*GL_TRIANGLE_STRIP*/ return MTLPrimitiveTypeTriangleStrip;
+        default:                           return MTLPrimitiveTypeTriangle;
+    }
+}
+
+static id<MTLTexture> glResolveTextureForUnit(MetalContext *ctx, int texId, int wantType) {
+    MTLTextureType expected = (wantType == 1) ? MTLTextureType2DArray
+                            : (wantType == 2) ? MTLTextureType3D
+                            : (wantType == 3) ? MTLTextureTypeCube
+                            : MTLTextureType2D;
+    if (texId > 0) {
+        auto it = ctx->glTextures.find(texId);
+        if (it != ctx->glTextures.end() && it->second.texture != nil && it->second.type == expected) {
+            return it->second.texture;
+        }
+        MetalTex *mt = getTextureFast(ctx, texId);
+        if (mt && mt->texture != nil && wantType == 0) {
+            return mt->texture;
+        }
+    }
+    if (wantType == 1) return ctx->fallback2DArrayTex;
+    if (wantType == 2) return ctx->fallback3DTex;
+    if (wantType == 3) return ctx->fallbackCubeTex;
+    return ctx->fallbackWhiteTex;
+}
+
+} // anonymous namespace
+
+extern "C" {
+
+JNIEXPORT jint JNICALL Java_com_metalmc_nativebridge_MetalNative_glCompileDynamicProgram(
+    JNIEnv *env, jclass, jlong ptr, jstring mslSource, jboolean hasFragment, jboolean hasCompute
+) {
+    if (!ptr || !mslSource) return 0;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        const char *utf = env->GetStringUTFChars(mslSource, nullptr);
+        NSString *src = utf ? [NSString stringWithUTF8String:utf] : @"";
+        if (utf) env->ReleaseStringUTFChars(mslSource, utf);
+
+        MTLCompileOptions *opts = [[MTLCompileOptions alloc] init];
+        opts.fastMathEnabled = YES;
+        NSError *err = nil;
+        id<MTLLibrary> lib = [ctx->device newLibraryWithSource:src options:opts error:&err];
+        if (!lib) {
+            std::string msg = (err && err.localizedDescription) ? std::string([err.localizedDescription UTF8String]) : "MSL compilation failed";
+            ctx->lastDynamicError = msg;
+            NSLog(@"[MetalMC-GL] Dynamic MSL compile failed: %s", msg.c_str());
+            return 0;
+        }
+        MetalContext::DynamicGlProgram prog;
+        prog.library = lib;
+        if (hasCompute == JNI_TRUE) {
+            prog.csFunc = [lib newFunctionWithName:@"cs_main"];
+            if (!prog.csFunc) {
+                ctx->lastDynamicError = "Missing cs_main entry point";
+                return 0;
+            }
+            NSError *cerr = nil;
+            prog.computePso = [ctx->device newComputePipelineStateWithFunction:prog.csFunc error:&cerr];
+            if (!prog.computePso) {
+                ctx->lastDynamicError = (cerr && cerr.localizedDescription) ? std::string([cerr.localizedDescription UTF8String]) : "Compute PSO failed";
+                return 0;
+            }
+        } else {
+            prog.vsFunc = [lib newFunctionWithName:@"vs_main"];
+            if (!prog.vsFunc) {
+                ctx->lastDynamicError = "Missing vs_main entry point";
+                return 0;
+            }
+            if (hasFragment == JNI_TRUE) {
+                prog.fsFunc = [lib newFunctionWithName:@"fs_main"];
+            }
+        }
+        ctx->lastDynamicError.clear();
+        int id = ctx->nextDynamicProgId++;
+        ctx->dynamicPrograms[id] = std::move(prog);
+        return id;
+    }
+}
+
+JNIEXPORT jstring JNICALL Java_com_metalmc_nativebridge_MetalNative_glGetLastDynamicError(
+    JNIEnv *env, jclass, jlong ptr
+) {
+    if (!ptr) return env->NewStringUTF("");
+    auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+    return env->NewStringUTF(ctx->lastDynamicError.c_str());
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glDestroyDynamicProgram(
+    JNIEnv *, jclass, jlong ptr, jint progId
+) {
+    if (!ptr || progId <= 0) return;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        ctx->dynamicPrograms.erase(progId);
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glCreateOrUpdateBuffer(
+    JNIEnv *, jclass, jlong ptr, jint bufId, jlong dataPtr, jint sizeBytes
+) {
+    if (!ptr || bufId <= 0 || sizeBytes < 0) return;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        size_t sz = std::max<size_t>(16, static_cast<size_t>(sizeBytes));
+        auto &entry = ctx->glBuffers[bufId];
+        if (entry.buffer == nil || entry.size != sz) {
+            if (entry.buffer != nil) {
+                int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
+                ctx->pendingBufferDeletes[slot].push_back(entry.buffer);
+            }
+            entry.buffer = [ctx->device newBufferWithLength:sz options:MTLResourceStorageModeShared];
+            entry.size = sz;
+        }
+        if (entry.buffer != nil && dataPtr != 0 && sizeBytes > 0) {
+            std::memcpy([entry.buffer contents], reinterpret_cast<const void *>(dataPtr), static_cast<size_t>(sizeBytes));
+        } else if (entry.buffer != nil && dataPtr == 0 && sizeBytes > 0) {
+            std::memset([entry.buffer contents], 0, static_cast<size_t>(sizeBytes));
+        }
+        entry.gpuDirty = false;
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUpdateBufferSubData(
+    JNIEnv *, jclass, jlong ptr, jint bufId, jlong offset, jlong dataPtr, jint sizeBytes
+) {
+    if (!ptr || bufId <= 0 || dataPtr == 0 || sizeBytes <= 0 || offset < 0) return;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        auto &entry = ctx->glBuffers[bufId];
+        size_t required = static_cast<size_t>(offset) + static_cast<size_t>(sizeBytes);
+        if (entry.buffer == nil || entry.size < required) {
+            id<MTLBuffer> grown = [ctx->device newBufferWithLength:std::max<size_t>(16, required) options:MTLResourceStorageModeShared];
+            if (grown != nil && entry.buffer != nil && entry.size > 0) {
+                std::memcpy([grown contents], [entry.buffer contents], entry.size);
+                int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
+                ctx->pendingBufferDeletes[slot].push_back(entry.buffer);
+            }
+            entry.buffer = grown;
+            entry.size = std::max<size_t>(16, required);
+        }
+        if (entry.buffer != nil) {
+            std::memcpy(static_cast<uint8_t *>([entry.buffer contents]) + offset, reinterpret_cast<const void *>(dataPtr), static_cast<size_t>(sizeBytes));
+        }
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glReadBufferSubData(
+    JNIEnv *, jclass, jlong ptr, jint bufId, jlong offset, jlong dstPtr, jint sizeBytes
+) {
+    if (!ptr || bufId <= 0 || dstPtr == 0 || sizeBytes <= 0 || offset < 0) return;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        auto it = ctx->glBuffers.find(bufId);
+        if (it == ctx->glBuffers.end() || it->second.buffer == nil) {
+            std::memset(reinterpret_cast<void *>(dstPtr), 0, static_cast<size_t>(sizeBytes));
+            return;
+        }
+        if (it->second.gpuDirty || ctx->glAnyGpuWritePending) {
+            glFlushAndSyncGpu(ctx);
+        }
+        size_t avail = (static_cast<size_t>(offset) < it->second.size) ? (it->second.size - static_cast<size_t>(offset)) : 0;
+        size_t copyBytes = std::min(avail, static_cast<size_t>(sizeBytes));
+        if (copyBytes > 0) {
+            std::memcpy(reinterpret_cast<void *>(dstPtr), static_cast<const uint8_t *>([it->second.buffer contents]) + offset, copyBytes);
+        }
+        if (copyBytes < static_cast<size_t>(sizeBytes)) {
+            std::memset(reinterpret_cast<uint8_t *>(dstPtr) + copyBytes, 0, static_cast<size_t>(sizeBytes) - copyBytes);
+        }
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glCopyBufferSubData(
+    JNIEnv *, jclass, jlong ptr, jint srcBufId, jint dstBufId, jlong srcOffset, jlong dstOffset, jint sizeBytes
+) {
+    if (!ptr || srcBufId <= 0 || dstBufId <= 0 || sizeBytes <= 0 || srcOffset < 0 || dstOffset < 0) return;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        auto sit = ctx->glBuffers.find(srcBufId);
+        auto dit = ctx->glBuffers.find(dstBufId);
+        if (sit == ctx->glBuffers.end() || dit == ctx->glBuffers.end() || sit->second.buffer == nil || dit->second.buffer == nil) return;
+        if (static_cast<size_t>(srcOffset + sizeBytes) > sit->second.size || static_cast<size_t>(dstOffset + sizeBytes) > dit->second.size) return;
+        if (sit->second.gpuDirty || dit->second.gpuDirty) {
+            flushPendingBlits(ctx);
+            id<MTLBlitCommandEncoder> blit = ensureBlitEncoder(ctx);
+            if (blit != nil) {
+                [blit copyFromBuffer:sit->second.buffer
+                        sourceOffset:static_cast<NSUInteger>(srcOffset)
+                            toBuffer:dit->second.buffer
+                   destinationOffset:static_cast<NSUInteger>(dstOffset)
+                                size:static_cast<NSUInteger>(sizeBytes)];
+                dit->second.gpuDirty = true;
+                ctx->glAnyGpuWritePending = true;
+                return;
+            }
+        }
+        std::memmove(
+            static_cast<uint8_t *>([dit->second.buffer contents]) + dstOffset,
+            static_cast<const uint8_t *>([sit->second.buffer contents]) + srcOffset,
+            static_cast<size_t>(sizeBytes)
+        );
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glDeleteBuffer(
+    JNIEnv *, jclass, jlong ptr, jint bufId
+) {
+    if (!ptr || bufId <= 0) return;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        auto it = ctx->glBuffers.find(bufId);
+        if (it != ctx->glBuffers.end()) {
+            if (it->second.buffer != nil) {
+                int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
+                ctx->pendingBufferDeletes[slot].push_back(it->second.buffer);
+            }
+            ctx->glBuffers.erase(it);
+        }
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture2D(
+    JNIEnv *, jclass, jlong ptr, jint texId, jint target, jint level,
+    jint x, jint y, jint w, jint h,
+    jint internalFmt, jint glFmt, jint glType,
+    jlong pixelsPtr, jint fullAlloc, jint fullW, jint fullH
+) {
+    if (!ptr || texId <= 0 || w <= 0 || h <= 0 || level < 0) return;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        bool isCubeFace = (target >= 0x8515 && target <= 0x851A);
+        NSUInteger slice = isCubeFace ? static_cast<NSUInteger>(target - 0x8515) : 0;
+        MTLTextureType ttype = isCubeFace ? MTLTextureTypeCube : MTLTextureType2D;
+
+        auto &entry = ctx->glTextures[texId];
+        MTLPixelFormat pf = (fullAlloc != 0 || entry.texture == nil)
+            ? glChooseMetalFormat(internalFmt, glFmt, glType)
+            : entry.pixelFormat;
+        int allocW = std::max(1, fullAlloc != 0 ? fullW : (entry.width > 0 ? entry.width : w));
+        int allocH = std::max(1, fullAlloc != 0 ? fullH : (entry.height > 0 ? entry.height : h));
+
+        if (entry.texture == nil || (fullAlloc != 0 && level == 0 && (entry.width != allocW || entry.height != allocH || entry.pixelFormat != pf || entry.type != ttype))) {
+            if (entry.texture != nil) {
+                int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
+                ctx->pendingTextureDeletes[slot].push_back(entry.texture);
+            }
+            NSUInteger mips = isCubeFace ? 1 : static_cast<NSUInteger>(std::max(1, maxPossibleMipLevels(allocW, allocH)));
+            MTLTextureDescriptor *td = isCubeFace
+                ? [MTLTextureDescriptor textureCubeDescriptorWithPixelFormat:pf size:static_cast<NSUInteger>(allocW) mipmapped:NO]
+                : [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:pf width:static_cast<NSUInteger>(allocW) height:static_cast<NSUInteger>(allocH) mipmapped:(mips > 1 ? YES : NO)];
+            td.mipmapLevelCount = mips;
+            td.storageMode = MTLStorageModeManaged;
+            td.usage = MTLTextureUsageShaderRead | (glIsIntegerPixelFormat(pf) ? 0 : MTLTextureUsageRenderTarget);
+            entry.texture = [ctx->device newTextureWithDescriptor:td];
+            entry.type = ttype;
+            entry.pixelFormat = pf;
+            entry.width = allocW;
+            entry.height = allocH;
+            entry.depth = 1;
+            entry.mipLevels = static_cast<int>(mips);
+            entry.isInteger = glIsIntegerPixelFormat(pf);
+        }
+        if (entry.texture == nil || pixelsPtr == 0) return;
+        if (level >= entry.mipLevels) return;
+        int lw = std::max(1, entry.width >> level);
+        int lh = std::max(1, entry.height >> level);
+        if (x < 0 || y < 0 || x >= lw || y >= lh) return;
+        int cw = std::min(w, lw - x);
+        int ch = std::min(h, lh - y);
+        if (cw <= 0 || ch <= 0) return;
+
+        std::vector<uint8_t> converted;
+        glConvertPixels(reinterpret_cast<const uint8_t *>(pixelsPtr), static_cast<size_t>(cw) * static_cast<size_t>(ch), glFmt, glType, entry.pixelFormat, converted);
+        size_t bpp = glPixelFormatBytesPerPixel(entry.pixelFormat);
+        size_t bpr = static_cast<size_t>(cw) * bpp;
+        [entry.texture replaceRegion:MTLRegionMake2D(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), static_cast<NSUInteger>(cw), static_cast<NSUInteger>(ch))
+                         mipmapLevel:static_cast<NSUInteger>(level)
+                               slice:slice
+                           withBytes:converted.data()
+                         bytesPerRow:bpr
+                       bytesPerImage:bpr * static_cast<size_t>(ch)];
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture3D(
+    JNIEnv *, jclass, jlong ptr, jint texId, jint target, jint level,
+    jint x, jint y, jint z, jint w, jint h, jint d,
+    jint internalFmt, jint glFmt, jint glType,
+    jlong pixelsPtr, jint fullAlloc, jint fullW, jint fullH, jint fullD
+) {
+    if (!ptr || texId <= 0 || w <= 0 || h <= 0 || d <= 0 || level < 0) return;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        bool isArray = (target == 0x8C1A /*GL_TEXTURE_2D_ARRAY*/);
+        MTLTextureType ttype = isArray ? MTLTextureType2DArray : MTLTextureType3D;
+        auto &entry = ctx->glTextures[texId];
+        MTLPixelFormat pf = (fullAlloc != 0 || entry.texture == nil)
+            ? glChooseMetalFormat(internalFmt, glFmt, glType)
+            : entry.pixelFormat;
+        int allocW = std::max(1, fullAlloc != 0 ? fullW : (entry.width > 0 ? entry.width : w));
+        int allocH = std::max(1, fullAlloc != 0 ? fullH : (entry.height > 0 ? entry.height : h));
+        int allocD = std::max(1, fullAlloc != 0 ? fullD : (entry.depth > 0 ? entry.depth : d));
+
+        if (entry.texture == nil || (fullAlloc != 0 && level == 0 && (entry.width != allocW || entry.height != allocH || entry.depth != allocD || entry.pixelFormat != pf || entry.type != ttype))) {
+            if (entry.texture != nil) {
+                int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
+                ctx->pendingTextureDeletes[slot].push_back(entry.texture);
+            }
+            NSUInteger mips = static_cast<NSUInteger>(std::max(1, maxPossibleMipLevels(allocW, allocH)));
+            MTLTextureDescriptor *td = [[MTLTextureDescriptor alloc] init];
+            td.textureType = ttype;
+            td.pixelFormat = pf;
+            td.width = static_cast<NSUInteger>(allocW);
+            td.height = static_cast<NSUInteger>(allocH);
+            td.depth = isArray ? 1 : static_cast<NSUInteger>(allocD);
+            td.arrayLength = isArray ? static_cast<NSUInteger>(allocD) : 1;
+            td.mipmapLevelCount = mips;
+            td.storageMode = MTLStorageModeManaged;
+            td.usage = MTLTextureUsageShaderRead;
+            entry.texture = [ctx->device newTextureWithDescriptor:td];
+            entry.type = ttype;
+            entry.pixelFormat = pf;
+            entry.width = allocW;
+            entry.height = allocH;
+            entry.depth = allocD;
+            entry.mipLevels = static_cast<int>(mips);
+            entry.isInteger = glIsIntegerPixelFormat(pf);
+        }
+        if (entry.texture == nil || pixelsPtr == 0 || level >= entry.mipLevels) return;
+        size_t bpp = glPixelFormatBytesPerPixel(entry.pixelFormat);
+        size_t slicePixels = static_cast<size_t>(w) * static_cast<size_t>(h);
+        size_t bpr = static_cast<size_t>(w) * bpp;
+        size_t bpi = bpr * static_cast<size_t>(h);
+
+        std::vector<uint8_t> converted;
+        glConvertPixels(reinterpret_cast<const uint8_t *>(pixelsPtr), slicePixels * static_cast<size_t>(d), glFmt, glType, entry.pixelFormat, converted);
+
+        if (isArray) {
+            for (int iz = 0; iz < d; ++iz) {
+                int dstSlice = z + iz;
+                if (dstSlice < 0 || dstSlice >= entry.depth) continue;
+                [entry.texture replaceRegion:MTLRegionMake2D(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), static_cast<NSUInteger>(w), static_cast<NSUInteger>(h))
+                                 mipmapLevel:static_cast<NSUInteger>(level)
+                                       slice:static_cast<NSUInteger>(dstSlice)
+                                   withBytes:converted.data() + static_cast<size_t>(iz) * bpi
+                                 bytesPerRow:bpr
+                               bytesPerImage:bpi];
+            }
+        } else {
+            [entry.texture replaceRegion:MTLRegionMake3D(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), static_cast<NSUInteger>(z), static_cast<NSUInteger>(w), static_cast<NSUInteger>(h), static_cast<NSUInteger>(d))
+                             mipmapLevel:static_cast<NSUInteger>(level)
+                                   slice:0
+                               withBytes:converted.data()
+                             bytesPerRow:bpr
+                           bytesPerImage:bpi];
+        }
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glSetTextureSampler(
+    JNIEnv *, jclass, jlong ptr, jint texId, jboolean linear, jboolean clampS, jboolean clampT, jboolean clampR, jboolean mipmapped
+) {
+    if (!ptr || texId <= 0) return;
+    auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+    auto &entry = ctx->glTextures[texId];
+    entry.linear = (linear == JNI_TRUE);
+    entry.clampS = (clampS == JNI_TRUE);
+    entry.clampT = (clampT == JNI_TRUE);
+    entry.clampR = (clampR == JNI_TRUE);
+    entry.mipmapped = (mipmapped == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glGenerateMipmap(
+    JNIEnv *, jclass, jlong ptr, jint texId
+) {
+    if (!ptr || texId <= 0) return;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        auto it = ctx->glTextures.find(texId);
+        if (it == ctx->glTextures.end() || it->second.texture == nil || it->second.mipLevels <= 1 || it->second.isInteger) return;
+        flushPendingBlits(ctx);
+        id<MTLBlitCommandEncoder> blit = ensureBlitEncoder(ctx);
+        if (blit != nil) {
+            [blit generateMipmapsForTexture:it->second.texture];
+            it->second.mipmapped = true;
+        }
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glDestroyTexture(
+    JNIEnv *, jclass, jlong ptr, jint texId
+) {
+    if (!ptr || texId <= 0) return;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        auto it = ctx->glTextures.find(texId);
+        if (it != ctx->glTextures.end()) {
+            if (it->second.texture != nil) {
+                int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
+                ctx->pendingTextureDeletes[slot].push_back(it->second.texture);
+            }
+            ctx->glTextures.erase(it);
+        }
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glRegisterFboAttachment(
+    JNIEnv *, jclass, jlong ptr, jint fboId, jint colorTexId, jint depthTexId
+) {
+    if (!ptr || fboId <= 0) return;
+    auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+    auto &fbo = ctx->glFbos[fboId];
+    if (colorTexId >= 0) fbo.colorTexId = colorTexId;
+    if (depthTexId >= 0) fbo.depthTexId = depthTexId;
+    fbo.colorCleared = false;
+    fbo.depthCleared = false;
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glDeleteFbo(
+    JNIEnv *, jclass, jlong ptr, jint fboId
+) {
+    if (!ptr || fboId <= 0) return;
+    auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+    ctx->glFbos.erase(fboId);
+}
+
+JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glSyncGpu(JNIEnv *, jclass, jlong ptr) {
+    if (!ptr) return;
+    @autoreleasepool {
+        glFlushAndSyncGpu(reinterpret_cast<MetalContext *>(ptr));
+    }
+}
+
+JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGeneric(
+    JNIEnv *env, jclass, jlong ptr, jint progId, jint fboId, jint glMode,
+    jint firstOrBaseVertex, jint count, jint instanceCount,
+    jint indexType, jint indexBufId, jlong indexByteOffset,
+    jlong attribsPtr, jint attribCount,
+    jlong uniformPtr, jint uniformLen,
+    jintArray texIdsArr, jintArray texTypesArr,
+    jintArray tboBufIdsArr, jlongArray tboOffsetsArr,
+    jintArray stateIntsArr, jfloatArray stateFloatsArr,
+    jint tfActive, jint rasterizerDiscard,
+    jint tfBufId, jlong tfBufOffset, jint tfStrideBytes
+) {
+    if (!ptr || progId <= 0 || count <= 0 || instanceCount <= 0) return JNI_FALSE;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        auto pit = ctx->dynamicPrograms.find(progId);
+        if (pit == ctx->dynamicPrograms.end() || pit->second.vsFunc == nil) return JNI_FALSE;
+        auto &prog = pit->second;
+
+        glEnsureFallbacks(ctx);
+
+        // Read state arrays
+        jint st[21] = {0};
+        st[1] = 4; st[2] = 5; st[3] = 1; st[4] = 5; st[5] = 0; // default alpha blend factors
+        st[7] = 1; st[8] = 3; st[9] = 0; st[10] = 1; st[11] = 0xF;
+        if (stateIntsArr != nullptr) {
+            jsize slen = std::min<jsize>(21, env->GetArrayLength(stateIntsArr));
+            env->GetIntArrayRegion(stateIntsArr, 0, slen, st);
+        }
+        jfloat sf[2] = {0.0f, 0.0f};
+        if (stateFloatsArr != nullptr) {
+            jsize flen = std::min<jsize>(2, env->GetArrayLength(stateFloatsArr));
+            env->GetFloatArrayRegion(stateFloatsArr, 0, flen, sf);
+        }
+
+        // Determine render target attachments
+        bool useCustomFbo = (fboId > 0 && ctx->glFbos.count(fboId) > 0);
+        id<MTLRenderCommandEncoder> enc = nil;
+        MTLPixelFormat colorFmt = MTLPixelFormatBGRA8Unorm;
+        MTLPixelFormat depthFmt = MTLPixelFormatDepth32Float;
+        int targetW = ctx->drawableWidth;
+        int targetH = ctx->drawableHeight;
+
+        if (useCustomFbo) {
+            endActiveEncoder(ctx);
+            endActiveBlitEncoder(ctx);
+            flushPendingBlits(ctx);
+            if (ctx->commandBuffer == nil) return JNI_FALSE;
+            auto &gfbo = ctx->glFbos[fboId];
+            id<MTLTexture> cTex = (gfbo.colorTexId > 0 && ctx->glTextures.count(gfbo.colorTexId)) ? ctx->glTextures[gfbo.colorTexId].texture : nil;
+            id<MTLTexture> dTex = (gfbo.depthTexId > 0 && ctx->glTextures.count(gfbo.depthTexId)) ? ctx->glTextures[gfbo.depthTexId].texture : nil;
+            if (!cTex && !dTex) return JNI_FALSE;
+            MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor renderPassDescriptor];
+            if (cTex) {
+                colorFmt = [cTex pixelFormat];
+                targetW = static_cast<int>([cTex width]);
+                targetH = static_cast<int>([cTex height]);
+                rpd.colorAttachments[0].texture = cTex;
+                rpd.colorAttachments[0].loadAction = gfbo.colorCleared ? MTLLoadActionLoad : MTLLoadActionClear;
+                rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
+                rpd.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 0);
+                gfbo.colorCleared = true;
+            } else {
+                colorFmt = MTLPixelFormatInvalid;
+            }
+            if (dTex) {
+                depthFmt = [dTex pixelFormat];
+                if (!cTex) {
+                    targetW = static_cast<int>([dTex width]);
+                    targetH = static_cast<int>([dTex height]);
+                }
+                rpd.depthAttachment.texture = dTex;
+                rpd.depthAttachment.loadAction = gfbo.depthCleared ? MTLLoadActionLoad : MTLLoadActionClear;
+                rpd.depthAttachment.storeAction = MTLStoreActionStore;
+                rpd.depthAttachment.clearDepth = 1.0;
+                gfbo.depthCleared = true;
+            } else {
+                depthFmt = MTLPixelFormatInvalid;
+            }
+            enc = [ctx->commandBuffer renderCommandEncoderWithDescriptor:rpd];
+            if (!enc) return JNI_FALSE;
+        } else {
+            if (!ensureEncoder(ctx)) return JNI_FALSE;
+            enc = ctx->activeEncoder;
+            if (ctx->boundFboId != 0) {
+                auto fit = ctx->fbos.find(ctx->boundFboId);
+                if (fit != ctx->fbos.end()) {
+                    colorFmt = MTLPixelFormatRGBA8Unorm;
+                    depthFmt = fit->second.useDepth ? MTLPixelFormatDepth32Float : MTLPixelFormatInvalid;
+                    targetW = fit->second.width;
+                    targetH = fit->second.height;
+                }
+            }
+        }
+
+        // Build vertex descriptor mapping unique (bufferId, stride, divisor) -> buffer slot 0..7
+        MTLVertexDescriptor *vd = [MTLVertexDescriptor vertexDescriptor];
+        struct SlotBinding { int bufferId; int stride; int divisor; };
+        SlotBinding slots[8];
+        int slotCount = 0;
+        bool needDummy = false;
+        const GlAttribDesc *attribs = (attribsPtr != 0 && attribCount > 0)
+            ? reinterpret_cast<const GlAttribDesc *>(attribsPtr) : nullptr;
+        int safeAttribCount = std::min(16, std::max(0, attribCount));
+
+        uint64_t psoKey = 14695981039346656037ULL;
+        auto mix = [&](uint64_t v) { psoKey ^= v; psoKey *= 1099511628211ULL; };
+        mix(static_cast<uint64_t>(colorFmt));
+        mix(static_cast<uint64_t>(depthFmt));
+        mix(static_cast<uint64_t>(rasterizerDiscard != 0 ? 1 : 0));
+        mix(static_cast<uint64_t>(st[0]));
+        mix(static_cast<uint64_t>(st[1])); mix(static_cast<uint64_t>(st[2]));
+        mix(static_cast<uint64_t>(st[3])); mix(static_cast<uint64_t>(st[4]));
+        mix(static_cast<uint64_t>(st[5])); mix(static_cast<uint64_t>(st[11]));
+
+        for (int i = 0; i < safeAttribCount; ++i) {
+            const GlAttribDesc &a = attribs[i];
+            if (a.location < 0 || a.location >= 16) continue;
+            bool isInt = (a.flags & 2) != 0;
+            bool norm = (a.flags & 1) != 0;
+            MTLVertexFormat vf = glAttribToMetal(a.size, a.glType, norm, isInt);
+            int effStride = (a.stride > 0) ? a.stride : static_cast<int>(glAttribByteSize(a.size, a.glType));
+            int slotIdx = -1;
+            if (a.bufferId > 0 && ctx->glBuffers.count(a.bufferId) && ctx->glBuffers[a.bufferId].buffer != nil) {
+                for (int s = 0; s < slotCount; ++s) {
+                    if (slots[s].bufferId == a.bufferId && slots[s].stride == effStride && slots[s].divisor == a.divisor) {
+                        slotIdx = s; break;
+                    }
+                }
+                if (slotIdx < 0 && slotCount < 7) {
+                    slotIdx = slotCount++;
+                    slots[slotIdx] = {a.bufferId, effStride, a.divisor};
+                }
+            }
+            if (slotIdx >= 0) {
+                vd.attributes[a.location].format = vf;
+                vd.attributes[a.location].offset = static_cast<NSUInteger>(std::max(0, a.offset));
+                vd.attributes[a.location].bufferIndex = static_cast<NSUInteger>(slotIdx);
+                mix(static_cast<uint64_t>(a.location));
+                mix(static_cast<uint64_t>(vf));
+                mix(static_cast<uint64_t>(std::max(0, a.offset)));
+                mix(static_cast<uint64_t>(slotIdx));
+                mix(static_cast<uint64_t>(effStride));
+                mix(static_cast<uint64_t>(a.divisor));
+            } else {
+                vd.attributes[a.location].format = vf;
+                vd.attributes[a.location].offset = 0;
+                vd.attributes[a.location].bufferIndex = 7;
+                needDummy = true;
+                mix(static_cast<uint64_t>(a.location) | 0x100ULL);
+                mix(static_cast<uint64_t>(vf));
+            }
+        }
+        for (int s = 0; s < slotCount; ++s) {
+            vd.layouts[s].stride = static_cast<NSUInteger>(std::max(4, slots[s].stride));
+            if (slots[s].divisor > 0) {
+                vd.layouts[s].stepFunction = MTLVertexStepFunctionPerInstance;
+                vd.layouts[s].stepRate = static_cast<NSUInteger>(slots[s].divisor);
+            } else {
+                vd.layouts[s].stepFunction = MTLVertexStepFunctionPerVertex;
+                vd.layouts[s].stepRate = 1;
+            }
+        }
+        if (needDummy && slotCount < 8) {
+            vd.layouts[7].stride = 64;
+            vd.layouts[7].stepFunction = MTLVertexStepFunctionConstant;
+            vd.layouts[7].stepRate = 0;
+        }
+
+        // Lookup or compile render pipeline state
+        id<MTLRenderPipelineState> pso = nil;
+        auto psit = prog.psoCache.find(psoKey);
+        if (psit != prog.psoCache.end()) {
+            pso = psit->second;
+        } else {
+            MTLRenderPipelineDescriptor *desc = [[MTLRenderPipelineDescriptor alloc] init];
+            desc.vertexFunction = prog.vsFunc;
+            if (rasterizerDiscard != 0 || prog.fsFunc == nil) {
+                desc.fragmentFunction = nil;
+                desc.rasterizationEnabled = NO;
+            } else {
+                desc.fragmentFunction = prog.fsFunc;
+                desc.rasterizationEnabled = YES;
+            }
+            desc.vertexDescriptor = vd;
+            if (colorFmt != MTLPixelFormatInvalid) {
+                desc.colorAttachments[0].pixelFormat = colorFmt;
+                MTLColorWriteMask cm = MTLColorWriteMaskNone;
+                if (st[11] & 1) cm |= MTLColorWriteMaskRed;
+                if (st[11] & 2) cm |= MTLColorWriteMaskGreen;
+                if (st[11] & 4) cm |= MTLColorWriteMaskBlue;
+                if (st[11] & 8) cm |= MTLColorWriteMaskAlpha;
+                desc.colorAttachments[0].writeMask = cm;
+                if (st[0] != 0 && rasterizerDiscard == 0) {
+                    desc.colorAttachments[0].blendingEnabled = YES;
+                    desc.colorAttachments[0].sourceRGBBlendFactor = metalBlendFactor(st[1]);
+                    desc.colorAttachments[0].destinationRGBBlendFactor = metalBlendFactor(st[2]);
+                    desc.colorAttachments[0].sourceAlphaBlendFactor = metalBlendFactor(st[3]);
+                    desc.colorAttachments[0].destinationAlphaBlendFactor = metalBlendFactor(st[4]);
+                    desc.colorAttachments[0].rgbBlendOperation = metalBlendOp(st[5]);
+                    desc.colorAttachments[0].alphaBlendOperation = metalBlendOp(st[5]);
+                }
+            }
+            desc.depthAttachmentPixelFormat = depthFmt;
+            NSError *perr = nil;
+            pso = [ctx->device newRenderPipelineStateWithDescriptor:desc error:&perr];
+            if (!pso) {
+                NSLog(@"[MetalMC-GL] Dynamic PSO failed: %@", perr);
+                if (useCustomFbo) [enc endEncoding];
+                return JNI_FALSE;
+            }
+            prog.psoCache[psoKey] = pso;
+        }
+
+        [enc setRenderPipelineState:pso];
+        if (depthFmt != MTLPixelFormatInvalid) {
+            id<MTLDepthStencilState> ds = getOrCreateDepthStateForParams(ctx, st[6] != 0, st[7] != 0, st[8]);
+            [enc setDepthStencilState:ds];
+        }
+        if (st[9] == 0) [enc setCullMode:MTLCullModeNone];
+        else if (st[9] == 1) [enc setCullMode:MTLCullModeBack];
+        else [enc setCullMode:MTLCullModeFront];
+        [enc setFrontFacingWinding:(st[10] != 0 ? MTLWindingCounterClockwise : MTLWindingClockwise)];
+        [enc setDepthBias:sf[1] slopeScale:sf[0] clamp:0.0f];
+
+        if (st[14] > 0 && st[15] > 0) {
+            int vx = std::clamp(st[12], 0, std::max(0, targetW - 1));
+            int vb = std::clamp(st[13], 0, std::max(0, targetH - 1));
+            int vr = std::clamp(st[12] + st[14], vx + 1, targetW);
+            int vt = std::clamp(st[13] + st[15], vb + 1, targetH);
+            MTLViewport vp{static_cast<double>(vx), static_cast<double>(std::max(0, targetH - vt)), static_cast<double>(std::max(1, vr - vx)), static_cast<double>(std::max(1, vt - vb)), 0.0, 1.0};
+            [enc setViewport:vp];
+        }
+        if (st[16] != 0) {
+            int l = std::clamp(st[17], 0, targetW);
+            int r = std::clamp(st[17] + st[19], 0, targetW);
+            int t = std::clamp(targetH - (st[18] + st[20]), 0, targetH);
+            int b = std::clamp(targetH - st[18], 0, targetH);
+            MTLScissorRect sr{static_cast<NSUInteger>(l), static_cast<NSUInteger>(t), static_cast<NSUInteger>(std::max(0, r - l)), static_cast<NSUInteger>(std::max(0, b - t))};
+            [enc setScissorRect:sr];
+        } else {
+            MTLScissorRect sr{0, 0, static_cast<NSUInteger>(std::max(1, targetW)), static_cast<NSUInteger>(std::max(1, targetH))};
+            [enc setScissorRect:sr];
+        }
+
+        // Bind vertex attribute buffers
+        for (int s = 0; s < slotCount; ++s) {
+            [enc setVertexBuffer:ctx->glBuffers[slots[s].bufferId].buffer offset:0 atIndex:static_cast<NSUInteger>(s)];
+        }
+        if (needDummy && slotCount < 8) {
+            [enc setVertexBuffer:ctx->dummyAttrBuffer offset:0 atIndex:7];
+        }
+
+        // Bind dynamic uniform buffer at index 8 (vertex & fragment)
+        if (uniformPtr != 0 && uniformLen > 0) {
+            NSUInteger uOff = 0;
+            id<MTLBuffer> uBuf = allocStagingBytes(ctx, reinterpret_cast<const void *>(uniformPtr), static_cast<size_t>(uniformLen), 256, &uOff);
+            if (uBuf != nil) {
+                [enc setVertexBuffer:uBuf offset:uOff atIndex:8];
+                if (rasterizerDiscard == 0) [enc setFragmentBuffer:uBuf offset:uOff atIndex:8];
+            }
+        } else {
+            [enc setVertexBuffer:ctx->fallbackZeroBuf offset:0 atIndex:8];
+            if (rasterizerDiscard == 0) [enc setFragmentBuffer:ctx->fallbackZeroBuf offset:0 atIndex:8];
+        }
+
+        // Bind textures 0..15 to both vertex & fragment stages
+        jint texIds[16] = {0};
+        jint texTypes[16] = {0};
+        if (texIdsArr != nullptr) {
+            jsize n = std::min<jsize>(16, env->GetArrayLength(texIdsArr));
+            env->GetIntArrayRegion(texIdsArr, 0, n, texIds);
+        }
+        if (texTypesArr != nullptr) {
+            jsize n = std::min<jsize>(16, env->GetArrayLength(texTypesArr));
+            env->GetIntArrayRegion(texTypesArr, 0, n, texTypes);
+        }
+        for (int u = 0; u < 16; ++u) {
+            id<MTLTexture> tex = glResolveTextureForUnit(ctx, texIds[u], texTypes[u]);
+            id<MTLSamplerState> samp = ctx->samplers[0];
+            auto tit = ctx->glTextures.find(texIds[u]);
+            if (tit != ctx->glTextures.end()) {
+                bool allowLinear = tit->second.linear && !tit->second.isInteger;
+                samp = glGetOrCreateSampler(ctx, allowLinear, tit->second.clampS, tit->second.clampT, tit->second.clampR, tit->second.mipmapped);
+            }
+            [enc setVertexTexture:tex atIndex:static_cast<NSUInteger>(u)];
+            [enc setVertexSamplerState:samp atIndex:static_cast<NSUInteger>(u)];
+            if (rasterizerDiscard == 0) {
+                [enc setFragmentTexture:tex atIndex:static_cast<NSUInteger>(u)];
+                [enc setFragmentSamplerState:samp atIndex:static_cast<NSUInteger>(u)];
+            }
+        }
+
+        // Bind texture buffers / SSBOs at buffer indices 16..27
+        jint tboIds[12] = {0};
+        jlong tboOffs[12] = {0};
+        if (tboBufIdsArr != nullptr) {
+            jsize n = std::min<jsize>(12, env->GetArrayLength(tboBufIdsArr));
+            env->GetIntArrayRegion(tboBufIdsArr, 0, n, tboIds);
+        }
+        if (tboOffsetsArr != nullptr) {
+            jsize n = std::min<jsize>(12, env->GetArrayLength(tboOffsetsArr));
+            env->GetLongArrayRegion(tboOffsetsArr, 0, n, tboOffs);
+        }
+        for (int b = 0; b < 12; ++b) {
+            id<MTLBuffer> buf = ctx->fallbackZeroBuf;
+            NSUInteger off = 0;
+            if (tboIds[b] > 0) {
+                auto bit = ctx->glBuffers.find(tboIds[b]);
+                if (bit != ctx->glBuffers.end() && bit->second.buffer != nil && static_cast<size_t>(std::max<jlong>(0, tboOffs[b])) < bit->second.size) {
+                    buf = bit->second.buffer;
+                    off = static_cast<NSUInteger>(std::max<jlong>(0, tboOffs[b]));
+                }
+            }
+            [enc setVertexBuffer:buf offset:off atIndex:static_cast<NSUInteger>(16 + b)];
+            if (rasterizerDiscard == 0) [enc setFragmentBuffer:buf offset:off atIndex:static_cast<NSUInteger>(16 + b)];
+        }
+
+        // Bind Transform Feedback output buffer at 28 & metadata at 29
+        if (tfActive != 0 && tfBufId > 0) {
+            auto tfit = ctx->glBuffers.find(tfBufId);
+            if (tfit != ctx->glBuffers.end() && tfit->second.buffer != nil) {
+                NSUInteger tfOff = static_cast<NSUInteger>(std::max<jlong>(0, tfBufOffset));
+                uint32_t maxVerts = (tfStrideBytes > 0 && tfit->second.size > tfOff)
+                    ? static_cast<uint32_t>((tfit->second.size - tfOff) / static_cast<size_t>(tfStrideBytes))
+                    : 0;
+                GlTfMeta meta{0U, maxVerts, static_cast<uint32_t>(std::max(0, tfStrideBytes / 4)), static_cast<uint32_t>(std::max(0, firstOrBaseVertex))};
+                [enc setVertexBuffer:tfit->second.buffer offset:tfOff atIndex:28];
+                [enc setVertexBytes:&meta length:sizeof(meta) atIndex:29];
+                tfit->second.gpuDirty = true;
+                ctx->glAnyGpuWritePending = true;
+            }
+        }
+
+        // Issue draw call
+        MTLPrimitiveType pt = glModeToMetal(glMode);
+        if (indexType != 0 && indexBufId > 0 && ctx->glBuffers.count(indexBufId) && ctx->glBuffers[indexBufId].buffer != nil) {
+            id<MTLBuffer> ibo = ctx->glBuffers[indexBufId].buffer;
+            size_t iboSize = ctx->glBuffers[indexBufId].size;
+            NSUInteger iboOff = static_cast<NSUInteger>(std::max<jlong>(0, indexByteOffset));
+            if (glMode == 0x0007 /*GL_QUADS*/ && count >= 4 && ctx->sharedQuadIbo != nil) {
+                [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle
+                                indexCount:static_cast<NSUInteger>((count / 4) * 6)
+                                 indexType:MTLIndexTypeUInt32
+                               indexBuffer:ctx->sharedQuadIbo
+                         indexBufferOffset:0
+                             instanceCount:static_cast<NSUInteger>(instanceCount)
+                                baseVertex:static_cast<NSInteger>(firstOrBaseVertex)
+                              baseInstance:0];
+            } else if (indexType == 1 /*GL_UNSIGNED_BYTE*/) {
+                size_t avail = (iboOff < iboSize) ? (iboSize - iboOff) : 0;
+                size_t nIdx = std::min(static_cast<size_t>(count), avail);
+                std::vector<uint16_t> widened(nIdx);
+                const uint8_t *src = static_cast<const uint8_t *>([ibo contents]) + iboOff;
+                for (size_t i = 0; i < nIdx; ++i) widened[i] = src[i];
+                NSUInteger wOff = 0;
+                id<MTLBuffer> wBuf = allocStagingBytes(ctx, widened.data(), nIdx * sizeof(uint16_t), 4, &wOff);
+                if (wBuf != nil && nIdx > 0) {
+                    [enc drawIndexedPrimitives:pt
+                                    indexCount:static_cast<NSUInteger>(nIdx)
+                                     indexType:MTLIndexTypeUInt16
+                                   indexBuffer:wBuf
+                             indexBufferOffset:wOff
+                                 instanceCount:static_cast<NSUInteger>(instanceCount)
+                                    baseVertex:static_cast<NSInteger>(firstOrBaseVertex)
+                                  baseInstance:0];
+                }
+            } else {
+                MTLIndexType mt = (indexType == 4) ? MTLIndexTypeUInt32 : MTLIndexTypeUInt16;
+                [enc drawIndexedPrimitives:pt
+                                indexCount:static_cast<NSUInteger>(count)
+                                 indexType:mt
+                               indexBuffer:ibo
+                         indexBufferOffset:iboOff
+                             instanceCount:static_cast<NSUInteger>(instanceCount)
+                                baseVertex:static_cast<NSInteger>(firstOrBaseVertex)
+                              baseInstance:0];
+            }
+        } else if (glMode == 0x0007 /*GL_QUADS*/ && count >= 4 && ctx->sharedQuadIbo != nil) {
+            [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle
+                            indexCount:static_cast<NSUInteger>((count / 4) * 6)
+                             indexType:MTLIndexTypeUInt32
+                           indexBuffer:ctx->sharedQuadIbo
+                     indexBufferOffset:0
+                         instanceCount:static_cast<NSUInteger>(instanceCount)
+                            baseVertex:static_cast<NSInteger>(firstOrBaseVertex)
+                          baseInstance:0];
+        } else if (glMode == 0x0006 /*GL_TRIANGLE_FAN*/ && count >= 3) {
+            int tris = count - 2;
+            std::vector<uint32_t> fan(static_cast<size_t>(tris) * 3);
+            for (int i = 0; i < tris; ++i) {
+                fan[i * 3 + 0] = static_cast<uint32_t>(firstOrBaseVertex);
+                fan[i * 3 + 1] = static_cast<uint32_t>(firstOrBaseVertex + i + 1);
+                fan[i * 3 + 2] = static_cast<uint32_t>(firstOrBaseVertex + i + 2);
+            }
+            NSUInteger fOff = 0;
+            id<MTLBuffer> fBuf = allocStagingBytes(ctx, fan.data(), fan.size() * sizeof(uint32_t), 4, &fOff);
+            if (fBuf != nil) {
+                [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle
+                                indexCount:static_cast<NSUInteger>(tris * 3)
+                                 indexType:MTLIndexTypeUInt32
+                               indexBuffer:fBuf
+                         indexBufferOffset:fOff
+                             instanceCount:static_cast<NSUInteger>(instanceCount)
+                                baseVertex:0
+                              baseInstance:0];
+            }
+        } else {
+            [enc drawPrimitives:pt
+                    vertexStart:static_cast<NSUInteger>(std::max(0, firstOrBaseVertex))
+                    vertexCount:static_cast<NSUInteger>(count)
+                  instanceCount:static_cast<NSUInteger>(instanceCount)
+                   baseInstance:0];
+        }
+
+        // Invalidate cached MetalMC vanilla state so next vanilla draw rebinds cleanly
+        if (useCustomFbo) {
+            [enc endEncoding];
+        } else {
+            ctx->activePso = nil;
+            ctx->activeDepthState = nil;
+            ctx->activeCull = -1;
+            ctx->activePolyUnits = -9999.0f;
+            ctx->activePolyFactor = -9999.0f;
+            ctx->activeTexPtrs[0] = ctx->activeTexPtrs[1] = ctx->activeTexPtrs[2] = nil;
+            ctx->activeSamps[0] = ctx->activeSamps[1] = ctx->activeSamps[2] = nil;
+            ctx->activeDummyBound = false;
+            ctx->activeGlobalBuf = nil;
+            ctx->activeGlobalOff = NSUIntegerMax;
+            ctx->activeDrawBuf = nil;
+            ctx->activeDrawOff = NSUIntegerMax;
+            ctx->chunkOffsetDirty = true;
+        }
+        ctx->diagDrawImmediate++;
+        return JNI_TRUE;
+    }
+}
+
+JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDispatchComputeGeneric(
+    JNIEnv *env, jclass, jlong ptr, jint progId, jint gx, jint gy, jint gz,
+    jint lx, jint ly, jint lz,
+    jlong uniformPtr, jint uniformLen,
+    jintArray texIdsArr, jintArray texTypesArr,
+    jintArray tboBufIdsArr, jlongArray tboOffsetsArr
+) {
+    if (!ptr || progId <= 0 || gx <= 0 || gy <= 0 || gz <= 0) return JNI_FALSE;
+    @autoreleasepool {
+        auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        auto pit = ctx->dynamicPrograms.find(progId);
+        if (pit == ctx->dynamicPrograms.end() || pit->second.computePso == nil) return JNI_FALSE;
+        glEnsureFallbacks(ctx);
+        endActiveEncoder(ctx);
+        endActiveBlitEncoder(ctx);
+        flushPendingBlits(ctx);
+        if (ctx->commandBuffer == nil) return JNI_FALSE;
+        id<MTLComputeCommandEncoder> ce = [ctx->commandBuffer computeCommandEncoder];
+        if (!ce) return JNI_FALSE;
+        [ce setComputePipelineState:pit->second.computePso];
+        if (uniformPtr != 0 && uniformLen > 0) {
+            NSUInteger uOff = 0;
+            id<MTLBuffer> uBuf = allocStagingBytes(ctx, reinterpret_cast<const void *>(uniformPtr), static_cast<size_t>(uniformLen), 256, &uOff);
+            if (uBuf != nil) [ce setBuffer:uBuf offset:uOff atIndex:8];
+        }
+        jint texIds[16] = {0}, texTypes[16] = {0};
+        if (texIdsArr) env->GetIntArrayRegion(texIdsArr, 0, std::min<jsize>(16, env->GetArrayLength(texIdsArr)), texIds);
+        if (texTypesArr) env->GetIntArrayRegion(texTypesArr, 0, std::min<jsize>(16, env->GetArrayLength(texTypesArr)), texTypes);
+        for (int u = 0; u < 16; ++u) {
+            [ce setTexture:glResolveTextureForUnit(ctx, texIds[u], texTypes[u]) atIndex:static_cast<NSUInteger>(u)];
+        }
+        jint tboIds[12] = {0}; jlong tboOffs[12] = {0};
+        if (tboBufIdsArr) env->GetIntArrayRegion(tboBufIdsArr, 0, std::min<jsize>(12, env->GetArrayLength(tboBufIdsArr)), tboIds);
+        if (tboOffsetsArr) env->GetLongArrayRegion(tboOffsetsArr, 0, std::min<jsize>(12, env->GetArrayLength(tboOffsetsArr)), tboOffs);
+        for (int b = 0; b < 12; ++b) {
+            id<MTLBuffer> buf = ctx->fallbackZeroBuf;
+            NSUInteger off = 0;
+            if (tboIds[b] > 0) {
+                auto bit = ctx->glBuffers.find(tboIds[b]);
+                if (bit != ctx->glBuffers.end() && bit->second.buffer != nil) {
+                    buf = bit->second.buffer;
+                    off = static_cast<NSUInteger>(std::max<jlong>(0, tboOffs[b]));
+                    bit->second.gpuDirty = true;
+                    ctx->glAnyGpuWritePending = true;
+                }
+            }
+            [ce setBuffer:buf offset:off atIndex:static_cast<NSUInteger>(16 + b)];
+        }
+        NSUInteger maxTg = [pit->second.computePso maxTotalThreadsPerThreadgroup];
+        NSUInteger tx = static_cast<NSUInteger>(std::max(1, lx));
+        NSUInteger ty = static_cast<NSUInteger>(std::max(1, ly));
+        NSUInteger tz = static_cast<NSUInteger>(std::max(1, lz));
+        if (tx * ty * tz > maxTg) {
+            tx = std::min<NSUInteger>(tx, maxTg);
+            ty = 1;
+            tz = 1;
+        }
+        [ce dispatchThreadgroups:MTLSizeMake(static_cast<NSUInteger>(gx), static_cast<NSUInteger>(gy), static_cast<NSUInteger>(gz))
+           threadsPerThreadgroup:MTLSizeMake(tx, ty, tz)];
+        [ce endEncoding];
+        return JNI_TRUE;
     }
 }
 

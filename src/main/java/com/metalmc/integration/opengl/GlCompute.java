@@ -91,6 +91,10 @@ public final class GlCompute {
     static void dispatchCompute(int numGroupsX, int numGroupsY, int numGroupsZ) {
         if (numGroupsX < 0 || numGroupsY < 0 || numGroupsZ < 0) {
             error(GlDispatchSupport.GL_INVALID_VALUE);
+            return;
+        }
+        if (numGroupsX > 0 && numGroupsY > 0 && numGroupsZ > 0) {
+            GlMetalBackend.dispatchCompute(numGroupsX, numGroupsY, numGroupsZ);
         }
     }
 
