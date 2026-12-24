@@ -466,6 +466,13 @@
     {
       "source_owner": "org/lwjgl/opengl/GL*",
       "name": "glTexImage2D",
+      "descriptor": "(IIIIIIIILjava/nio/FloatBuffer;)V",
+      "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
+      "target_name": "glTexImage2D"
+    },
+    {
+      "source_owner": "org/lwjgl/opengl/GL*",
+      "name": "glTexImage2D",
       "descriptor": "(IIIIIIIIJ)V",
       "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
       "target_name": "glTexImage2D"
@@ -481,6 +488,13 @@
       "source_owner": "org/lwjgl/opengl/GL*",
       "name": "glTexSubImage2D",
       "descriptor": "(IIIIIIIILjava/nio/IntBuffer;)V",
+      "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
+      "target_name": "glTexSubImage2D"
+    },
+    {
+      "source_owner": "org/lwjgl/opengl/GL*",
+      "name": "glTexSubImage2D",
+      "descriptor": "(IIIIIIIILjava/nio/FloatBuffer;)V",
       "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
       "target_name": "glTexSubImage2D"
     },
@@ -509,6 +523,13 @@
       "source_owner": "org/lwjgl/opengl/GL*",
       "name": "glTexSubImage3D",
       "descriptor": "(IIIIIIIIIILjava/nio/ByteBuffer;)V",
+      "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
+      "target_name": "glTexSubImage3D"
+    },
+    {
+      "source_owner": "org/lwjgl/opengl/GL*",
+      "name": "glTexSubImage3D",
+      "descriptor": "(IIIIIIIIII[I)V",
       "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
       "target_name": "glTexSubImage3D"
     },
@@ -794,6 +815,13 @@
     },
     {
       "source_owner": "org/lwjgl/opengl/GL*",
+      "name": "glGetBufferSubData",
+      "descriptor": "(IJLjava/nio/ByteBuffer;)V",
+      "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
+      "target_name": "glGetBufferSubData"
+    },
+    {
+      "source_owner": "org/lwjgl/opengl/GL*",
       "name": "glCopyBufferSubData",
       "descriptor": "(IIJJJ)V",
       "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
@@ -1011,6 +1039,20 @@
     },
     {
       "source_owner": "org/lwjgl/opengl/GL*",
+      "name": "glUniform2i",
+      "descriptor": "(III)V",
+      "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
+      "target_name": "glUniform2i"
+    },
+    {
+      "source_owner": "org/lwjgl/opengl/GL*",
+      "name": "glUniform3i",
+      "descriptor": "(IIII)V",
+      "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
+      "target_name": "glUniform3i"
+    },
+    {
+      "source_owner": "org/lwjgl/opengl/GL*",
       "name": "glUniform1f",
       "descriptor": "(IF)V",
       "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
@@ -1076,6 +1118,13 @@
       "source_owner": "org/lwjgl/opengl/GL*",
       "name": "glUniformMatrix3fv",
       "descriptor": "(IZLjava/nio/FloatBuffer;)V",
+      "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
+      "target_name": "glUniformMatrix3fv"
+    },
+    {
+      "source_owner": "org/lwjgl/opengl/GL*",
+      "name": "glUniformMatrix3fv",
+      "descriptor": "(IZ[F)V",
       "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
       "target_name": "glUniformMatrix3fv"
     },
@@ -1330,6 +1379,34 @@
       "descriptor": "(IIIJJ)V",
       "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
       "target_name": "glBindBufferRange"
+    },
+    {
+      "source_owner": "org/lwjgl/opengl/GL*",
+      "name": "glTransformFeedbackVaryings",
+      "descriptor": "(I[Ljava/lang/CharSequence;I)V",
+      "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
+      "target_name": "glTransformFeedbackVaryings"
+    },
+    {
+      "source_owner": "org/lwjgl/opengl/GL*",
+      "name": "glBeginTransformFeedback",
+      "descriptor": "(I)V",
+      "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
+      "target_name": "glBeginTransformFeedback"
+    },
+    {
+      "source_owner": "org/lwjgl/opengl/GL*",
+      "name": "glEndTransformFeedback",
+      "descriptor": "()V",
+      "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
+      "target_name": "glEndTransformFeedback"
+    },
+    {
+      "source_owner": "org/lwjgl/opengl/GL*",
+      "name": "glTexBuffer",
+      "descriptor": "(III)V",
+      "target_owner": "com/metalmc/integration/opengl/GlCallsiteDispatch",
+      "target_name": "glTexBuffer"
     },
     {
       "source_owner": "org/lwjgl/opengl/GL*",

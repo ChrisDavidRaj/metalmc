@@ -333,6 +333,9 @@ public final class GlCallsiteDispatch {
     public static void glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, IntBuffer pixels) {
     }
 
+    public static void glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, FloatBuffer pixels) {
+    }
+
     public static void glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, long pixels) {
     }
 
@@ -340,6 +343,9 @@ public final class GlCallsiteDispatch {
     }
 
     public static void glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type, IntBuffer pixels) {
+    }
+
+    public static void glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type, FloatBuffer pixels) {
     }
 
     public static void glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type, long pixels) {
@@ -352,6 +358,9 @@ public final class GlCallsiteDispatch {
     }
 
     public static void glTexSubImage3D(int target, int level, int xoffset, int yoffset, int zoffset, int width, int height, int depth, int format, int type, ByteBuffer pixels) {
+    }
+
+    public static void glTexSubImage3D(int target, int level, int xoffset, int yoffset, int zoffset, int width, int height, int depth, int format, int type, int[] pixels) {
     }
 
     public static void glTexSubImage3D(int target, int level, int xoffset, int yoffset, int zoffset, int width, int height, int depth, int format, int type, long pixels) {
@@ -604,6 +613,24 @@ public final class GlCallsiteDispatch {
         }
     }
 
+    public static void glGetBufferSubData(int target, long offset, ByteBuffer data) {
+        if (data == null || !data.hasRemaining()) {
+            return;
+        }
+        ByteBuffer dst = data.duplicate();
+        Integer buffer = BOUND_BUFFERS.get(target);
+        ByteBuffer mapped = buffer == null ? null : MAPPED_BUFFERS.get(buffer);
+        if (mapped != null && offset >= 0 && offset < mapped.capacity()) {
+            int count = (int) Math.min(dst.remaining(), mapped.capacity() - offset);
+            ByteBuffer src = mapped.duplicate();
+            src.position((int) offset).limit((int) offset + count);
+            dst.put(src);
+        }
+        while (dst.hasRemaining()) {
+            dst.put((byte) 0);
+        }
+    }
+
     public static void glCopyBufferSubData(int readTarget, int writeTarget, long readOffset, long writeOffset, long size) {
     }
 
@@ -736,6 +763,12 @@ public final class GlCallsiteDispatch {
     public static void glUniform1i(int location, int v0) {
     }
 
+    public static void glUniform2i(int location, int v0, int v1) {
+    }
+
+    public static void glUniform3i(int location, int v0, int v1, int v2) {
+    }
+
     public static void glUniform1f(int location, float v0) {
     }
 
@@ -764,6 +797,9 @@ public final class GlCallsiteDispatch {
     }
 
     public static void glUniformMatrix3fv(int location, boolean transpose, FloatBuffer value) {
+    }
+
+    public static void glUniformMatrix3fv(int location, boolean transpose, float[] value) {
     }
 
     public static void glUniformMatrix4fv(int location, boolean transpose, FloatBuffer value) {
@@ -900,7 +936,19 @@ public final class GlCallsiteDispatch {
     public static void glBindBufferRange(int target, int index, int buffer, long offset, long size) {
     }
 
-    // ---- GL31 / GL32 / GL33 / GL42 / GL43 instancing, barriers, sync ----
+    public static void glTransformFeedbackVaryings(int program, CharSequence[] varyings, int bufferMode) {
+    }
+
+    public static void glBeginTransformFeedback(int primitiveMode) {
+    }
+
+    public static void glEndTransformFeedback() {
+    }
+
+    // ---- GL31 / GL32 / GL33 / GL42 / GL43 instancing, tex buffers, barriers, sync ----
+
+    public static void glTexBuffer(int target, int internalformat, int buffer) {
+    }
 
     public static void glDrawArraysInstanced(int mode, int first, int count, int primcount) {
     }
