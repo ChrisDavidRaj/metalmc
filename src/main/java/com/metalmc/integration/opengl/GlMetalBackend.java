@@ -134,6 +134,8 @@ public final class GlMetalBackend {
     private static int diagDrawLogs = 0;
     private static int diagDrawFailLogs = 0;
     private static int diagSkipLogs = 0;
+    private static volatile boolean diagTexBufLogged = false;
+    private static volatile boolean diagTfLogged = false;
 
     private GlMetalBackend() {}
 
@@ -491,6 +493,11 @@ public final class GlMetalBackend {
         meta.slotType = 4;
         meta.tboBufferId = bufId;
         meta.tboComps = componentsForInternalFormat(internalFormat);
+        if (!diagTexBufLogged) {
+            diagTexBufLogged = true;
+            MetalMCMod.LOGGER.info("[MetalMC-GL] First texBuffer(tex={}, fmt=0x{}, buf={}, comps={})",
+                texId, Integer.toHexString(internalFormat), bufId, meta.tboComps);
+        }
     }
 
     public static void texImage2D(int target, int level, int internalFmt, int w, int h, int glFmt, int glType, long pixelsPtr) {
@@ -889,6 +896,10 @@ public final class GlMetalBackend {
         synchronized (STATE_LOCK) {
             tfActive = true;
             tfPrimitiveMode = primitiveMode;
+        }
+        if (!diagTfLogged) {
+            diagTfLogged = true;
+            MetalMCMod.LOGGER.info("[MetalMC-GL] First beginTransformFeedback(mode=0x{})", Integer.toHexString(primitiveMode));
         }
     }
 

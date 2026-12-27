@@ -138,7 +138,7 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
             case 0x8824 -> 8;     // GL_MAX_DRAW_BUFFERS
             case 0x821B -> 4;     // GL_MAJOR_VERSION
             case 0x821C -> 1;     // GL_MINOR_VERSION
-            case 0x821D -> 0;     // GL_NUM_EXTENSIONS
+            case 0x821D -> extensionCount(); // GL_NUM_EXTENSIONS
             case 0x821E -> 0;     // GL_CONTEXT_FLAGS
             case 0x9126 -> 1;     // GL_CONTEXT_PROFILE_MASK (CORE_PROFILE_BIT)
             case 0x8073 -> 2048;  // GL_MAX_3D_TEXTURE_SIZE
@@ -223,12 +223,15 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
             case 0x1F01 -> "Apple Metal (MetalMC)";                     // GL_RENDERER
             case 0x1F02 -> "4.1 Metal - MetalMC 1.0.0";                 // GL_VERSION
             case 0x8B8C -> "4.10";                                      // GL_SHADING_LANGUAGE_VERSION
-            case 0x1F03 -> "";                                          // GL_EXTENSIONS
+            case 0x1F03 -> extensionsString();                          // GL_EXTENSIONS
             default -> "";
         };
     }
 
     public static String glGetStringi(int name, int index) {
+        if (name == 0x1F03) { // GL_EXTENSIONS
+            return extensionAt(index);
+        }
         return "";
     }
 

@@ -66,6 +66,10 @@ public final class GlProgramRuntime {
     private GlProgramRuntime() {
     }
 
+    private static volatile boolean loggedCreateShader = false;
+    private static volatile boolean loggedCompileShader = false;
+    private static volatile boolean loggedLinkProgram = false;
+
     public static int createShader(int type) {
         if (!isValidShaderType(type)) {
             GlDispatchSupport.recordError(GlDispatchSupport.GL_INVALID_ENUM);
@@ -73,6 +77,11 @@ public final class GlProgramRuntime {
         }
         int id = NEXT_SHADER_ID.getAndIncrement();
         SHADERS.put(id, new ShaderState(id, type));
+        if (!loggedCreateShader) {
+            loggedCreateShader = true;
+            MetalMCMod.LOGGER.info("[MetalMC-GL] First createShader(type=0x{}) -> id={} (metalReady={})",
+                Integer.toHexString(type), id, MRenderSystem.isInitialized());
+        }
         return id;
     }
 
@@ -155,6 +164,11 @@ public final class GlProgramRuntime {
             GlslPreprocessor.Result prep = GlslPreprocessor.preprocess(state.source, Collections.emptyMap());
             state.compiled = true;
             state.infoLog = prep.diagnostics().isEmpty() ? "" : String.join("\n", prep.diagnostics());
+            if (!loggedCompileShader) {
+                loggedCompileShader = true;
+                MetalMCMod.LOGGER.info("[MetalMC-GL] First compileShader(id={}, type=0x{}, len={}, diags={})",
+                    shader, Integer.toHexString(state.type), state.source.length(), prep.diagnostics().size());
+            }
         }
     }
 
@@ -354,6 +368,10 @@ public final class GlProgramRuntime {
                 prog.linked = true;
                 prog.validated = true;
                 prog.infoLog = "";
+                if (!loggedLinkProgram) {
+                    loggedLinkProgram = true;
+                    MetalMCMod.LOGGER.info("[MetalMC-GL] First linkProgram(prog={}) deferred (Metal not yet initialized)", prog.id);
+                }
             }
         }
     }
