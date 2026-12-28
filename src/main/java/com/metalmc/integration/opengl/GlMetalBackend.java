@@ -175,6 +175,12 @@ public final class GlMetalBackend {
         return MRenderSystem.ctx();
     }
 
+    public static int activeVao() {
+        synchronized (STATE_LOCK) {
+            return activeVao;
+        }
+    }
+
     private static VaoState currentVao() {
         return VAOS.computeIfAbsent(activeVao, k -> new VaoState());
     }
@@ -1471,7 +1477,20 @@ public final class GlMetalBackend {
         if (progId <= 0) {
             if (diagSkipLogs < 8) {
                 diagSkipLogs++;
-                MetalMCMod.LOGGER.warn("[MetalMC-GL] draw skipped: no active program (mode={} count={})", glMode, count);
+                com.metalmc.render.MPipeline bp = MRenderSystem.boundPipeline();
+                int vaoId;
+                boolean tfOn;
+                boolean rdOn;
+                synchronized (STATE_LOCK) {
+                    vaoId = activeVao;
+                    tfOn = tfActive;
+                    rdOn = rasterizerDiscard;
+                }
+                MetalMCMod.LOGGER.warn(
+                    "[MetalMC-GL] draw skipped: no active program (mode={} count={} inst={} idxType={} ibo={} vao={} fbo={} tf={} discard={} lastProg={} boundPipeline={})",
+                    glMode, count, instanceCount, indexType, indexBufId, vaoId, fboId, tfOn, rdOn,
+                    GlProgramRuntime.lastNonZeroProgram(), bp != null ? bp.name() : "null"
+                );
             }
             return false;
         }

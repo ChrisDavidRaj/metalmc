@@ -1,0 +1,961 @@
+[21:04:07] [main/INFO]: ModLauncher running: args [--username, chris8427, --version, Forge 1.20.1 Metal, --gameDir, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal, --assetsDir, /Users/Chris David/Library/Application Support/minecraft/assets, --assetIndex, 5, --uuid, a24b387d-5d47-11eb-9b92-d45d64bce613, --accessToken, ❄❄❄❄❄❄❄❄, --clientId, null, --xuid, null, --userType, mojang, --versionType, modified, --width, 925, --height, 530, --launchTarget, forgeclient, --fml.forgeVersion, 47.4.28, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, -Dorg.lwjgl.vulkan.libname="/Users/Chris, David/Library/Application, Support/minecraft/versions/vulkan-BOD/moltenvk/libMoltenVK.dylib"]
+[21:04:07] [main/INFO]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.15 by Microsoft; OS Mac OS X arch x86_64 version 12.7.6
+[21:04:08] [main/INFO]: Loading ImmediateWindowProvider fmlearlywindow
+[21:04:08] [main/INFO]: Trying GL version 4.6
+[21:04:08] [main/INFO]: Trying GL version 4.5
+[21:04:08] [main/INFO]: Trying GL version 4.4
+[21:04:08] [main/INFO]: Trying GL version 4.3
+[21:04:08] [main/INFO]: Trying GL version 4.2
+[21:04:08] [main/INFO]: Trying GL version 4.1
+[21:04:08] [main/INFO]: Requested GL version 4.1 got version 4.1
+[21:04:08] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar%2394!/ Service=ModLauncher Env=CLIENT
+[21:04:08] [pool-2-thread-1/INFO]: GL info: Intel(R) Iris(TM) Plus Graphics 640 GL version 4.1 INTEL-18.8.16, Intel Inc.
+[21:04:08] [main/INFO]: Found mod file c2259f38.jar of type MOD with provider com.metalmc.glredirect.EmbeddedModLocator@340b7ef6
+[21:04:08] [main/INFO]: Found mod file bookofdragons-1.4.2-1.20.1.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[21:04:08] [main/INFO]: Found mod file corpse-forge-1.20.1-1.0.23.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[21:04:08] [main/INFO]: Found mod file faunaengine-1.3-1.20.1-forge.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[21:04:08] [main/INFO]: Found mod file ferritecore-6.0.1-forge.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[21:04:08] [main/INFO]: Found mod file jei-1.20.1-forge-15.75.0.244.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[21:04:08] [main/INFO]: Found mod file mezz_config-1.20.1-forge-0.7.1.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[21:04:08] [main/INFO]: Found mod file tl_skin_cape_forge_1.20_1.20.1-1.32.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[21:04:08] [main/INFO]: Found mod file travelersbackpack-forge-1.20.1-9.1.61.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[21:04:08] [main/INFO]: Found mod file xaerominimap-forge-1.20.1-26.6.0.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[21:04:09] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/fmlcore/1.20.1-47.4.28/fmlcore-1.20.1-47.4.28.jar is missing mods.toml file
+[21:04:09] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/javafmllanguage/1.20.1-47.4.28/javafmllanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[21:04:09] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/lowcodelanguage/1.20.1-47.4.28/lowcodelanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[21:04:09] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/mclanguage/1.20.1-47.4.28/mclanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[21:04:09] [main/INFO]: Found mod file fmlcore-1.20.1-47.4.28.jar of type LIBRARY with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[21:04:09] [main/INFO]: Found mod file javafmllanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[21:04:09] [main/INFO]: Found mod file lowcodelanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[21:04:09] [main/INFO]: Found mod file mclanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[21:04:09] [main/INFO]: Found mod file client-1.20.1-20230612.114412-srg.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[21:04:09] [main/INFO]: Found mod file forge-1.20.1-47.4.28-universal.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[21:04:09] [main/INFO]: Found 1 dependencies adding them to mods collection
+[21:04:09] [main/INFO]: Found mod file xaerolib-forge-1.20.1-1.7.3.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.JarInJarDependencyLocator@d56aaa6
+[21:04:09] [main/INFO]: METALMC_GL_REDIRECT_SCAN classes=7743 candidates=31 typeCandidates=0 mixinExcluded=0 excluded=7 ({builtin=7}) incomplete=0 mappings=214 elapsedMs=95
+[21:04:11] [main/INFO]: Compatibility level set to JAVA_17
+[21:04:11] [main/INFO]: Successfully loaded Mixin Connector [org.tlauncher.MixinConnector]
+[21:04:11] [main/INFO]: Launching target 'forgeclient' with arguments [--version, Forge 1.20.1 Metal, --gameDir, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal, --assetsDir, /Users/Chris David/Library/Application Support/minecraft/assets, --uuid, a24b387d-5d47-11eb-9b92-d45d64bce613, --username, chris8427, --assetIndex, 5, --accessToken, ❄❄❄❄❄❄❄❄, --clientId, null, --xuid, null, --userType, mojang, --versionType, modified, --width, 925, --height, 530, -Dorg.lwjgl.vulkan.libname="/Users/Chris, David/Library/Application, Support/minecraft/versions/vulkan-BOD/moltenvk/libMoltenVK.dylib"]
+[21:04:11] [main/WARN]: Error loading class: dev/ryanhcode/sable/sublevel/entity_collision/SubLevelEntityCollision (java.lang.ClassNotFoundException: dev.ryanhcode.sable.sublevel.entity_collision.SubLevelEntityCollision)
+[21:04:17] [Datafixer Bootstrap/INFO]: 188 Datafixer optimizations took 356 milliseconds
+[21:04:20] [Render thread/WARN]: Assets URL 'union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar%23173!/assets/.mcassetsroot' uses unexpected schema
+[21:04:20] [Render thread/WARN]: Assets URL 'union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar%23173!/data/.mcassetsroot' uses unexpected schema
+[21:04:20] [Render thread/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[21:04:21] [Render thread/ERROR]: Failed to verify authentication
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:56) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:147) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.<init>(YggdrasilUserApiService.java:63) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService.createUserApiService(YggdrasilAuthenticationService.java:124) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at net.minecraft.client.Minecraft.m_193585_(Minecraft.java:649) ~[client-1.20.1-20230612.114412-srg.jar%23173!/:?]
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:413) ~[client-1.20.1-20230612.114412-srg.jar%23173!/:?]
+	at net.minecraft.client.main.Main.main(Main.java:182) ~[Forge%201.20.1%20Metal.jar:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:111) ~[fmlloader-1.20.1-47.4.28.jar:?]
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:99) ~[fmlloader-1.20.1-47.4.28.jar:?]
+	at net.minecraftforge.fml.loading.targets.CommonClientLaunchHandler.lambda$makeService$0(CommonClientLaunchHandler.java:25) ~[fmlloader-1.20.1-47.4.28.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?]
+Caused by: com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 401
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:85) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:48) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:122) ~[authlib-4.0.43.1.jar%23106!/:?]
+	... 20 more
+[21:04:21] [Render thread/INFO]: Setting user: chris8427
+[21:04:21] [Render thread/INFO]: Backend library: Apple Metal (MetalMC 1.0.0)
+[21:04:22] [Render thread/INFO]: [MetalMC] Hardware profile: INTEL_IGPU (gpu='Intel(R) Iris(TM) Plus Graphics 640', renderScale=1.0, fsr=true, pacing=true, renaming=true, chunkBudget=6)
+[21:04:22] [Render thread/INFO]: [MetalMC] Apple Metal context initialized (fb=1850x1060, drawable=1850x1060, renderScale=1.0).
+[21:04:22] [modloading-worker-0/INFO]: Forge mod loading, version 47.4.28, for MC 1.20.1 with MCP 20230612.114412
+[21:04:22] [modloading-worker-0/INFO]: MinecraftForge v47.4.28 Initialized
+[21:04:22] [modloading-worker-0/INFO]: Registering common data for channel xaerolib:main!
+[21:04:22] [modloading-worker-0/INFO]: Registering client data for channel xaerolib:main!
+[21:04:22] [modloading-worker-0/INFO]: No Optifine!
+[21:04:22] [modloading-worker-0/INFO]: Xaero's Minimap: No Vivecraft!
+[21:04:22] [modloading-worker-0/INFO]: Loading primary common config for channel xaerolib:main!
+[21:04:22] [modloading-worker-0/INFO]: Loading server config profiles for channel xaerolib:main!
+[21:04:22] [modloading-worker-0/INFO]: Loading primary client config for channel xaerolib:main!
+[21:04:22] [modloading-worker-0/INFO]: Loading client config profiles for channel xaerolib:main!
+[21:04:22] [modloading-worker-0/INFO]: Registering common data for channel xaerominimap:main!
+[21:04:23] [modloading-worker-0/INFO]: [MetalMC] macOS detected — Apple Metal backend armed for Vanilla 1.20.1.
+[21:04:23] [modloading-worker-0/INFO]: Registering client data for channel xaerominimap:main!
+[21:04:23] [modloading-worker-0/INFO]: Loading primary common config for channel xaerominimap:main!
+[21:04:23] [modloading-worker-0/INFO]: Loading server config profiles for channel xaerominimap:main!
+[21:04:23] [modloading-worker-0/INFO]: Loading primary client config for channel xaerominimap:main!
+[21:04:23] [modloading-worker-0/INFO]: Loading client config profiles for channel xaerominimap:main!
+[21:04:23] [modloading-worker-0/INFO]: Sending ConfigManager...
+[21:04:23] [modloading-worker-0/INFO]: Sending ConfigManager took 3.081 milliseconds
+[21:04:25] [Render thread/INFO]: Reloading ResourceManager: vanilla, mod_resources, bookofdragons_genetics_core
+[21:04:25] [Render thread/ERROR]: Invalid path in pack: bookofdragons:font/CREDITS.txt, ignoring
+[21:04:25] [Worker-Main-2/INFO]: Found unifont_all_no_pua-15.0.06.hex, loading
+[21:04:25] [Worker-Main-1/INFO]: Loading XaeroLib common 1/2!
+[21:04:25] [Forge Version Check/INFO]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[21:04:26] [Forge Version Check/INFO]: [forge] Found status: OUTDATED Current: 47.4.28 Target: 47.4.32
+[21:04:26] [Forge Version Check/INFO]: [corpse] Starting version check at https://update.maxhenkel.de/forge/corpse
+[21:04:27] [Forge Version Check/INFO]: [corpse] Found status: AHEAD Current: 1.20.1-1.0.23 Target: null
+[21:04:29] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:water for Water (Fluid Amount Required: 1000) with the ID 0
+[21:04:29] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:lava for Lava (Fluid Amount Required: 1000) with the ID 1
+[21:04:29] [Render thread/INFO]: Registered the FluidEffect with Unique ID of travelersbackpack:potion for Uncraftable Potion (Fluid Amount Required: 250) with the ID 2
+[21:04:29] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:milk for Milk (Fluid Amount Required: 1000) with the ID 3
+[21:04:29] [Worker-Main-2/INFO]: Loading Xaero's Minimap - Stage 1/2
+[21:04:29] [Worker-Main-1/INFO]: Loading XaeroLib client 1/2!
+[21:04:30] [Worker-Main-1/WARN]: io exception while checking patreon: Read timed out
+[21:04:30] [Render thread/INFO]: Loading Xaero's Minimap - Stage 2/2
+[21:04:31] [Render thread/WARN]: io exception while checking versions: Read timed out
+[21:04:31] [Render thread/INFO]: Registered player tracker system: minimap_synced
+[21:04:31] [Render thread/WARN]: Mod 'xaerominimap' took 1.243 s to run a deferred task.
+[21:04:31] [Render thread/INFO]: Loading XaeroLib common 2/2!
+[21:04:31] [Render thread/INFO]: Loading XaeroLib client 2/2!
+[21:04:34] [Render thread/WARN]: Missing sound for event: minecraft:item.goat_horn.play
+[21:04:34] [Render thread/WARN]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[21:04:34] [Render thread/INFO]: OpenAL initialized on device CoreAudio Default
+[21:04:34] [Render thread/INFO]: Sound engine started
+[21:04:34] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[21:04:34] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[21:04:34] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[21:04:34] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[21:04:34] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[21:04:34] [Render thread/INFO]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[21:04:34] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[21:04:34] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[21:04:34] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[21:04:34] [Render thread/INFO]: [MetalMC-GL] First createShader(type=0x8b31) -> id=1 (metalReady=true)
+[21:04:34] [Render thread/INFO]: [MetalMC-GL] First compileShader(id=1, type=0x8b31, len=2041, diags=0)
+[21:04:34] [Render thread/ERROR]: [MetalMC-GL] Program 1 MSL compile failed: program_source:86:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float v) { o[p++] = v; }
+                                                ^
+program_source:87:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float2 v) { o[p++] = v.x; o[p++] = v.y; }
+                                                ^
+program_source:88:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float3 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; }
+                                                ^
+program_source:89:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float4 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; o[p++] = v.w; }
+                                                ^
+program_source:90:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int v) { o[p++] = as_type<float>(v); }
+                                                ^
+program_source:91:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+                                                ^
+program_source:92:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+                                                ^
+program_source:93:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+                                                ^
+program_source:94:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint v) { o[p++] = as_type<float>(v); }
+                                                ^
+program_source:95:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+                                                ^
+program_source:96:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+                                                ^
+program_source:97:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+                                                ^
+program_source:98:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float2x2 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); }
+                                                ^
+program_source:99:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float3x3 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); }
+                                                ^
+program_source:100:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float4x4 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); gl_tf_w(o, p, m[3]); }
+                                                ^
+program_source:135:19: warning: writable resources in non-void vertex function
+vertex GlVaryings vs_main(
+                  ^
+program_source:140:19: note: writable buffer defined here
+    device float* _gl_tf_out_0 [[buffer(28)]],
+                  ^
+program_source:146:10: warning: unused variable '_gl_logical_vid'
+    uint _gl_logical_vid = (_gl_tf_meta.useOrigVid != 0u) ? _gl_tf_orig_vids[_gl_vid] : _gl_vid;
+         ^
+
+--- MSL (len=12661) ---
+#include <metal_stdlib>
+using namespace metal;
+
+struct GlTfMeta {
+    uint outOffsetFloats[4];
+    uint maxVerts[4];
+    uint strideFloats[4];
+    uint baseVertex;
+    uint bufCount;
+    uint _pad0;
+    uint useOrigVid;
+};
+
+static inline float gl_mod(float x, float y) { return x - y * floor(x / y); }
+static inline float2 gl_mod(float2 x, float2 y) { return x - y * floor(x / y); }
+static inline float2 gl_mod(float2 x, float y) { return x - y * floor(x / y); }
+static inline float3 gl_mod(float3 x, float3 y) { return x - y * floor(x / y); }
+static inline float3 gl_mod(float3 x, float y) { return x - y * floor(x / y); }
+static inline float4 gl_mod(float4 x, float4 y) { return x - y * floor(x / y); }
+static inline float4 gl_mod(float4 x, float y) { return x - y * floor(x / y); }
+static inline float2x2 gl_mat2_diag(float d) { return float2x2(float2(d,0), float2(0,d)); }
+static inline float3x3 gl_mat3_diag(float d) { return float3x3(float3(d,0,0), float3(0,d,0), float3(0,0,d)); }
+static inline float4x4 gl_mat4_diag(float d) { return float4x4(float4(d,0,0,0), float4(0,d,0,0), float4(0,0,d,0), float4(0,0,0,d)); }
+static inline float3x3 gl_mat3_from_mat4(float4x4 m) { return float3x3(m[0].xyz, m[1].xyz, m[2].xyz); }
+static inline float4x4 gl_mat4_from_mat3(float3x3 m) { return float4x4(float4(m[0],0), float4(m[1],0), float4(m[2],0), float4(0,0,0,1)); }
+static inline float2x2 gl_inverse(float2x2 m) { float d = m[0][0]*m[1][1] - m[1][0]*m[0][1]; float inv = (d != 0.0f) ? (1.0f/d) : 0.0f; return float2x2(float2(m[1][1]*inv, -m[0][1]*inv), float2(-m[1][0]*inv, m[0][0]*inv)); }
+static inline float3x3 gl_inverse(float3x3 m) {
+    float3 c0 = cross(m[1], m[2]); float3 c1 = cross(m[2], m[0]); float3 c2 = cross(m[0], m[1]);
+    float d = dot(m[0], c0); float inv = (d != 0.0f) ? (1.0f/d) : 0.0f;
+    return transpose(float3x3(c0 * inv, c1 * inv, c2 * inv));
+}
+static inline float4x4 gl_inverse(float4x4 m) {
+    float c00 = m[2][2]*m[3][3] - m[3][2]*m[2][3]; float c02 = m[1][2]*m[3][3] - m[3][2]*m[1][3]; float c03 = m[1][2]*m[2][3] - m[2][2]*m[1][3];
+    float c04 = m[2][1]*m[3][3] - m[3][1]*m[2][3]; float c06 = m[1][1]*m[3][3] - m[3][1]*m[1][3]; float c07 = m[1][1]*m[2][3] - m[2][1]*m[1][3];
+    float c08 = m[2][1]*m[3][2] - m[3][1]*m[2][2]; float c10 = m[1][1]*m[3][2] - m[3][1]*m[1][2]; float c11 = m[1][1]*m[2][2] - m[2][1]*m[1][2];
+    float c12 = m[2][0]*m[3][3] - m[3][0]*m[2][3]; float c14 = m[1][0]*m[3][3] - m[3][0]*m[1][3]; float c15 = m[1][0]*m[2][3] - m[2][0]*m[1][3];
+    float c16 = m[2][0]*m[3][2] - m[3][0]*m[2][2]; float c18 = m[1][0]*m[3][2] - m[3][0]*m[1][2]; float c19 = m[1][0]*m[2][2] - m[2][0]*m[1][2];
+    float c20 = m[2][0]*m[3][1] - m[3][0]*m[2][1]; float c22 = m[1][0]*m[3][1] - m[3][0]*m[1][1]; float c23 = m[1][0]*m[2][1] - m[2][0]*m[1][1];
+    float4 f0(c00, c00, c02, c03); float4 f1(c04, c04, c06, c07); float4 f2(c08, c08, c10, c11);
+    float4 f3(c12, c12, c14, c15); float4 f4(c16, c16, c18, c19); float4 f5(c20, c20, c22, c23);
+    float4 v0(m[1][0], m[0][0], m[0][0], m[0][0]); float4 v1(m[1][1], m[0][1], m[0][1], m[0][1]);
+    float4 v2(m[1][2], m[0][2], m[0][2], m[0][2]); float4 v3(m[1][3], m[0][3], m[0][3], m[0][3]);
+    float4 sA(1,-1,1,-1); float4 sB(-1,1,-1,1);
+    float4 i0 = (v1*f0 - v2*f1 + v3*f2)*sA; float4 i1 = (v0*f0 - v2*f3 + v3*f4)*sB;
+    float4 i2 = (v0*f1 - v1*f3 + v3*f5)*sA; float4 i3 = (v0*f2 - v1*f4 + v2*f5)*sB;
+    float4x4 inv(i0, i1, i2, i3);
+    float det = dot(m[0], float4(inv[0][0], inv[1][0], inv[2][0], inv[3][0]));
+    return (det != 0.0f) ? (inv * (1.0f / det)) : gl_mat4_diag(1.0f);
+}
+static inline float4 gl_tbo_fetch_f4(device const float* b, int idx, int comps) {
+    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;
+    return float4(b[o], c>1 ? b[o+1] : 0.0f, c>2 ? b[o+2] : 0.0f, c>3 ? b[o+3] : 1.0f);
+}
+static inline int4 gl_tbo_fetch_i4(device const int* b, int idx, int comps) {
+    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;
+    return int4(b[o], c>1 ? b[o+1] : 0, c>2 ? b[o+2] : 0, c>3 ? b[o+3] : 1);
+}
+static inline uint4 gl_tbo_fetch_u4(device const uint* b, int idx, int comps) {
+    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;
+    return uint4(b[o], c>1 ? b[o+1] : 0u, c>2 ? b[o+2] : 0u, c>3 ? b[o+3] : 1u);
+}
+static inline float4 gl_tex(texture2d<float> t, sampler s, float2 uv) { return t.sample(s, uv); }
+static inline float4 gl_tex(texture2d<float> t, sampler s, float2 uv, float b) { return t.sample(s, uv, bias(b)); }
+static inline float4 gl_tex(texture2d_array<float> t, sampler s, float3 uv) { return t.sample(s, uv.xy, uint(max(int(round(uv.z)), 0))); }
+static inline float4 gl_tex(texture3d<float> t, sampler s, float3 uv) { return t.sample(s, uv); }
+static inline float4 gl_tex(texturecube<float> t, sampler s, float3 uv) { return t.sample(s, uv); }
+static inline float4 gl_tex_lod(texture2d<float> t, sampler s, float2 uv, float l) { return t.sample(s, uv, level(l)); }
+static inline float4 gl_tex_lod(texture2d_array<float> t, sampler s, float3 uv, float l) { return t.sample(s, uv.xy, uint(max(int(round(uv.z)), 0)), level(l)); }
+static inline float4 gl_tex_lod(texture3d<float> t, sampler s, float3 uv, float l) { return t.sample(s, uv, level(l)); }
+static inline float4 gl_tex_lod(texturecube<float> t, sampler s, float3 uv, float l) { return t.sample(s, uv, level(l)); }
+static inline float4 gl_tex_fetch(texture2d<float> t, int2 c, int l) { return t.read(uint2(max(c, int2(0))), uint(max(l, 0))); }
+static inline int4 gl_tex_fetch(texture2d<int> t, int2 c, int l) { return t.read(uint2(max(c, int2(0))), uint(max(l, 0))); }
+static inline uint4 gl_tex_fetch(texture2d<uint> t, int2 c, int l) { return t.read(uint2(max(c, int2(0))), uint(max(l, 0))); }
+static inline float4 gl_tex_fetch(texture2d_array<float> t, int3 c, int l) { return t.read(uint2(max(c.xy, int2(0))), uint(max(c.z, 0)), uint(max(l, 0))); }
+static inline int4 gl_tex_fetch(texture2d_array<int> t, int3 c, int l) { return t.read(uint2(max(c.xy, int2(0))), uint(max(c.z, 0)), uint(max(l, 0))); }
+static inline uint4 gl_tex_fetch(texture2d_array<uint> t, int3 c, int l) { return t.read(uint2(max(c.xy, int2(0))), uint(max(c.z, 0)), uint(max(l, 0))); }
+static inline float4 gl_tex_fetch(texture3d<float> t, int3 c, int l) { return t.read(uint3(max(c, int3(0))), uint(max(l, 0))); }
+static inline int4 gl_tex_fetch(texture3d<int> t, int3 c, int l) { return t.read(uint3(max(c, int3(0))), uint(max(l, 0))); }
+static inline uint4 gl_tex_fetch(texture3d<uint> t, int3 c, int l) { return t.read(uint3(max(c, int3(0))), uint(max(l, 0))); }
+static inline int2 gl_tex_size(texture2d<float> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline int2 gl_tex_size(texture2d<int> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline int2 gl_tex_size(texture2d<uint> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline int3 gl_tex_size(texture2d_array<float> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_array_size()); }
+static inline int3 gl_tex_size(texture3d<float> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_depth(l)); }
+static inline int2 gl_tex_size(texturecube<float> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline void gl_tf_w(device float* o, uint& p, float v) { o[p++] = v; }
+static inline void gl_tf_w(device float* o, uint& p, float2 v) { o[p++] = v.x; o[p++] = v.y; }
+static inline void gl_tf_w(device float* o, uint& p, float3 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; }
+static inline void gl_tf_w(device float* o, uint& p, float4 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; o[p++] = v.w; }
+static inline void gl_tf_w(device float* o, uint& p, int v) { o[p++] = as_type<float>(v); }
+static inline void gl_tf_w(device float* o, uint& p, int2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+static inline void gl_tf_w(device float* o, uint& p, int3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+static inline void gl_tf_w(device float* o, uint& p, int4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+static inline void gl_tf_w(device float* o, uint& p, uint v) { o[p++] = as_type<float>(v); }
+static inline void gl_tf_w(device float* o, uint& p, uint2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+static inline void gl_tf_w(device float* o, uint& p, uint3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+static inline void gl_tf_w(device float* o, uint& p, uint4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+static inline void gl_tf_w(device float* o, uint& p, float2x2 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); }
+static inline void gl_tf_w(device float* o, uint& p, float3x3 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); }
+static inline void gl_tf_w(device float* o, uint& p, float4x4 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); gl_tf_w(o, p, m[3]); }
+
+struct GlUniforms {
+    float4x4 RootPose;
+    float3x3 RootNormal;
+    float4 VertexColor;
+    int2 LightUV;
+    int2 OverlayUV;
+    int3 EntityInfo;
+    int _gl_tbo_comps[12];
+};
+
+struct GlVertIn {
+    float3 Position [[attribute(0)]];
+    float2 UV0 [[attribute(1)]];
+    float3 Normal [[attribute(2)]];
+    uint2 Bone [[attribute(3)]];
+    float3 FaceNormal [[attribute(4)]];
+    float4 Tangent [[attribute(5)]];
+    float2 MidTex [[attribute(6)]];
+};
+
+struct GlVaryings {
+    float4 _gl_pos [[position]];
+    float3 outPosition [[user(locn0)]];
+    float4 outColor [[user(locn1)]];
+    float2 outUV0 [[user(locn2)]];
+    int2 outUV1 [[user(locn3), flat]];
+    int2 outUV2 [[user(locn4), flat]];
+    float3 outNormal [[user(locn5)]];
+    int3 outEntity [[user(locn6), flat]];
+    float2 outMidTex [[user(locn7)]];
+    float4 outTangent [[user(locn8)]];
+};
+
+vertex GlVaryings vs_main(
+    GlVertIn _gl_in [[stage_in]],
+    constant GlUniforms& _gl_u [[buffer(8)]],
+    texture2d<float> _t_Sampler3 [[texture(0)]],
+    sampler _s_Sampler3 [[sampler(0)]],
+    device float* _gl_tf_out_0 [[buffer(28)]],
+    constant GlTfMeta& _gl_tf_meta [[buffer(29)]],
+    device const uint* _gl_tf_orig_vids [[buffer(15)]],
+    uint _gl_vid [[vertex_id]],
+    uint _gl_iid [[instance_id]]
+) {
+    uint _gl_logical_vid = (_gl_tf_meta.useOrigVid != 0u) ? _gl_tf_orig_vids[_gl_vid] : _gl_vid;
+    GlVaryings _gl_out = {};
+    _gl_out._gl_pos = float4(0.0f, 0.0f, 0.0f, 1.0f);
+    int b=int(_gl_in.Bone.x);
+    float4x4 pose=float4x4(gl_tex_fetch(_t_Sampler3, int2(0, b), 0), gl_tex_fetch(_t_Sampler3, int2(1, b), 0), gl_tex_fetch(_t_Sampler3, int2(2, b), 0), gl_tex_fetch(_t_Sampler3, int2(3, b), 0));
+    float3x3 boneNormal=float3x3(gl_tex_fetch(_t_Sampler3, int2(4, b), 0).xyz, gl_tex_fetch(_t_Sampler3, int2(5, b), 0).xyz, gl_tex_fetch(_t_Sampler3, int2(6, b), 0).xyz);
+    _gl_out.outPosition=(_gl_u.RootPose*(pose*float4(_gl_in.Position, 1.0))).xyz;
+    float3 n=normalize(_gl_u.RootNormal*(boneNormal*_gl_in.FaceNormal));
+    _gl_out.outNormal=trunc(n*127.0) /127.0;
+    float3 t=normalize(_gl_u.RootNormal*(boneNormal*_gl_in.Tangent.xyz));
+    _gl_out.outTangent=float4(trunc(t*127.0), trunc(_gl_in.Tangent.w*127.0));
+    _gl_out.outColor=trunc(_gl_u.VertexColor*255.0) /255.0;
+    _gl_out.outUV0=_gl_in.UV0;
+    _gl_out.outUV1=_gl_u.OverlayUV;
+    _gl_out.outUV2=_gl_u.LightUV;
+    _gl_out.outEntity=_gl_u.EntityInfo;
+    _gl_out.outMidTex=_gl_in.MidTex;
+    _gl_out._gl_pos=float4(0.0, 0.0, 0.0, 1.0);
+    {
+        uint _gl_tf_idx = (_gl_vid >= _gl_tf_meta.baseVertex) ? (_gl_vid - _gl_tf_meta.baseVertex) : 0u;
+        if (_gl_tf_idx < _gl_tf_meta.maxVerts[0]) {
+            uint _gl_tf_p = _gl_tf_meta.outOffsetFloats[0] + _gl_tf_idx * _gl_tf_meta.strideFloats[0];
+            gl_tf_w(_gl_
+[21:04:34] [Render thread/ERROR]: [MetalMC-GL] Program 2 MSL compile failed: program_source:86:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float v) { o[p++] = v; }
+                                                ^
+program_source:87:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float2 v) { o[p++] = v.x; o[p++] = v.y; }
+                                                ^
+program_source:88:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float3 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; }
+                                                ^
+program_source:89:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float4 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; o[p++] = v.w; }
+                                                ^
+program_source:90:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int v) { o[p++] = as_type<float>(v); }
+                                                ^
+program_source:91:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+                                                ^
+program_source:92:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+                                                ^
+program_source:93:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+                                                ^
+program_source:94:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint v) { o[p++] = as_type<float>(v); }
+                                                ^
+program_source:95:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+                                                ^
+program_source:96:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+                                                ^
+program_source:97:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+                                                ^
+program_source:98:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float2x2 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); }
+                                                ^
+program_source:99:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float3x3 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); }
+                                                ^
+program_source:100:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float4x4 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); gl_tf_w(o, p, m[3]); }
+                                                ^
+program_source:136:5: error: use of undeclared identifier 'returnfloat4x4'
+    returnfloat4x4(gl_tex_fetch(_t_Sampler3, int2(0, row), 0), gl_tex_fetch(_t_Sampler3, int2(1, row), 0), gl_tex_fetch(_t_Sampler3, int2(2, row), 0), gl_tex_fetch(_t_Sampler3, int2(3, row), 0));
+    ^
+program_source:140:5: error: use of undeclared identifier 'returnfloat3x3'
+    returnfloat3x3(gl_tex_fetch(_t_Sampler3, int2(4, row), 0).xyz, gl_tex_fetch(_t_Sampler3, int2(5, row), 0).xyz, gl_tex_fetch(_t_Sampler3, int2(6, row), 0).xyz);
+    ^
+program_source:145:56: error: use of undeclared identifier '_t_Sampler3'
+    return(_gl_u.RootPose*(_vs_poseAt(int(c.w), _gl_u, _t_Sampler3, _s_Sampler3) *float4(c.xyz, 1.0))).xyz;
+                                                       ^
+program_source:145:69: error: use of undeclared identifier '_s_Sampler3'
+    return(_gl_u.RootPose*(_vs_poseAt(int(c.w), _gl_u, _t_Sampler3, _s_Sampler3) *float4(c.xyz, 1.0))).xyz;
+                                                                    ^
+program_source:154:5: error: use of undeclared identifier 'returna'
+    returna*(1.0-u) *(1.0-v) +b*u*(1.0-v) +c*u*v+d*(1.0-u) *v;
+    ^
+program_source:158:5: error: use of undeclared identifier 'returna'
+    returna*(1.0-u) *(1.0-v) +b*u*(1.0-v) +c*u*v+d*(1.0-u) *v;
+    ^
+program_source:180:5: error: use of undeclared identifier 'returnfloat4'
+    returnfloat4(t, w);
+    ^
+program_source:183:19: warning: writable resources in non-void vertex function
+vertex GlVaryings vs_main(
+                  ^
+program_source:192:19: note: writable buffer defined here
+    device float* _gl_tf_out_0 [[buffer(28)]],
+                  ^
+program_source:273:5: error: use of undeclared identifier 'elseif'
+    elseif(_gl_u.Range==2){
+    ^
+program_source:310:9: error: use of undeclared identifier 'position'
+        position=c0;
+        ^
+program_source:313:25: error: use of undeclared identifier 'position'
+    _gl_out.outPosition=position;
+                        ^
+
+--- MSL (len=20027) ---
+#include <metal_stdlib>
+using namespace metal;
+
+struct GlTfMeta {
+    uint outOffsetFloats[4];
+    uint maxVerts[4];
+    uint strideFloats[4];
+    uint baseVertex;
+    uint bufCount;
+    uint _pad0;
+    uint useOrigVid;
+};
+
+static inline float gl_mod(float x, float y) { return x - y * floor(x / y); }
+static inline float2 gl_mod(float2 x, float2 y) { return x - y * floor(x / y); }
+static inline float2 gl_mod(float2 x, float y) { return x - y * floor(x / y); }
+static inline float3 gl_mod(float3 x, float3 y) { return x - y * floor(x / y); }
+static inline float3 gl_mod(float3 x, float y) { return x - y * floor(x / y); }
+static inline float4 gl_mod(float4 x, float4 y) { return x - y * floor(x / y); }
+static inline float4 gl_mod(float4 x, float y) { return x - y * floor(x / y); }
+static inline float2x2 gl_mat2_diag(float d) { return float2x2(float2(d,0), float2(0,d)); }
+static inline float3x3 gl_mat3_diag(float d) { return float3x3(float3(d,0,0), float3(0,d,0), float3(0,0,d)); }
+static inline float4x4 gl_mat4_diag(float d) { return float4x4(float4(d,0,0,0), float4(0,d,0,0), float4(0,0,d,0), float4(0,0,0,d)); }
+static inline float3x3 gl_mat3_from_mat4(float4x4 m) { return float3x3(m[0].xyz, m[1].xyz, m[2].xyz); }
+static inline float4x4 gl_mat4_from_mat3(float3x3 m) { return float4x4(float4(m[0],0), float4(m[1],0), float4(m[2],0), float4(0,0,0,1)); }
+static inline float2x2 gl_inverse(float2x2 m) { float d = m[0][0]*m[1][1] - m[1][0]*m[0][1]; float inv = (d != 0.0f) ? (1.0f/d) : 0.0f; return float2x2(float2(m[1][1]*inv, -m[0][1]*inv), float2(-m[1][0]*inv, m[0][0]*inv)); }
+static inline float3x3 gl_inverse(float3x3 m) {
+    float3 c0 = cross(m[1], m[2]); float3 c1 = cross(m[2], m[0]); float3 c2 = cross(m[0], m[1]);
+    float d = dot(m[0], c0); float inv = (d != 0.0f) ? (1.0f/d) : 0.0f;
+    return transpose(float3x3(c0 * inv, c1 * inv, c2 * inv));
+}
+static inline float4x4 gl_inverse(float4x4 m) {
+    float c00 = m[2][2]*m[3][3] - m[3][2]*m[2][3]; float c02 = m[1][2]*m[3][3] - m[3][2]*m[1][3]; float c03 = m[1][2]*m[2][3] - m[2][2]*m[1][3];
+    float c04 = m[2][1]*m[3][3] - m[3][1]*m[2][3]; float c06 = m[1][1]*m[3][3] - m[3][1]*m[1][3]; float c07 = m[1][1]*m[2][3] - m[2][1]*m[1][3];
+    float c08 = m[2][1]*m[3][2] - m[3][1]*m[2][2]; float c10 = m[1][1]*m[3][2] - m[3][1]*m[1][2]; float c11 = m[1][1]*m[2][2] - m[2][1]*m[1][2];
+    float c12 = m[2][0]*m[3][3] - m[3][0]*m[2][3]; float c14 = m[1][0]*m[3][3] - m[3][0]*m[1][3]; float c15 = m[1][0]*m[2][3] - m[2][0]*m[1][3];
+    float c16 = m[2][0]*m[3][2] - m[3][0]*m[2][2]; float c18 = m[1][0]*m[3][2] - m[3][0]*m[1][2]; float c19 = m[1][0]*m[2][2] - m[2][0]*m[1][2];
+    float c20 = m[2][0]*m[3][1] - m[3][0]*m[2][1]; float c22 = m[1][0]*m[3][1] - m[3][0]*m[1][1]; float c23 = m[1][0]*m[2][1] - m[2][0]*m[1][1];
+    float4 f0(c00, c00, c02, c03); float4 f1(c04, c04, c06, c07); float4 f2(c08, c08, c10, c11);
+    float4 f3(c12, c12, c14, c15); float4 f4(c16, c16, c18, c19); float4 f5(c20, c20, c22, c23);
+    float4 v0(m[1][0], m[0][0], m[0][0], m[0][0]); float4 v1(m[1][1], m[0][1], m[0][1], m[0][1]);
+    float4 v2(m[1][2], m[0][2], m[0][2], m[0][2]); float4 v3(m[1][3], m[0][3], m[0][3], m[0][3]);
+    float4 sA(1,-1,1,-1); float4 sB(-1,1,-1,1);
+    float4 i0 = (v1*f0 - v2*f1 + v3*f2)*sA; float4 i1 = (v0*f0 - v2*f3 + v3*f4)*sB;
+    float4 i2 = (v0*f1 - v1*f3 + v3*f5)*sA; float4 i3 = (v0*f2 - v1*f4 + v2*f5)*sB;
+    float4x4 inv(i0, i1, i2, i3);
+    float det = dot(m[0], float4(inv[0][0], inv[1][0], inv[2][0], inv[3][0]));
+    return (det != 0.0f) ? (inv * (1.0f / det)) : gl_mat4_diag(1.0f);
+}
+static inline float4 gl_tbo_fetch_f4(device const float* b, int idx, int comps) {
+    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;
+    return float4(b[o], c>1 ? b[o+1] : 0.0f, c>2 ? b[o+2] : 0.0f, c>3 ? b[o+3] : 1.0f);
+}
+static inline int4 gl_tbo_fetch_i4(device const int* b, int idx, int comps) {
+    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;
+    return int4(b[o], c>1 ? b[o+1] : 0, c>2 ? b[o+2] : 0, c>3 ? b[o+3] : 1);
+}
+static inline uint4 gl_tbo_fetch_u4(device const uint* b, int idx, int comps) {
+    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;
+    return uint4(b[o], c>1 ? b[o+1] : 0u, c>2 ? b[o+2] : 0u, c>3 ? b[o+3] : 1u);
+}
+static inline float4 gl_tex(texture2d<float> t, sampler s, float2 uv) { return t.sample(s, uv); }
+static inline float4 gl_tex(texture2d<float> t, sampler s, float2 uv, float b) { return t.sample(s, uv, bias(b)); }
+static inline float4 gl_tex(texture2d_array<float> t, sampler s, float3 uv) { return t.sample(s, uv.xy, uint(max(int(round(uv.z)), 0))); }
+static inline float4 gl_tex(texture3d<float> t, sampler s, float3 uv) { return t.sample(s, uv); }
+static inline float4 gl_tex(texturecube<float> t, sampler s, float3 uv) { return t.sample(s, uv); }
+static inline float4 gl_tex_lod(texture2d<float> t, sampler s, float2 uv, float l) { return t.sample(s, uv, level(l)); }
+static inline float4 gl_tex_lod(texture2d_array<float> t, sampler s, float3 uv, float l) { return t.sample(s, uv.xy, uint(max(int(round(uv.z)), 0)), level(l)); }
+static inline float4 gl_tex_lod(texture3d<float> t, sampler s, float3 uv, float l) { return t.sample(s, uv, level(l)); }
+static inline float4 gl_tex_lod(texturecube<float> t, sampler s, float3 uv, float l) { return t.sample(s, uv, level(l)); }
+static inline float4 gl_tex_fetch(texture2d<float> t, int2 c, int l) { return t.read(uint2(max(c, int2(0))), uint(max(l, 0))); }
+static inline int4 gl_tex_fetch(texture2d<int> t, int2 c, int l) { return t.read(uint2(max(c, int2(0))), uint(max(l, 0))); }
+static inline uint4 gl_tex_fetch(texture2d<uint> t, int2 c, int l) { return t.read(uint2(max(c, int2(0))), uint(max(l, 0))); }
+static inline float4 gl_tex_fetch(texture2d_array<float> t, int3 c, int l) { return t.read(uint2(max(c.xy, int2(0))), uint(max(c.z, 0)), uint(max(l, 0))); }
+static inline int4 gl_tex_fetch(texture2d_array<int> t, int3 c, int l) { return t.read(uint2(max(c.xy, int2(0))), uint(max(c.z, 0)), uint(max(l, 0))); }
+static inline uint4 gl_tex_fetch(texture2d_array<uint> t, int3 c, int l) { return t.read(uint2(max(c.xy, int2(0))), uint(max(c.z, 0)), uint(max(l, 0))); }
+static inline float4 gl_tex_fetch(texture3d<float> t, int3 c, int l) { return t.read(uint3(max(c, int3(0))), uint(max(l, 0))); }
+static inline int4 gl_tex_fetch(texture3d<int> t, int3 c, int l) { return t.read(uint3(max(c, int3(0))), uint(max(l, 0))); }
+static inline uint4 gl_tex_fetch(texture3d<uint> t, int3 c, int l) { return t.read(uint3(max(c, int3(0))), uint(max(l, 0))); }
+static inline int2 gl_tex_size(texture2d<float> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline int2 gl_tex_size(texture2d<int> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline int2 gl_tex_size(texture2d<uint> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline int3 gl_tex_size(texture2d_array<float> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_array_size()); }
+static inline int3 gl_tex_size(texture3d<float> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_depth(l)); }
+static inline int2 gl_tex_size(texturecube<float> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline void gl_tf_w(device float* o, uint& p, float v) { o[p++] = v; }
+static inline void gl_tf_w(device float* o, uint& p, float2 v) { o[p++] = v.x; o[p++] = v.y; }
+static inline void gl_tf_w(device float* o, uint& p, float3 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; }
+static inline void gl_tf_w(device float* o, uint& p, float4 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; o[p++] = v.w; }
+static inline void gl_tf_w(device float* o, uint& p, int v) { o[p++] = as_type<float>(v); }
+static inline void gl_tf_w(device float* o, uint& p, int2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+static inline void gl_tf_w(device float* o, uint& p, int3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+static inline void gl_tf_w(device float* o, uint& p, int4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+static inline void gl_tf_w(device float* o, uint& p, uint v) { o[p++] = as_type<float>(v); }
+static inline void gl_tf_w(device float* o, uint& p, uint2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+static inline void gl_tf_w(device float* o, uint& p, uint3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+static inline void gl_tf_w(device float* o, uint& p, uint4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+static inline void gl_tf_w(device float* o, uint& p, float2x2 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); }
+static inline void gl_tf_w(device float* o, uint& p, float3x3 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); }
+static inline void gl_tf_w(device float* o, uint& p, float4x4 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); gl_tf_w(o, p, m[3]); }
+
+struct GlUniforms {
+    float4x4 RootPose;
+    float3x3 RootNormal;
+    float4 VertexColor;
+    int2 LightUV;
+    int2 OverlayUV;
+    int3 EntityInfo;
+    int ProfileRow;
+    int Range;
+    int CubeBase;
+    int _gl_tbo_comps[12];
+};
+
+struct GlVertIn {
+};
+
+struct GlVaryings {
+    float4 _gl_pos [[position]];
+    float3 outPosition [[user(locn0)]];
+    float4 outColor [[user(locn1)]];
+    float2 outUV0 [[user(locn2)]];
+    int2 outUV1 [[user(locn3), flat]];
+    int2 outUV2 [[user(locn4), flat]];
+    float3 outNormal [[user(locn5)]];
+    int3 outEntity [[user(locn6), flat]];
+    float2 outMidTex [[user(locn7)]];
+    float4 outTangent [[user(locn8)]];
+};
+
+constant int _vs_GRID = 2;
+constant int _vs_MEMBRANE_U = 3;
+constant int _vs_MEMBRANE_V = 2;
+
+static float4x4 _vs_poseAt(int row, constant GlUniforms& _gl_u, texture2d<float> _t_Sampler3, sampler _s_Sampler3) {
+    returnfloat4x4(gl_tex_fetch(_t_Sampler3, int2(0, row), 0), gl_tex_fetch(_t_Sampler3, int2(1, row), 0), gl_tex_fetch(_t_Sampler3, int2(2, row), 0), gl_tex_fetch(_t_Sampler3, int2(3, row), 0));
+}
+
+static float3x3 _vs_normalAt(int row, constant GlUniforms& _gl_u, texture2d<float> _t_Sampler3, sampler _s_Sampler3) {
+    returnfloat3x3(gl_tex_fetch(_t_Sampler3, int2(4, row), 0).xyz, gl_tex_fetch(_t_Sampler3, int2(5, row), 0).xyz, gl_tex_fetch(_t_Sampler3, int2(6, row), 0).xyz);
+}
+
+static float3 _vs_posed(int corner, constant GlUniforms& _gl_u, device const float* _b_CornerTable) {
+    float4 c=gl_tbo_fetch_f4(_b_CornerTable, corner, _gl_u._gl_tbo_comps[0]);
+    return(_gl_u.RootPose*(_vs_poseAt(int(c.w), _gl_u, _t_Sampler3, _s_Sampler3) *float4(c.xyz, 1.0))).xyz;
+}
+
+static float2 _vs_uvAt(int cube, int face, int k, constant GlUniforms& _gl_u, device const float* _b_FaceTable) {
+    float4 t=gl_tbo_fetch_f4(_b_FaceTable, cube*18+face*3+k/2, _gl_u._gl_tbo_comps[2]);
+    return(k&1) ==0?t.xy:t.zw;
+}
+
+static float2 _vs_bilinear(float2 a, float2 b, float2 c, float2 d, float u, float v, constant GlUniforms& _gl_u) {
+    returna*(1.0-u) *(1.0-v) +b*u*(1.0-v) +c*u*v+d*(1.0-u) *v;
+}
+
+static float3 _vs_bilinear3(float3 a, float3 b, float3 c, float3 d, float u, float v, constant GlUniforms& _gl_u) {
+    returna*(1.0-u) *(1.0-v) +b*u*(1.0-v) +c*u*v+d*(1.0-u) *v;
+}
+
+static float4 _vs_tangentOf(float3 q0, float3 q1, float3 q2, float3 q3, float2 t0, float2 t1, float2 t2, float2 t3, float3 n, constant GlUniforms& _gl_u) {
+    float area1=(t1.x-t0.x) *(t2.y-t0.y) -(t2.x-t0.x) *(t1.y-t0.y);
+    float area2=(t2.x-t0.x) *(t3.y-t0.y) -(t3.x-t0.x) *(t2.y-t0.y);
+    bool first=abs(area1) >=abs(area2);
+    float3 e1=(first?q1:q2) -q0;
+    float3 e2=(first?q2:q3) -q0;
+    float2 d1=(first?t1:t2) -t0;
+    float2 d2=(first?t2:t3) -t0;
+    float area=first?area1:area2;
+    float3 t=e1;
+    float w=1.0;
+    if(
+[21:04:34] [Render thread/ERROR]: [MetalMC-GL] Program 3 MSL compile failed: program_source:86:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float v) { o[p++] = v; }
+                                                ^
+program_source:87:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float2 v) { o[p++] = v.x; o[p++] = v.y; }
+                                                ^
+program_source:88:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float3 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; }
+                                                ^
+program_source:89:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float4 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; o[p++] = v.w; }
+                                                ^
+program_source:90:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int v) { o[p++] = as_type<float>(v); }
+                                                ^
+program_source:91:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+                                                ^
+program_source:92:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+                                                ^
+program_source:93:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, int4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+                                                ^
+program_source:94:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint v) { o[p++] = as_type<float>(v); }
+                                                ^
+program_source:95:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+                                                ^
+program_source:96:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+                                                ^
+program_source:97:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, uint4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+                                                ^
+program_source:98:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float2x2 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); }
+                                                ^
+program_source:99:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float3x3 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); }
+                                                ^
+program_source:100:49: error: reference type must have explicit address space qualifier
+static inline void gl_tf_w(device float* o, uint& p, float4x4 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); gl_tf_w(o, p, m[3]); }
+                                                ^
+program_source:123:19: warning: writable resources in non-void vertex function
+vertex GlVaryings vs_main(
+                  ^
+program_source:127:19: note: writable buffer defined here
+    device float* _gl_tf_out_0 [[buffer(28)]],
+                  ^
+
+--- MSL (len=12316) ---
+#include <metal_stdlib>
+using namespace metal;
+
+struct GlTfMeta {
+    uint outOffsetFloats[4];
+    uint maxVerts[4];
+    uint strideFloats[4];
+    uint baseVertex;
+    uint bufCount;
+    uint _pad0;
+    uint useOrigVid;
+};
+
+static inline float gl_mod(float x, float y) { return x - y * floor(x / y); }
+static inline float2 gl_mod(float2 x, float2 y) { return x - y * floor(x / y); }
+static inline float2 gl_mod(float2 x, float y) { return x - y * floor(x / y); }
+static inline float3 gl_mod(float3 x, float3 y) { return x - y * floor(x / y); }
+static inline float3 gl_mod(float3 x, float y) { return x - y * floor(x / y); }
+static inline float4 gl_mod(float4 x, float4 y) { return x - y * floor(x / y); }
+static inline float4 gl_mod(float4 x, float y) { return x - y * floor(x / y); }
+static inline float2x2 gl_mat2_diag(float d) { return float2x2(float2(d,0), float2(0,d)); }
+static inline float3x3 gl_mat3_diag(float d) { return float3x3(float3(d,0,0), float3(0,d,0), float3(0,0,d)); }
+static inline float4x4 gl_mat4_diag(float d) { return float4x4(float4(d,0,0,0), float4(0,d,0,0), float4(0,0,d,0), float4(0,0,0,d)); }
+static inline float3x3 gl_mat3_from_mat4(float4x4 m) { return float3x3(m[0].xyz, m[1].xyz, m[2].xyz); }
+static inline float4x4 gl_mat4_from_mat3(float3x3 m) { return float4x4(float4(m[0],0), float4(m[1],0), float4(m[2],0), float4(0,0,0,1)); }
+static inline float2x2 gl_inverse(float2x2 m) { float d = m[0][0]*m[1][1] - m[1][0]*m[0][1]; float inv = (d != 0.0f) ? (1.0f/d) : 0.0f; return float2x2(float2(m[1][1]*inv, -m[0][1]*inv), float2(-m[1][0]*inv, m[0][0]*inv)); }
+static inline float3x3 gl_inverse(float3x3 m) {
+    float3 c0 = cross(m[1], m[2]); float3 c1 = cross(m[2], m[0]); float3 c2 = cross(m[0], m[1]);
+    float d = dot(m[0], c0); float inv = (d != 0.0f) ? (1.0f/d) : 0.0f;
+    return transpose(float3x3(c0 * inv, c1 * inv, c2 * inv));
+}
+static inline float4x4 gl_inverse(float4x4 m) {
+    float c00 = m[2][2]*m[3][3] - m[3][2]*m[2][3]; float c02 = m[1][2]*m[3][3] - m[3][2]*m[1][3]; float c03 = m[1][2]*m[2][3] - m[2][2]*m[1][3];
+    float c04 = m[2][1]*m[3][3] - m[3][1]*m[2][3]; float c06 = m[1][1]*m[3][3] - m[3][1]*m[1][3]; float c07 = m[1][1]*m[2][3] - m[2][1]*m[1][3];
+    float c08 = m[2][1]*m[3][2] - m[3][1]*m[2][2]; float c10 = m[1][1]*m[3][2] - m[3][1]*m[1][2]; float c11 = m[1][1]*m[2][2] - m[2][1]*m[1][2];
+    float c12 = m[2][0]*m[3][3] - m[3][0]*m[2][3]; float c14 = m[1][0]*m[3][3] - m[3][0]*m[1][3]; float c15 = m[1][0]*m[2][3] - m[2][0]*m[1][3];
+    float c16 = m[2][0]*m[3][2] - m[3][0]*m[2][2]; float c18 = m[1][0]*m[3][2] - m[3][0]*m[1][2]; float c19 = m[1][0]*m[2][2] - m[2][0]*m[1][2];
+    float c20 = m[2][0]*m[3][1] - m[3][0]*m[2][1]; float c22 = m[1][0]*m[3][1] - m[3][0]*m[1][1]; float c23 = m[1][0]*m[2][1] - m[2][0]*m[1][1];
+    float4 f0(c00, c00, c02, c03); float4 f1(c04, c04, c06, c07); float4 f2(c08, c08, c10, c11);
+    float4 f3(c12, c12, c14, c15); float4 f4(c16, c16, c18, c19); float4 f5(c20, c20, c22, c23);
+    float4 v0(m[1][0], m[0][0], m[0][0], m[0][0]); float4 v1(m[1][1], m[0][1], m[0][1], m[0][1]);
+    float4 v2(m[1][2], m[0][2], m[0][2], m[0][2]); float4 v3(m[1][3], m[0][3], m[0][3], m[0][3]);
+    float4 sA(1,-1,1,-1); float4 sB(-1,1,-1,1);
+    float4 i0 = (v1*f0 - v2*f1 + v3*f2)*sA; float4 i1 = (v0*f0 - v2*f3 + v3*f4)*sB;
+    float4 i2 = (v0*f1 - v1*f3 + v3*f5)*sA; float4 i3 = (v0*f2 - v1*f4 + v2*f5)*sB;
+    float4x4 inv(i0, i1, i2, i3);
+    float det = dot(m[0], float4(inv[0][0], inv[1][0], inv[2][0], inv[3][0]));
+    return (det != 0.0f) ? (inv * (1.0f / det)) : gl_mat4_diag(1.0f);
+}
+static inline float4 gl_tbo_fetch_f4(device const float* b, int idx, int comps) {
+    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;
+    return float4(b[o], c>1 ? b[o+1] : 0.0f, c>2 ? b[o+2] : 0.0f, c>3 ? b[o+3] : 1.0f);
+}
+static inline int4 gl_tbo_fetch_i4(device const int* b, int idx, int comps) {
+    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;
+    return int4(b[o], c>1 ? b[o+1] : 0, c>2 ? b[o+2] : 0, c>3 ? b[o+3] : 1);
+}
+static inline uint4 gl_tbo_fetch_u4(device const uint* b, int idx, int comps) {
+    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;
+    return uint4(b[o], c>1 ? b[o+1] : 0u, c>2 ? b[o+2] : 0u, c>3 ? b[o+3] : 1u);
+}
+static inline float4 gl_tex(texture2d<float> t, sampler s, float2 uv) { return t.sample(s, uv); }
+static inline float4 gl_tex(texture2d<float> t, sampler s, float2 uv, float b) { return t.sample(s, uv, bias(b)); }
+static inline float4 gl_tex(texture2d_array<float> t, sampler s, float3 uv) { return t.sample(s, uv.xy, uint(max(int(round(uv.z)), 0))); }
+static inline float4 gl_tex(texture3d<float> t, sampler s, float3 uv) { return t.sample(s, uv); }
+static inline float4 gl_tex(texturecube<float> t, sampler s, float3 uv) { return t.sample(s, uv); }
+static inline float4 gl_tex_lod(texture2d<float> t, sampler s, float2 uv, float l) { return t.sample(s, uv, level(l)); }
+static inline float4 gl_tex_lod(texture2d_array<float> t, sampler s, float3 uv, float l) { return t.sample(s, uv.xy, uint(max(int(round(uv.z)), 0)), level(l)); }
+static inline float4 gl_tex_lod(texture3d<float> t, sampler s, float3 uv, float l) { return t.sample(s, uv, level(l)); }
+static inline float4 gl_tex_lod(texturecube<float> t, sampler s, float3 uv, float l) { return t.sample(s, uv, level(l)); }
+static inline float4 gl_tex_fetch(texture2d<float> t, int2 c, int l) { return t.read(uint2(max(c, int2(0))), uint(max(l, 0))); }
+static inline int4 gl_tex_fetch(texture2d<int> t, int2 c, int l) { return t.read(uint2(max(c, int2(0))), uint(max(l, 0))); }
+static inline uint4 gl_tex_fetch(texture2d<uint> t, int2 c, int l) { return t.read(uint2(max(c, int2(0))), uint(max(l, 0))); }
+static inline float4 gl_tex_fetch(texture2d_array<float> t, int3 c, int l) { return t.read(uint2(max(c.xy, int2(0))), uint(max(c.z, 0)), uint(max(l, 0))); }
+static inline int4 gl_tex_fetch(texture2d_array<int> t, int3 c, int l) { return t.read(uint2(max(c.xy, int2(0))), uint(max(c.z, 0)), uint(max(l, 0))); }
+static inline uint4 gl_tex_fetch(texture2d_array<uint> t, int3 c, int l) { return t.read(uint2(max(c.xy, int2(0))), uint(max(c.z, 0)), uint(max(l, 0))); }
+static inline float4 gl_tex_fetch(texture3d<float> t, int3 c, int l) { return t.read(uint3(max(c, int3(0))), uint(max(l, 0))); }
+static inline int4 gl_tex_fetch(texture3d<int> t, int3 c, int l) { return t.read(uint3(max(c, int3(0))), uint(max(l, 0))); }
+static inline uint4 gl_tex_fetch(texture3d<uint> t, int3 c, int l) { return t.read(uint3(max(c, int3(0))), uint(max(l, 0))); }
+static inline int2 gl_tex_size(texture2d<float> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline int2 gl_tex_size(texture2d<int> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline int2 gl_tex_size(texture2d<uint> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline int3 gl_tex_size(texture2d_array<float> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_array_size()); }
+static inline int3 gl_tex_size(texture3d<float> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_depth(l)); }
+static inline int2 gl_tex_size(texturecube<float> t, int l) { return int2(t.get_width(l), t.get_height(l)); }
+static inline void gl_tf_w(device float* o, uint& p, float v) { o[p++] = v; }
+static inline void gl_tf_w(device float* o, uint& p, float2 v) { o[p++] = v.x; o[p++] = v.y; }
+static inline void gl_tf_w(device float* o, uint& p, float3 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; }
+static inline void gl_tf_w(device float* o, uint& p, float4 v) { o[p++] = v.x; o[p++] = v.y; o[p++] = v.z; o[p++] = v.w; }
+static inline void gl_tf_w(device float* o, uint& p, int v) { o[p++] = as_type<float>(v); }
+static inline void gl_tf_w(device float* o, uint& p, int2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+static inline void gl_tf_w(device float* o, uint& p, int3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+static inline void gl_tf_w(device float* o, uint& p, int4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+static inline void gl_tf_w(device float* o, uint& p, uint v) { o[p++] = as_type<float>(v); }
+static inline void gl_tf_w(device float* o, uint& p, uint2 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); }
+static inline void gl_tf_w(device float* o, uint& p, uint3 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); }
+static inline void gl_tf_w(device float* o, uint& p, uint4 v) { o[p++] = as_type<float>(v.x); o[p++] = as_type<float>(v.y); o[p++] = as_type<float>(v.z); o[p++] = as_type<float>(v.w); }
+static inline void gl_tf_w(device float* o, uint& p, float2x2 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); }
+static inline void gl_tf_w(device float* o, uint& p, float3x3 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); }
+static inline void gl_tf_w(device float* o, uint& p, float4x4 m) { gl_tf_w(o, p, m[0]); gl_tf_w(o, p, m[1]); gl_tf_w(o, p, m[2]); gl_tf_w(o, p, m[3]); }
+
+struct GlUniforms {
+    float3 Offset;
+    float3x3 Billboard;
+    float PartialTick;
+    int _gl_tbo_comps[12];
+};
+
+struct GlVertIn {
+};
+
+struct GlVaryings {
+    float4 _gl_pos [[position]];
+    float3 outPosition [[user(locn0)]];
+    float2 outUV0 [[user(locn1)]];
+    uint outColor [[user(locn2), flat]];
+    uint outUV2 [[user(locn3), flat]];
+};
+
+constant float2 _vs_CORNERS[4] = {float2(-1.0, -1.0),float2(-1.0, 1.0),float2(1.0, 1.0),float2(1.0, -1.0)};
+constant float3x3 _vs_LEVEL = float3x3(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0);
+
+vertex GlVaryings vs_main(
+    GlVertIn _gl_in [[stage_in]],
+    constant GlUniforms& _gl_u [[buffer(8)]],
+    device const float* _b_Records [[buffer(16)]],
+    device float* _gl_tf_out_0 [[buffer(28)]],
+    constant GlTfMeta& _gl_tf_meta [[buffer(29)]],
+    device const uint* _gl_tf_orig_vids [[buffer(15)]],
+    uint _gl_vid [[vertex_id]],
+    uint _gl_iid [[instance_id]]
+) {
+    uint _gl_logical_vid = (_gl_tf_meta.useOrigVid != 0u) ? _gl_tf_orig_vids[_gl_vid] : _gl_vid;
+    GlVaryings _gl_out = {};
+    _gl_out._gl_pos = float4(0.0f, 0.0f, 0.0f, 1.0f);
+    int record=int(_gl_logical_vid)/4;
+    int corner=int(_gl_logical_vid)-record*4;
+    int base=record*6;
+    float4 from=gl_tbo_fetch_f4(_b_Records, base, _gl_u._gl_tbo_comps[0]);
+    float4 to=gl_tbo_fetch_f4(_b_Records, base+1, _gl_u._gl_tbo_comps[0]);
+    float4 colour=gl_tbo_fetch_f4(_b_Records, base+2, _gl_u._gl_tbo_comps[0]);
+    float4 uv=gl_tbo_fetch_f4(_b_Records, base+3, _gl_u._gl_tbo_comps[0]);
+    float4 turn=gl_tbo_fetch_f4(_b_Records, base+4, _gl_u._gl_tbo_comps[0]);
+    float4 extra=gl_tbo_fetch_f4(_b_Records, base+5, _gl_u._gl_tbo_comps[0]);
+    int flags=int(extra.x);
+    if((flags&2) !=0)corner=3-corner;
+    float extent=_gl_u.PartialTick<extra.y?0.0:mix(from.w,to.w,_gl_u.PartialTick);
+    float spin=mix(turn.x,turn.y,_gl_u.PartialTick);
+    float c=cos(spin);
+    float s=sin(spin);
+    float2 local=float2x2(c, s, -s, c) *(_vs_CORNERS[corner]*extent);
+    float3x3 facing=(flags&1) !=0?_vs_LEVEL:_gl_u.Billboard;
+    _gl_out.outPosition=mix(from.xyz,to.xyz,_gl_u.PartialTick) +_gl_u.Offset+facing*float3(local, 0.0);
+    _gl_out.outUV0=float2(corner<2?uv.x:uv.z, (corner==1||corner==2) ?uv.y:uv.w);
+    uint4 bytes=uint4(clamp(colour, 0.0, 1.0) *255.0);
+    _gl_out.outColor=bytes.r|(bytes.g<<8) |(bytes.b<<16) |(bytes.a<<24);
+    _gl_out.outUV2=uint(turn.z) |(uint(turn.w) <<16);
+    _gl_out._gl_pos=float4(0.0, 0.0, 0.0, 1.0);
+    {
+        uint _gl_tf_idx = (_gl_vid >= _gl_tf_meta.baseVertex) ? (_gl_vid - _gl_tf_meta.baseVertex) : 0u;
+        if (_gl_tf_idx < _gl_tf_meta.maxVerts[0]) {
+            uint _gl_tf_p = _gl_tf_meta.outOffsetFloats[0] + _gl_tf_idx * _gl_tf_meta.strideFloats[0];
+            gl_tf_w(_gl_tf_out_0, _gl_tf_p, _gl_out
+[21:04:34] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[21:04:34] [Render thread/INFO]: Created: 256x256x0 minecraft:textures/atlas/paintings.png-atlas
+[21:04:34] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[21:04:35] [Render thread/INFO]: Successfully reloaded the XaeroLib shaders!
+[21:04:35] [Render thread/INFO]: Created: 256x256x0 jei:textures/atlas/gui.png-atlas
+[21:04:36] [Realms Notification Availability checker #1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: null
+[21:05:06] [Render thread/INFO]: Injecting existing registry data into this CLIENT instance
+[21:05:09] [Render thread/INFO]: Loaded 7 recipes
+[21:05:09] [Render thread/INFO]: Loaded 1471 advancements
+[21:05:10] [Server thread/INFO]: Starting integrated minecraft server version 1.20.1
+[21:05:10] [Server thread/INFO]: Generating keypair
+[21:05:14] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[21:05:19] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:19] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:19] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:19] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:19] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:19] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:19] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:20] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:20] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:20] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:20] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:20] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:20] [Render thread/INFO]: Preparing spawn area: 0%
+[21:05:21] [Render thread/INFO]: Preparing spawn area: 14%
+[21:05:21] [Render thread/INFO]: Preparing spawn area: 52%
+[21:05:23] [Server thread/INFO]: Successfully initialized permission handler forge:default_handler
+[21:05:23] [Render thread/INFO]: Time elapsed: 8401 ms
+[21:05:23] [Server thread/INFO]: Changing view distance to 8, from 10
+[21:05:23] [Server thread/INFO]: Changing simulation distance to 8, from 0
+[21:05:23] [Render thread/WARN]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[21:05:24] [Netty Local Client IO #0/INFO]: Connected to a modded server.
+[21:05:24] [Server thread/INFO]: chris8427[local:E:c4bd2758] logged in with entity id 361 at (-149.69999998807907, 80.0, -4.8209191371894935)
+[21:05:24] [Render thread/INFO]: Minimap required item set to nothing.
+[21:05:24] [Render thread/INFO]: New Xaero hud session initialized!
+[21:05:24] [Server thread/INFO]: chris8427 joined the game
+[21:05:25] [Render thread/INFO]: Starting JEI...
+[21:05:25] [Render thread/INFO]: Configuring JEI...
+[21:05:25] [Render thread/INFO]: Configuring JEI took 975.1 microseconds
+[21:05:25] [Render thread/INFO]: Registering item subtypes...
+[21:05:25] [Render thread/INFO]: Registering item subtypes took 5.113 milliseconds
+[21:05:25] [Render thread/INFO]: Registering fluid subtypes...
+[21:05:25] [Render thread/INFO]: Registering fluid subtypes took 330.0 microseconds
+[21:05:25] [Render thread/INFO]: Registering ingredients...
+[21:05:25] [Render thread/INFO]: Registering ingredients: jei:minecraft took 243.1 milliseconds
+[21:05:25] [Render thread/INFO]: Registering ingredients took 243.7 milliseconds
+[21:05:25] [Render thread/INFO]: Registering extra ingredients...
+[21:05:25] [Render thread/INFO]: Registering extra ingredients took 498.0 microseconds
+[21:05:25] [Render thread/INFO]: Registering search ingredient aliases...
+[21:05:25] [Render thread/INFO]: Registering search ingredient aliases took 236.3 microseconds
+[21:05:25] [Render thread/INFO]: Registering Mod Info...
+[21:05:25] [Render thread/INFO]: Registering Mod Info took 349.9 microseconds
+[21:05:25] [Render thread/INFO]: Registering categories...
+[21:05:25] [Render thread/INFO]: Registering categories: jei:minecraft took 30.15 milliseconds
+[21:05:25] [Render thread/INFO]: Registering categories took 41.27 milliseconds
+[21:05:25] [Render thread/INFO]: Registering vanilla category extensions...
+[21:05:25] [Render thread/INFO]: Registering vanilla category extensions took 6.071 milliseconds
+[21:05:25] [Render thread/INFO]: Registering recipe catalysts...
+[21:05:25] [Render thread/INFO]: Registering recipe catalysts took 4.493 milliseconds
+[21:05:25] [Render thread/INFO]: Building recipe registry...
+[21:05:25] [Render thread/INFO]: Building recipe registry took 22.14 milliseconds
+[21:05:25] [Render thread/INFO]: Registering advanced plugins...
+[21:05:25] [Render thread/INFO]: Added typed recipe manager plugin: class mezz.jei.library.plugins.vanilla.crafting.FireworkStarRecipeManagerPlugin
+[21:05:25] [Render thread/INFO]: Added typed recipe manager plugin: class mezz.jei.library.plugins.vanilla.crafting.FireworkRocketRecipeManagerPlugin
+[21:05:25] [Render thread/INFO]: Registering advanced plugins took 10.29 milliseconds
+[21:05:25] [Render thread/INFO]: Registering recipes...
+[21:05:27] [Render thread/INFO]: Registering recipes: jei:minecraft took 1.901 seconds
+[21:05:27] [Render thread/INFO]: Registering recipes: jei:internal took 62.29 milliseconds
+[21:05:27] [Render thread/INFO]: Registering recipes took 1.965 seconds
+[21:05:27] [Render thread/INFO]: Registering recipes transfer handlers...
+[21:05:27] [Render thread/INFO]: Registering recipes transfer handlers took 7.512 milliseconds
+[21:05:27] [Render thread/INFO]: Building runtime...
+[21:05:27] [Render thread/INFO]: Registering gui handlers...
+[21:05:27] [Render thread/INFO]: Registering gui handlers took 17.36 milliseconds
+[21:05:27] [Render thread/INFO]: Registering advanced search...
+[21:05:27] [Render thread/INFO]: Registering advanced search took 774.0 microseconds
+[21:05:27] [Render thread/INFO]: Registering Runtime...
+[21:05:27] [Render thread/INFO]: Starting JEI GUI
+[21:05:27] [Render thread/INFO]: Building ingredient list...
+[21:05:28] [Render thread/INFO]: Building ingredient list took 45.38 milliseconds
+[21:05:28] [Render thread/INFO]: Building ingredient filter...
+[21:05:29] [Render thread/INFO]: Adding 1687 ingredients
+[21:05:29] [Render thread/INFO]: Added 1687 ingredients
+[21:05:29] [Render thread/INFO]: Building ingredient filter took 1.220 seconds
+[21:05:29] [Render thread/INFO]: Registering Runtime: jei:forge_gui took 1.437 seconds
+[21:05:29] [Render thread/INFO]: Registering Runtime took 1.438 seconds
+[21:05:29] [Render thread/INFO]: Building runtime took 1.475 seconds
+[21:05:29] [Render thread/INFO]: Sending Runtime...
+[21:05:29] [Render thread/INFO]: Sending Runtime took 585.9 microseconds
+[21:05:29] [Render thread/INFO]: Starting JEI took 3.941 seconds
+[21:05:29] [Render thread/INFO]: Minimap updated server level id: -71963988 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[21:05:29] [Render thread/INFO]: Reloading radar icon resources...
+[21:05:29] [Render thread/INFO]: Reloaded radar icon resources!
+[21:05:30] [Render thread/INFO]: Loaded 61 advancements
+[21:05:31] [Render thread/INFO]: calculated cape performance:TEXTURE_272, middle time: 2.5
+[21:05:32] [Render thread/INFO]: can use texture size:TEXTURE_272, middle time: 1.1
+[21:05:33] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2010ms or 40 ticks behind
+[21:05:33] [Server thread/INFO]: Saving and pausing game...
+[21:05:33] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[21:05:39] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[21:05:39] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[21:05:40] [Render thread/INFO]: [MetalMC-GL] First texBuffer(tex=2, fmt=0x8814, buf=1, comps=4)
+[21:05:40] [Render thread/WARN]: [MetalMC-GL] draw skipped: no active program (mode=4 count=9144)
+[21:05:40] [Render thread/WARN]: [MetalMC-GL] draw skipped: no active program (mode=4 count=2160)
+[21:05:40] [Render thread/WARN]: [MetalMC-GL] draw skipped: no active program (mode=4 count=432)
+[21:05:40] [Render thread/INFO]: [MetalMC] Modded core shader 'faunaengine:fauna_membrane' mapped to POSITION_TEX_COLOR (uv0=true, uv2=true, color=true, normal=true)
+[21:05:40] [Render thread/WARN]: [MetalMC-GL] draw skipped: no active program (mode=4 count=9144)
+[21:05:40] [Render thread/WARN]: [MetalMC-GL] draw skipped: no active program (mode=4 count=2160)
+[21:05:40] [Render thread/WARN]: [MetalMC-GL] draw skipped: no active program (mode=4 count=432)
+[21:05:40] [Server thread/INFO]: Saving and pausing game...
+[21:05:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[21:05:40] [Render thread/WARN]: [MetalMC-GL] draw skipped: no active program (mode=4 count=9144)
+[21:05:40] [Render thread/WARN]: [MetalMC-GL] draw skipped: no active program (mode=4 count=2160)
+[21:05:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[21:05:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[21:05:44] [Render thread/INFO]: Xaero hud session finalized.
+[21:05:44] [Render thread/INFO]: Stopping JEI
+[21:05:44] [Render thread/INFO]: Sending Runtime Unavailable...
+[21:05:44] [Render thread/INFO]: Stopping JEI GUI
+[21:05:44] [Render thread/INFO]: Sending Runtime Unavailable took 5.630 milliseconds
+[21:05:44] [Server thread/INFO]: chris8427 lost connection: Disconnected
+[21:05:44] [Server thread/INFO]: chris8427 left the game
+[21:05:44] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[21:05:44] [Server thread/INFO]: Stopping server
+[21:05:44] [Server thread/INFO]: Saving players
+[21:05:44] [Server thread/INFO]: Saving worlds
+[21:05:46] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[21:05:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[21:05:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[21:05:47] [Server thread/INFO]: ThreadedAnvilChunkStorage (test): All chunks are saved
+[21:05:47] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:05:47] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:05:47] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[21:05:49] [Render thread/INFO]: Stopping!

@@ -113,7 +113,7 @@ public final class MRenderSystem {
     private static final long AUTO_EXIT_FRAMES = parseAutoExitFrames();
     private static final float RENDER_SCALE = parseRenderScale();
     private static final String TEST_WORLD = System.getProperty("metalmc.testWorld", System.getenv("METALMC_TEST_WORLD"));
-    private static final AtomicInteger NEXT_SYNTH_SHADER = new AtomicInteger(1);
+    private static final AtomicInteger NEXT_SYNTH_SHADER = new AtomicInteger(0x4000_0000);
 
     private static boolean blendEnabled = false;
     private static int srcRgb = BF_ONE;

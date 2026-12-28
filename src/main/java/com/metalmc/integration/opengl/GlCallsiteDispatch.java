@@ -160,6 +160,7 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
             case 0x90EF -> BOUND_BUFFERS.getOrDefault(0x90EE, 0); // GL_DISPATCH_INDIRECT_BUFFER_BINDING
             case 0x92C1 -> BOUND_BUFFERS.getOrDefault(0x92C0, 0); // GL_ATOMIC_COUNTER_BUFFER_BINDING
             case 0x8B8D -> GlProgramRuntime.currentProgram();     // GL_CURRENT_PROGRAM
+            case 0x85B5 -> GlMetalBackend.activeVao();            // GL_VERTEX_ARRAY_BINDING
             case 0x8CA6 -> drawFramebuffer;                       // GL_DRAW_FRAMEBUFFER_BINDING
             case 0x8CAA -> readFramebuffer;                       // GL_READ_FRAMEBUFFER_BINDING
             case 0x84E0 -> 0x84C0 + GlMetalBackend.getActiveTextureUnit(); // GL_ACTIVE_TEXTURE

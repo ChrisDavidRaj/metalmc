@@ -62,6 +62,7 @@ public final class GlProgramRuntime {
     private static final Map<Integer, ShaderState> SHADERS = new ConcurrentHashMap<>();
     private static final Map<Integer, ProgramState> PROGRAMS = new ConcurrentHashMap<>();
     private static volatile int currentProgram = 0;
+    private static volatile int lastNonZeroProgram = 0;
 
     private GlProgramRuntime() {
     }
@@ -442,6 +443,7 @@ public final class GlProgramRuntime {
         }
         int prev = currentProgram;
         currentProgram = program;
+        lastNonZeroProgram = program;
         if (prev != 0 && prev != program) {
             ProgramState prevState = PROGRAMS.get(prev);
             if (prevState != null) {
@@ -456,6 +458,10 @@ public final class GlProgramRuntime {
 
     public static int currentProgram() {
         return currentProgram;
+    }
+
+    public static int lastNonZeroProgram() {
+        return lastNonZeroProgram;
     }
 
     public static int getProgrami(int program, int pname) {
@@ -754,6 +760,7 @@ public final class GlProgramRuntime {
             }
         }
         currentProgram = 0;
+        lastNonZeroProgram = 0;
         PROGRAMS.clear();
         SHADERS.clear();
     }

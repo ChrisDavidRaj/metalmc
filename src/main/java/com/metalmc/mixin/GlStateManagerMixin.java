@@ -444,7 +444,13 @@ public final class GlStateManagerMixin {
     private static void metalmc$delProgram(int p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
 
     @Inject(method = "_glUseProgram", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$useProgram(int p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$useProgram(int p, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        if (p == 0 || com.metalmc.integration.opengl.GlProgramRuntime.isProgram(p)) {
+            com.metalmc.integration.opengl.GlProgramRuntime.useProgram(p);
+        }
+        ci.cancel();
+    }
 
     @Inject(method = "glGetProgrami", at = @At("HEAD"), cancellable = true)
     private static void metalmc$getProgrami(int p, int pname, CallbackInfoReturnable<Integer> cir) {
@@ -598,6 +604,12 @@ public final class GlStateManagerMixin {
     }
     @Inject(method = "_getInteger", at = @At("HEAD"), cancellable = true)
     private static void metalmc$getInt(int pname, CallbackInfoReturnable<Integer> cir) {
-        if (MetalMCMod.isMacOS()) cir.setReturnValue(pname == 3379 ? 16384 : 0);
+        if (!MetalMCMod.isMacOS()) return;
+        cir.setReturnValue(switch (pname) {
+            case 3379 -> 16384; // GL_MAX_TEXTURE_SIZE
+            case 0x8B8D -> com.metalmc.integration.opengl.GlProgramRuntime.currentProgram(); // GL_CURRENT_PROGRAM
+            case 0x85B5 -> com.metalmc.integration.opengl.GlMetalBackend.activeVao(); // GL_VERTEX_ARRAY_BINDING
+            default -> 0;
+        });
     }
 }
