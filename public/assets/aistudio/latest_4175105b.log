@@ -1,0 +1,259 @@
+[19:44:12] [main/INFO]: ModLauncher running: args [--username, chris8427, --version, Forge 1.20.1 Metal, --gameDir, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal, --assetsDir, /Users/Chris David/Library/Application Support/minecraft/assets, --assetIndex, 5, --uuid, a24b387d-5d47-11eb-9b92-d45d64bce613, --accessToken, ❄❄❄❄❄❄❄❄, --clientId, null, --xuid, null, --userType, mojang, --versionType, modified, --width, 925, --height, 530, --launchTarget, forgeclient, --fml.forgeVersion, 47.4.28, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, -Dorg.lwjgl.vulkan.libname="/Users/Chris, David/Library/Application, Support/minecraft/versions/vulkan-BOD/moltenvk/libMoltenVK.dylib"]
+[19:44:12] [main/INFO]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.15 by Microsoft; OS Mac OS X arch x86_64 version 12.7.6
+[19:44:13] [main/INFO]: Loading ImmediateWindowProvider fmlearlywindow
+[19:44:13] [main/INFO]: Trying GL version 4.6
+[19:44:13] [main/INFO]: Trying GL version 4.5
+[19:44:13] [main/INFO]: Trying GL version 4.4
+[19:44:13] [main/INFO]: Trying GL version 4.3
+[19:44:13] [main/INFO]: Trying GL version 4.2
+[19:44:13] [main/INFO]: Trying GL version 4.1
+[19:44:13] [main/INFO]: Requested GL version 4.1 got version 4.1
+[19:44:13] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar%2394!/ Service=ModLauncher Env=CLIENT
+[19:44:13] [pool-2-thread-1/INFO]: GL info: Intel(R) Iris(TM) Plus Graphics 640 GL version 4.1 INTEL-18.8.16, Intel Inc.
+[19:44:13] [main/INFO]: Found mod file cb25dcde.jar of type MOD with provider com.metalmc.glredirect.EmbeddedModLocator@340b7ef6
+[19:44:13] [main/INFO]: Found mod file bookofdragons-1.4.2-1.20.1.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[19:44:13] [main/INFO]: Found mod file corpse-forge-1.20.1-1.0.23.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[19:44:13] [main/INFO]: Found mod file faunaengine-1.3-1.20.1-forge.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[19:44:13] [main/INFO]: Found mod file ferritecore-6.0.1-forge.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[19:44:13] [main/INFO]: Found mod file jei-1.20.1-forge-15.75.0.244.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[19:44:13] [main/INFO]: Found mod file mezz_config-1.20.1-forge-0.7.1.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[19:44:13] [main/INFO]: Found mod file tl_skin_cape_forge_1.20_1.20.1-1.32.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[19:44:13] [main/INFO]: Found mod file travelersbackpack-forge-1.20.1-9.1.59.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[19:44:13] [main/INFO]: Found mod file xaerominimap-forge-1.20.1-26.6.0.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[19:44:14] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/fmlcore/1.20.1-47.4.28/fmlcore-1.20.1-47.4.28.jar is missing mods.toml file
+[19:44:14] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/javafmllanguage/1.20.1-47.4.28/javafmllanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[19:44:14] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/lowcodelanguage/1.20.1-47.4.28/lowcodelanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[19:44:14] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/mclanguage/1.20.1-47.4.28/mclanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[19:44:14] [main/INFO]: Found mod file fmlcore-1.20.1-47.4.28.jar of type LIBRARY with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[19:44:14] [main/INFO]: Found mod file javafmllanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[19:44:14] [main/INFO]: Found mod file lowcodelanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[19:44:14] [main/INFO]: Found mod file mclanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[19:44:14] [main/INFO]: Found mod file client-1.20.1-20230612.114412-srg.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[19:44:14] [main/INFO]: Found mod file forge-1.20.1-47.4.28-universal.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@29fc1a2b
+[19:44:14] [main/INFO]: Found 1 dependencies adding them to mods collection
+[19:44:14] [main/INFO]: Found mod file xaerolib-forge-1.20.1-1.7.3.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.JarInJarDependencyLocator@d56aaa6
+[19:44:14] [main/INFO]: METALMC_GL_REDIRECT_SCAN classes=7691 candidates=31 typeCandidates=0 mixinExcluded=0 excluded=5 ({builtin=5}) incomplete=0 mappings=214 elapsedMs=110
+[19:44:16] [main/INFO]: Compatibility level set to JAVA_17
+[19:44:16] [main/INFO]: Successfully loaded Mixin Connector [org.tlauncher.MixinConnector]
+[19:44:16] [main/INFO]: Launching target 'forgeclient' with arguments [--version, Forge 1.20.1 Metal, --gameDir, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal, --assetsDir, /Users/Chris David/Library/Application Support/minecraft/assets, --uuid, a24b387d-5d47-11eb-9b92-d45d64bce613, --username, chris8427, --assetIndex, 5, --accessToken, ❄❄❄❄❄❄❄❄, --clientId, null, --xuid, null, --userType, mojang, --versionType, modified, --width, 925, --height, 530, -Dorg.lwjgl.vulkan.libname="/Users/Chris, David/Library/Application, Support/minecraft/versions/vulkan-BOD/moltenvk/libMoltenVK.dylib"]
+[19:44:16] [main/WARN]: Error loading class: dev/ryanhcode/sable/sublevel/entity_collision/SubLevelEntityCollision (java.lang.ClassNotFoundException: dev.ryanhcode.sable.sublevel.entity_collision.SubLevelEntityCollision)
+[19:44:22] [Datafixer Bootstrap/INFO]: 188 Datafixer optimizations took 249 milliseconds
+[19:44:24] [Render thread/WARN]: Assets URL 'union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar%23173!/assets/.mcassetsroot' uses unexpected schema
+[19:44:24] [Render thread/WARN]: Assets URL 'union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar%23173!/data/.mcassetsroot' uses unexpected schema
+[19:44:24] [Render thread/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[19:44:26] [Render thread/ERROR]: Failed to verify authentication
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:56) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:147) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.<init>(YggdrasilUserApiService.java:63) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService.createUserApiService(YggdrasilAuthenticationService.java:124) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at net.minecraft.client.Minecraft.m_193585_(Minecraft.java:649) ~[client-1.20.1-20230612.114412-srg.jar%23173!/:?]
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:413) ~[client-1.20.1-20230612.114412-srg.jar%23173!/:?]
+	at net.minecraft.client.main.Main.main(Main.java:182) ~[Forge%201.20.1%20Metal.jar:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:111) ~[fmlloader-1.20.1-47.4.28.jar:?]
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:99) ~[fmlloader-1.20.1-47.4.28.jar:?]
+	at net.minecraftforge.fml.loading.targets.CommonClientLaunchHandler.lambda$makeService$0(CommonClientLaunchHandler.java:25) ~[fmlloader-1.20.1-47.4.28.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?]
+Caused by: com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 401
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:85) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:48) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:122) ~[authlib-4.0.43.1.jar%23106!/:?]
+	... 20 more
+[19:44:26] [Render thread/INFO]: Setting user: chris8427
+[19:44:26] [Render thread/INFO]: Backend library: Apple Metal (MetalMC 1.0.0)
+[19:44:26] [Render thread/INFO]: [MetalMC] Apple Metal context initialized (fb=1850x1060, drawable=1850x1060, renderScale=1.0).
+[19:44:27] [modloading-worker-0/INFO]: Forge mod loading, version 47.4.28, for MC 1.20.1 with MCP 20230612.114412
+[19:44:27] [modloading-worker-0/INFO]: MinecraftForge v47.4.28 Initialized
+[19:44:27] [modloading-worker-0/INFO]: Registering common data for channel xaerolib:main!
+[19:44:27] [modloading-worker-0/INFO]: No Optifine!
+[19:44:27] [modloading-worker-0/INFO]: Xaero's Minimap: No Vivecraft!
+[19:44:27] [modloading-worker-0/INFO]: Registering client data for channel xaerolib:main!
+[19:44:27] [modloading-worker-0/INFO]: Loading primary common config for channel xaerolib:main!
+[19:44:27] [modloading-worker-0/INFO]: Loading server config profiles for channel xaerolib:main!
+[19:44:27] [modloading-worker-0/INFO]: Loading primary client config for channel xaerolib:main!
+[19:44:27] [modloading-worker-0/INFO]: Loading client config profiles for channel xaerolib:main!
+[19:44:27] [modloading-worker-0/INFO]: Registering common data for channel xaerominimap:main!
+[19:44:27] [modloading-worker-0/INFO]: Registering client data for channel xaerominimap:main!
+[19:44:27] [modloading-worker-0/INFO]: [MetalMC] macOS detected — Apple Metal backend armed for Vanilla 1.20.1.
+[19:44:27] [modloading-worker-0/INFO]: Loading primary common config for channel xaerominimap:main!
+[19:44:27] [modloading-worker-0/INFO]: Loading server config profiles for channel xaerominimap:main!
+[19:44:27] [modloading-worker-0/INFO]: Loading primary client config for channel xaerominimap:main!
+[19:44:27] [modloading-worker-0/INFO]: Loading client config profiles for channel xaerominimap:main!
+[19:44:28] [modloading-worker-0/INFO]: Sending ConfigManager...
+[19:44:28] [modloading-worker-0/INFO]: Sending ConfigManager took 3.853 milliseconds
+[19:44:30] [Render thread/INFO]: Reloading ResourceManager: vanilla, mod_resources, bookofdragons_genetics_core
+[19:44:30] [Render thread/ERROR]: Invalid path in pack: bookofdragons:font/CREDITS.txt, ignoring
+[19:44:30] [Worker-Main-3/INFO]: Found unifont_all_no_pua-15.0.06.hex, loading
+[19:44:33] [Worker-Main-1/INFO]: Loading XaeroLib common 1/2!
+[19:44:33] [Forge Version Check/INFO]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[19:44:34] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:water for Water (Fluid Amount Required: 1000) with the ID 0
+[19:44:34] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:lava for Lava (Fluid Amount Required: 1000) with the ID 1
+[19:44:34] [Render thread/INFO]: Registered the FluidEffect with Unique ID of travelersbackpack:potion for Uncraftable Potion (Fluid Amount Required: 250) with the ID 2
+[19:44:34] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:milk for Milk (Fluid Amount Required: 1000) with the ID 3
+[19:44:34] [Worker-Main-3/INFO]: Loading XaeroLib client 1/2!
+[19:44:34] [Worker-Main-1/INFO]: Loading Xaero's Minimap - Stage 1/2
+[19:44:34] [Forge Version Check/INFO]: [forge] Found status: OUTDATED Current: 47.4.28 Target: 47.4.32
+[19:44:34] [Forge Version Check/INFO]: [corpse] Starting version check at https://update.maxhenkel.de/forge/corpse
+[19:44:35] [Worker-Main-3/WARN]: io exception while checking patreon: Read timed out
+[19:44:35] [Render thread/INFO]: Loading Xaero's Minimap - Stage 2/2
+[19:44:35] [Forge Version Check/INFO]: [corpse] Found status: AHEAD Current: 1.20.1-1.0.23 Target: null
+[19:44:37] [Render thread/WARN]: io exception while checking versions: Online mod data expired! Date: Sun Dec 20 15:05:27 IST 2026
+[19:44:37] [Render thread/INFO]: Registered player tracker system: minimap_synced
+[19:44:37] [Render thread/WARN]: Mod 'xaerominimap' took 2.149 s to run a deferred task.
+[19:44:37] [Render thread/INFO]: Loading XaeroLib common 2/2!
+[19:44:37] [Render thread/INFO]: Loading XaeroLib client 2/2!
+[19:44:39] [Render thread/WARN]: Missing sound for event: minecraft:item.goat_horn.play
+[19:44:39] [Render thread/WARN]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[19:44:39] [Render thread/INFO]: OpenAL initialized on device CoreAudio Default
+[19:44:39] [Render thread/INFO]: Sound engine started
+[19:44:39] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[19:44:39] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[19:44:39] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[19:44:39] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[19:44:39] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[19:44:39] [Render thread/INFO]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[19:44:39] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[19:44:39] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[19:44:39] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[19:44:40] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[19:44:40] [Render thread/INFO]: Created: 256x256x0 minecraft:textures/atlas/paintings.png-atlas
+[19:44:40] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[19:44:40] [Render thread/INFO]: Successfully reloaded the XaeroLib shaders!
+[19:44:40] [Render thread/INFO]: Created: 256x256x0 jei:textures/atlas/gui.png-atlas
+[19:44:41] [Realms Notification Availability checker #1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: null
+[19:44:49] [Render thread/INFO]: Injecting existing registry data into this CLIENT instance
+[19:44:51] [Render thread/INFO]: Loaded 7 recipes
+[19:44:51] [Render thread/INFO]: Loaded 1471 advancements
+[19:44:52] [Server thread/INFO]: Starting integrated minecraft server version 1.20.1
+[19:44:52] [Server thread/INFO]: Generating keypair
+[19:44:57] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:04] [Render thread/INFO]: Preparing spawn area: 0%
+[19:45:05] [Render thread/INFO]: Preparing spawn area: 2%
+[19:45:05] [Render thread/INFO]: Preparing spawn area: 29%
+[19:45:06] [Render thread/INFO]: Preparing spawn area: 33%
+[19:45:06] [Server thread/INFO]: Successfully initialized permission handler forge:default_handler
+[19:45:06] [Render thread/INFO]: Time elapsed: 9008 ms
+[19:45:06] [Server thread/INFO]: Changing view distance to 8, from 10
+[19:45:06] [Server thread/INFO]: Changing simulation distance to 8, from 0
+[19:45:07] [Render thread/WARN]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[19:45:08] [Netty Local Client IO #0/INFO]: Connected to a modded server.
+[19:45:08] [Server thread/INFO]: chris8427[local:E:aaf25980] logged in with entity id 363 at (-11.5, 120.0, 96.5)
+[19:45:08] [Render thread/INFO]: Minimap required item set to nothing.
+[19:45:08] [Render thread/INFO]: New Xaero hud session initialized!
+[19:45:08] [Server thread/INFO]: chris8427 joined the game
+[19:45:08] [Render thread/INFO]: Starting JEI...
+[19:45:08] [Render thread/INFO]: Configuring JEI...
+[19:45:08] [Render thread/INFO]: Configuring JEI took 1.456 milliseconds
+[19:45:08] [Render thread/INFO]: Registering item subtypes...
+[19:45:09] [Render thread/INFO]: Registering item subtypes took 165.6 milliseconds
+[19:45:09] [Render thread/INFO]: Registering fluid subtypes...
+[19:45:09] [Render thread/INFO]: Registering fluid subtypes took 4.538 milliseconds
+[19:45:09] [Render thread/INFO]: Registering ingredients...
+[19:45:09] [Render thread/INFO]: Registering ingredients: jei:minecraft took 137.8 milliseconds
+[19:45:09] [Render thread/INFO]: Registering ingredients took 141.1 milliseconds
+[19:45:09] [Render thread/INFO]: Registering extra ingredients...
+[19:45:09] [Render thread/INFO]: Registering extra ingredients took 261.6 microseconds
+[19:45:09] [Render thread/INFO]: Registering search ingredient aliases...
+[19:45:09] [Render thread/INFO]: Registering search ingredient aliases took 241.6 microseconds
+[19:45:09] [Render thread/INFO]: Registering Mod Info...
+[19:45:09] [Render thread/INFO]: Registering Mod Info took 475.8 microseconds
+[19:45:09] [Render thread/INFO]: Registering categories...
+[19:45:09] [Render thread/INFO]: Registering categories: jei:minecraft took 27.25 milliseconds
+[19:45:09] [Render thread/INFO]: Registering categories took 35.80 milliseconds
+[19:45:09] [Render thread/INFO]: Registering vanilla category extensions...
+[19:45:09] [Render thread/INFO]: Registering vanilla category extensions took 6.592 milliseconds
+[19:45:09] [Render thread/INFO]: Registering recipe catalysts...
+[19:45:09] [Render thread/INFO]: Registering recipe catalysts took 3.511 milliseconds
+[19:45:09] [Render thread/INFO]: Building recipe registry...
+[19:45:09] [Render thread/INFO]: Building recipe registry took 22.65 milliseconds
+[19:45:09] [Render thread/INFO]: Registering advanced plugins...
+[19:45:09] [Render thread/INFO]: Added typed recipe manager plugin: class mezz.jei.library.plugins.vanilla.crafting.FireworkStarRecipeManagerPlugin
+[19:45:09] [Render thread/INFO]: Added typed recipe manager plugin: class mezz.jei.library.plugins.vanilla.crafting.FireworkRocketRecipeManagerPlugin
+[19:45:09] [Render thread/INFO]: Registering advanced plugins took 6.450 milliseconds
+[19:45:09] [Render thread/INFO]: Registering recipes...
+[19:45:10] [Render thread/INFO]: Registering recipes: jei:minecraft took 1.062 seconds
+[19:45:10] [Render thread/INFO]: Registering recipes: jei:internal took 58.83 milliseconds
+[19:45:10] [Render thread/INFO]: Registering recipes took 1.122 seconds
+[19:45:10] [Render thread/INFO]: Registering recipes transfer handlers...
+[19:45:10] [Render thread/INFO]: Registering recipes transfer handlers took 6.728 milliseconds
+[19:45:10] [Render thread/INFO]: Building runtime...
+[19:45:10] [Render thread/INFO]: Registering gui handlers...
+[19:45:10] [Render thread/INFO]: Registering gui handlers took 13.08 milliseconds
+[19:45:10] [Render thread/INFO]: Registering advanced search...
+[19:45:10] [Render thread/INFO]: Registering advanced search took 238.9 microseconds
+[19:45:10] [Render thread/INFO]: Registering Runtime...
+[19:45:10] [Render thread/INFO]: Starting JEI GUI
+[19:45:10] [Render thread/INFO]: Building ingredient list...
+[19:45:10] [Render thread/INFO]: Building ingredient list took 43.79 milliseconds
+[19:45:10] [Render thread/INFO]: Building ingredient filter...
+[19:45:11] [Render thread/INFO]: Adding 1687 ingredients
+[19:45:11] [Render thread/INFO]: Added 1687 ingredients
+[19:45:11] [Render thread/INFO]: Building ingredient filter took 789.6 milliseconds
+[19:45:11] [Render thread/INFO]: Registering Runtime: jei:forge_gui took 994.1 milliseconds
+[19:45:11] [Render thread/INFO]: Registering Runtime took 994.7 milliseconds
+[19:45:11] [Render thread/INFO]: Building runtime took 1.023 seconds
+[19:45:11] [Render thread/INFO]: Sending Runtime...
+[19:45:11] [Render thread/INFO]: Sending Runtime took 423.6 microseconds
+[19:45:11] [Render thread/INFO]: Starting JEI took 2.625 seconds
+[19:45:11] [Render thread/INFO]: Minimap updated server level id: -71963988 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[19:45:11] [Render thread/INFO]: Reloading radar icon resources...
+[19:45:11] [Render thread/INFO]: Reloaded radar icon resources!
+[19:45:13] [Render thread/INFO]: Loaded 61 advancements
+[19:45:14] [Render thread/INFO]: calculated cape performance:TEXTURE_272, middle time: 3.8333333333333335
+[19:45:15] [Render thread/INFO]: can use texture size:TEXTURE_272, middle time: 3.3
+[19:45:17] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2008ms or 40 ticks behind
+[19:47:04] [Server thread/WARN]: Night Fury (vehicle of chris8427) moved wrongly! 0.2748617470162742
+[19:47:04] [Server thread/WARN]: Night Fury (vehicle of chris8427) moved wrongly! 0.2984406422392851
+[19:47:04] [Server thread/WARN]: Night Fury (vehicle of chris8427) moved wrongly! 0.3062432370997641
+[19:47:04] [Server thread/WARN]: Night Fury (vehicle of chris8427) moved wrongly! 0.29770304131605485
+[19:47:04] [Server thread/WARN]: Night Fury (vehicle of chris8427) moved wrongly! 0.2912318186906049
+[19:47:04] [Server thread/WARN]: Night Fury (vehicle of chris8427) moved wrongly! 1.5390235314174845
+[19:47:25] [Server thread/INFO]: Saving and pausing game...
+[19:47:25] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[19:47:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[19:47:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[19:47:26] [Render thread/INFO]: Xaero hud session finalized.
+[19:47:26] [Render thread/INFO]: Stopping JEI
+[19:47:26] [Render thread/INFO]: Sending Runtime Unavailable...
+[19:47:26] [Render thread/INFO]: Stopping JEI GUI
+[19:47:26] [Render thread/INFO]: Sending Runtime Unavailable: jei:forge_gui took 18.88 milliseconds
+[19:47:26] [Render thread/INFO]: Sending Runtime Unavailable took 21.30 milliseconds
+[19:47:26] [Server thread/INFO]: chris8427 lost connection: Disconnected
+[19:47:26] [Server thread/INFO]: chris8427 left the game
+[19:47:26] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[19:47:26] [Server thread/INFO]: Stopping server
+[19:47:26] [Server thread/INFO]: Saving players
+[19:47:26] [Server thread/INFO]: Saving worlds
+[19:47:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[19:47:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[19:47:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[19:47:29] [Server thread/INFO]: ThreadedAnvilChunkStorage (test): All chunks are saved
+[19:47:29] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19:47:29] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19:47:29] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[19:48:50] [Render thread/INFO]: Stopping!

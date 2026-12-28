@@ -11,6 +11,7 @@ import com.metalmc.integration.opengl.glsl.GlslReflection.VaryingInfo;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,6 +20,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -829,9 +831,17 @@ public final class GlslToMslTranslator {
                     }
                 }
             }
-            int tfStrideBytes = (tfBufferMode == GL_SEPARATE_ATTRIBS && tfList.size() > 1)
-                ? tfList.get(0).componentCount() * 4
-                : tfFloats * 4;
+            int tfBufCount = tfList.isEmpty() ? 0 : (tfBufferMode == GL_SEPARATE_ATTRIBS ? Math.min(ProgramLayout.MAX_TF_BUFFERS, tfList.size()) : 1);
+            int[] tfBufferStrides = new int[tfBufCount];
+            if (tfBufferMode == GL_SEPARATE_ATTRIBS && tfBufCount > 0) {
+                for (int ti = 0; ti < tfBufCount; ti++) {
+                    VaryingInfo vi = tfList.get(ti);
+                    tfBufferStrides[ti] = vi.componentCount() * vi.arraySize() * 4;
+                }
+            } else if (tfBufCount == 1) {
+                tfBufferStrides[0] = tfFloats * 4;
+            }
+            int tfStrideBytes = tfBufCount > 0 ? tfBufferStrides[0] : 0;
 
             // Emit MSL
             StringBuilder msl = new StringBuilder(8192);
@@ -900,6 +910,8 @@ public final class GlslToMslTranslator {
                 uniformBufferSize,
                 tboCompsOffset,
                 tfStrideBytes,
+                tfBufferMode,
+                tfBufferStrides,
                 1, 1, 1,
                 Collections.unmodifiableMap(uniformsByName),
                 Collections.unmodifiableMap(uniformsByLoc),
@@ -955,6 +967,8 @@ public final class GlslToMslTranslator {
                 uniformBufferSize,
                 tboCompsOffset,
                 0,
+                0x8C8C,
+                new int[0],
                 cs.localSizeX, cs.localSizeY, cs.localSizeZ,
                 Collections.unmodifiableMap(uniformsByName),
                 Collections.unmodifiableMap(uniformsByLoc),
@@ -985,11 +999,37 @@ public final class GlslToMslTranslator {
                 used.add(loc);
                 outs.add(new VarDecl("out", o.glslType, o.name, 0, "", loc, -1, false, false, false));
             }
-            if (outs.isEmpty() || fs.usedBuiltins.contains("gl_FragColor") || fs.usedBuiltins.contains("gl_FragData")) {
+            // Detect all gl_FragData[0..7] indices referenced in fragment shader body/helpers
+            Set<Integer> fragDataIndices = new TreeSet<>();
+            for (FuncDecl fn : fs.functions) {
+                List<Token> toks = fn.bodyTokens;
+                for (int ti = 0; ti + 3 < toks.size(); ti++) {
+                    if (toks.get(ti).is("gl_FragData") && toks.get(ti + 1).is("[") && toks.get(ti + 3).is("]")) {
+                        try {
+                            int idx = Integer.parseInt(toks.get(ti + 2).text);
+                            if (idx >= 0 && idx < 8) {
+                                fragDataIndices.add(idx);
+                            }
+                        } catch (NumberFormatException ignored) {
+                            fragDataIndices.add(0);
+                        }
+                    }
+                }
+            }
+            if (!fragDataIndices.isEmpty()) {
+                for (int idx : fragDataIndices) {
+                    if (!used.contains(idx)) {
+                        String outName = (idx == 0) ? "_gl_frag_color" : ("_gl_frag_data_" + idx);
+                        outs.add(new VarDecl("out", "vec4", outName, 0, "", idx, -1, false, false, false));
+                        used.add(idx);
+                    }
+                }
+            } else if (outs.isEmpty() || fs.usedBuiltins.contains("gl_FragColor") || fs.usedBuiltins.contains("gl_FragData")) {
                 if (outs.stream().noneMatch(o -> o.location == 0)) {
                     outs.add(0, new VarDecl("out", "vec4", "_gl_frag_color", 0, "", 0, -1, false, false, false));
                 }
             }
+            outs.sort(Comparator.comparingInt(o -> o.location));
             return outs;
         }
 
@@ -997,10 +1037,13 @@ public final class GlslToMslTranslator {
             msl.append("#include <metal_stdlib>\n");
             msl.append("using namespace metal;\n\n");
             msl.append("struct GlTfMeta {\n");
-            msl.append("    uint outOffsetFloats;\n");
-            msl.append("    uint maxVerts;\n");
-            msl.append("    uint strideFloats;\n");
+            msl.append("    uint outOffsetFloats[4];\n");
+            msl.append("    uint maxVerts[4];\n");
+            msl.append("    uint strideFloats[4];\n");
             msl.append("    uint baseVertex;\n");
+            msl.append("    uint bufCount;\n");
+            msl.append("    uint _pad0;\n");
+            msl.append("    uint _pad1;\n");
             msl.append("};\n\n");
             msl.append("static inline float gl_mod(float x, float y) { return x - y * floor(x / y); }\n");
             msl.append("static inline float2 gl_mod(float2 x, float2 y) { return x - y * floor(x / y); }\n");
@@ -1234,12 +1277,18 @@ public final class GlslToMslTranslator {
             Map<String, String> helperRename
         ) {
             boolean hasTf = !tfList.isEmpty();
+            boolean separateTf = hasTf && (tfBufferMode == GL_SEPARATE_ATTRIBS);
+            int tfBufCount = !hasTf ? 0 : (separateTf ? Math.min(ProgramLayout.MAX_TF_BUFFERS, tfList.size()) : 1);
+            int[] tfSlots = {28, 12, 13, 14};
             msl.append("vertex GlVaryings vs_main(\n");
             msl.append("    GlVertIn _gl_in [[stage_in]],\n");
             msl.append("    constant GlUniforms& _gl_u [[buffer(8)]],\n");
             emitTextureAndBufferParams(msl, true);
             if (hasTf) {
-                msl.append("    device float* _gl_tf_out [[buffer(28)]],\n");
+                for (int bi = 0; bi < tfBufCount; bi++) {
+                    msl.append("    device float* _gl_tf_out_").append(bi)
+                        .append(" [[buffer(").append(tfSlots[bi]).append(")]],\n");
+                }
                 msl.append("    constant GlTfMeta& _gl_tf_meta [[buffer(29)]],\n");
             }
             msl.append("    uint _gl_vid [[vertex_id]],\n");
@@ -1264,21 +1313,40 @@ public final class GlslToMslTranslator {
                 StringBuilder tfb = new StringBuilder();
                 tfb.append("    {\n");
                 tfb.append("        uint _gl_tf_idx = (_gl_vid >= _gl_tf_meta.baseVertex) ? (_gl_vid - _gl_tf_meta.baseVertex) : 0u;\n");
-                tfb.append("        if (_gl_tf_idx < _gl_tf_meta.maxVerts) {\n");
-                tfb.append("            uint _gl_tf_p = _gl_tf_meta.outOffsetFloats + _gl_tf_idx * _gl_tf_meta.strideFloats;\n");
-                for (VaryingInfo vi : tfList) {
-                    String srcExpr;
-                    if (vi.name().equals("gl_Position")) srcExpr = "_gl_out._gl_pos";
-                    else if (vi.name().equals("gl_PointSize")) srcExpr = "_gl_out._gl_point_size";
-                    else srcExpr = "_gl_out." + safeIdent(vi.name());
-                    tfb.append("            gl_tf_w(_gl_tf_out, _gl_tf_p, ").append(srcExpr).append(");\n");
+                if (separateTf) {
+                    for (int viIdx = 0; viIdx < tfBufCount; viIdx++) {
+                        VaryingInfo vi = tfList.get(viIdx);
+                        String srcExpr;
+                        if (vi.name().equals("gl_Position")) srcExpr = "_gl_out._gl_pos";
+                        else if (vi.name().equals("gl_PointSize")) srcExpr = "_gl_out._gl_point_size";
+                        else srcExpr = "_gl_out." + safeIdent(vi.name());
+                        tfb.append("        if (_gl_tf_idx < _gl_tf_meta.maxVerts[").append(viIdx).append("]) {\n");
+                        tfb.append("            uint _gl_tf_p").append(viIdx)
+                            .append(" = _gl_tf_meta.outOffsetFloats[").append(viIdx)
+                            .append("] + _gl_tf_idx * _gl_tf_meta.strideFloats[").append(viIdx).append("];\n");
+                        tfb.append("            gl_tf_w(_gl_tf_out_").append(viIdx)
+                            .append(", _gl_tf_p").append(viIdx).append(", ").append(srcExpr).append(");\n");
+                        tfb.append("        }\n");
+                    }
+                } else {
+                    tfb.append("        if (_gl_tf_idx < _gl_tf_meta.maxVerts[0]) {\n");
+                    tfb.append("            uint _gl_tf_p = _gl_tf_meta.outOffsetFloats[0] + _gl_tf_idx * _gl_tf_meta.strideFloats[0];\n");
+                    for (VaryingInfo vi : tfList) {
+                        String srcExpr;
+                        if (vi.name().equals("gl_Position")) srcExpr = "_gl_out._gl_pos";
+                        else if (vi.name().equals("gl_PointSize")) srcExpr = "_gl_out._gl_point_size";
+                        else srcExpr = "_gl_out." + safeIdent(vi.name());
+                        tfb.append("            gl_tf_w(_gl_tf_out_0, _gl_tf_p, ").append(srcExpr).append(");\n");
+                    }
+                    tfb.append("        }\n");
                 }
-                tfb.append("        }\n");
                 tfb.append("    }\n");
                 tfEmit = tfb.toString();
             }
 
-            String retStmt = tfEmit + "    return _gl_out;\n";
+            // Capture TF in OpenGL clip space (z in [-w, w]), then remap gl_Position.z to Metal NDC [0, w]
+            String ndcRemap = "    _gl_out._gl_pos.z = _gl_out._gl_pos.z * 0.5f + _gl_out._gl_pos.w * 0.5f;\n";
+            String retStmt = tfEmit + ndcRemap + "    return _gl_out;\n";
             FuncDecl mainFn = findMain(vs);
             if (mainFn != null) {
                 emitBody(msl, mainFn.bodyTokens, vs, varMap, Map.of(), helperRename, retStmt, false);
@@ -1286,6 +1354,7 @@ public final class GlslToMslTranslator {
             if (!tfEmit.isEmpty()) {
                 msl.append(tfEmit);
             }
+            msl.append(ndcRemap);
             msl.append("    return _gl_out;\n");
             msl.append("}\n\n");
         }
@@ -1351,9 +1420,10 @@ public final class GlslToMslTranslator {
                 m.put("gl_InstanceID", "int(_gl_iid)");
             } else if (stage.kind == StageKind.FRAGMENT) {
                 for (VaryingInfo v : varyings.values()) m.put(v.name(), "_gl_in." + safeIdent(v.name()));
-                if (fragOuts != null) {
+                if (fragOuts != null && !fragOuts.isEmpty()) {
                     for (VarDecl fo : fragOuts) {
                         m.put(fo.name, "_gl_fout." + safeIdent(fo.name));
+                        m.put("_gl_frag_data_loc_" + fo.location, "_gl_fout." + safeIdent(fo.name));
                     }
                     VarDecl loc0 = fragOuts.stream().filter(o -> o.location == 0).findFirst().orElse(fragOuts.get(0));
                     m.put("gl_FragColor", "_gl_fout." + safeIdent(loc0.name));
@@ -1462,9 +1532,18 @@ public final class GlslToMslTranslator {
                     continue;
                 }
 
-                // Handle gl_FragData[0]
+                // Handle gl_FragData[0..7] for MRT
                 if (t.is("gl_FragData") && i + 3 < n && body.get(i + 1).is("[") && body.get(i + 3).is("]")) {
-                    String mapped = varMap.getOrDefault("gl_FragColor", "_gl_fout._gl_frag_color");
+                    int mrtIdx = 0;
+                    try {
+                        mrtIdx = Integer.parseInt(body.get(i + 2).text);
+                    } catch (NumberFormatException ignored) {
+                        mrtIdx = 0;
+                    }
+                    String mapped = varMap.get("_gl_frag_data_loc_" + mrtIdx);
+                    if (mapped == null) {
+                        mapped = varMap.getOrDefault("gl_FragColor", "_gl_fout._gl_frag_color");
+                    }
                     out.append(mapped);
                     i += 4;
                     continue;
@@ -1625,13 +1704,36 @@ public final class GlslToMslTranslator {
                 }
             }
 
+            if (name.equals("textureOffset") && args.size() >= 3) {
+                String sName = firstIdent(args.get(0));
+                if (texSlotByName.containsKey(sName)) {
+                    String uv = translateExprTokens(args.get(1), stage, varMap, locals, helperRename);
+                    String off = translateExprTokens(args.get(2), stage, varMap, locals, helperRename);
+                    if (args.size() >= 4) {
+                        String bias = translateExprTokens(args.get(3), stage, varMap, locals, helperRename);
+                        return "_t_" + safeIdent(sName) + ".sample(_s_" + safeIdent(sName) + ", " + uv + ", bias(" + bias + "), " + off + ")";
+                    }
+                    return "_t_" + safeIdent(sName) + ".sample(_s_" + safeIdent(sName) + ", " + uv + ", " + off + ")";
+                }
+            }
+            if (name.equals("texelFetchOffset") && args.size() >= 4) {
+                String sName = firstIdent(args.get(0));
+                if (texSlotByName.containsKey(sName)) {
+                    String coord = translateExprTokens(args.get(1), stage, varMap, locals, helperRename);
+                    String lod = translateExprTokens(args.get(2), stage, varMap, locals, helperRename);
+                    String off = translateExprTokens(args.get(3), stage, varMap, locals, helperRename);
+                    return "gl_tex_fetch(_t_" + safeIdent(sName) + ", (" + coord + ") + (" + off + "), " + lod + ")";
+                }
+            }
+
             // Built-in function renames
             String mapped = switch (name) {
                 case "mod" -> "gl_mod";
                 case "inversesqrt" -> "rsqrt";
                 case "inverse" -> "gl_inverse";
-                case "dFdx" -> "dfdx";
-                case "dFdy" -> "dfdy";
+                case "dFdx", "dFdxFine", "dFdxCoarse" -> "dfdx";
+                case "dFdy", "dFdyFine", "dFdyCoarse" -> "dfdy";
+                case "roundEven" -> "rint";
                 case "floatBitsToInt" -> "as_type<int>";
                 case "floatBitsToUint" -> "as_type<uint>";
                 case "intBitsToFloat" -> "as_type<float>";

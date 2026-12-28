@@ -746,3 +746,67 @@ fragment float4 fs_blit_blend(
 ) {
     return tex0.sample(samp0, in.uv);
 }
+
+// ---------------------------------------------------------------------------
+// Metal 2.4 Spatial Upscaler (AMD FSR 1.0 RCAS-inspired) & Optional Post-FX
+// Safe on macOS 12 / Intel iGPU & AMD dGPU (no MetalFX required).
+// ---------------------------------------------------------------------------
+struct PostFxUniforms {
+    float4 texelSizeAndSize; // xy = 1/srcW, 1/srcH, zw = srcW, srcH
+    float4 params;           // x = sharpness [0..1], y = subtleEnhancements (0/1), z = upscaler (0/1), w = unused
+};
+
+static inline float3 metalmcApplyPostFx(
+    texture2d<float> tex0,
+    sampler samp0,
+    float2 uv,
+    constant PostFxUniforms& pfx
+) {
+    float2 ts = pfx.texelSizeAndSize.xy;
+    float3 c = tex0.sample(samp0, uv).rgb;
+    if (pfx.params.z > 0.5f && pfx.params.x > 0.01f) {
+        // 4-tap cross neighborhood for Robust Contrast Adaptive Sharpening (RCAS)
+        float3 n = tex0.sample(samp0, uv + float2(0.0f, -ts.y)).rgb;
+        float3 s = tex0.sample(samp0, uv + float2(0.0f,  ts.y)).rgb;
+        float3 w = tex0.sample(samp0, uv + float2(-ts.x, 0.0f)).rgb;
+        float3 e = tex0.sample(samp0, uv + float2( ts.x, 0.0f)).rgb;
+
+        float3 minC = min(c, min(min(n, s), min(w, e)));
+        float3 maxC = max(c, max(max(n, s), max(w, e)));
+        // Weight falls off near clipped highlights/shadows to prevent ringing
+        float3 amp = clamp(min(minC, 1.0f - maxC) / max(maxC, float3(1e-4f)), 0.0f, 1.0f);
+        amp = sqrt(amp);
+        float peak = -1.0f / mix(8.0f, 5.0f, clamp(pfx.params.x, 0.0f, 1.0f));
+        float3 wgt = amp * peak;
+        float3 denom = 1.0f + 4.0f * wgt;
+        c = clamp((c + (n + s + w + e) * wgt) / max(denom, float3(1e-4f)), 0.0f, 1.0f);
+    }
+    if (pfx.params.y > 0.5f) {
+        // Subtle optional Metal 2.4 vibrance & contrast curve
+        float luma = dot(c, float3(0.2126f, 0.7152f, 0.0722f));
+        float satBoost = mix(1.08f, 1.0f, clamp(luma, 0.0f, 1.0f));
+        c = mix(float3(luma), c, satBoost);
+        c = clamp((c - 0.5f) * 1.03f + 0.5f, 0.0f, 1.0f);
+    }
+    return c;
+}
+
+fragment float4 fs_blit_fsr(
+    BlitOut in [[stage_in]],
+    texture2d<float> tex0 [[texture(0)]],
+    sampler samp0 [[sampler(0)]],
+    constant PostFxUniforms& pfx [[buffer(0)]]
+) {
+    return float4(metalmcApplyPostFx(tex0, samp0, in.uv, pfx), 1.0f);
+}
+
+fragment float4 fs_blit_fsr_blend(
+    BlitOut in [[stage_in]],
+    texture2d<float> tex0 [[texture(0)]],
+    sampler samp0 [[sampler(0)]],
+    constant PostFxUniforms& pfx [[buffer(0)]]
+) {
+    float a = tex0.sample(samp0, in.uv).a;
+    return float4(metalmcApplyPostFx(tex0, samp0, in.uv, pfx), a);
+}
+

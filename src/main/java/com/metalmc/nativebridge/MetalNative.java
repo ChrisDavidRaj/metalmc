@@ -94,6 +94,13 @@ public final class MetalNative {
     public static native void glGenerateMipmap(long ctx, int texId);
     public static native void glDestroyTexture(long ctx, int texId);
     public static native void glRegisterFboAttachment(long ctx, int fboId, int colorTexId, int depthTexId);
+    public static native void glRegisterFboAttachmentEx(long ctx, int fboId, int attachmentSlot, int texId, int level);
+    public static native void glSetFboDrawBuffers(long ctx, int fboId, int[] colorSlots, int count);
+    public static native void glClearCustomFbo(long ctx, int fboId, float r, float g, float b, float a, float depth, int stencil, int mask);
+    public static native void glBlitCustomFbo(long ctx, int srcFboId, int dstFboId, int sx0, int sy0, int sx1, int sy1, int dx0, int dy0, int dx1, int dy1, int mask, boolean linear);
+    public static native boolean glReadFboPixels(long ctx, int fboId, int x, int y, int width, int height, int glFormat, int glType, long dstPtr, int dstBytes);
+    public static native boolean glGetTexImage(long ctx, int texId, int level, int glFormat, int glType, long dstPtr, int dstBytes);
+    public static native void glCopyTexSubImage2D(long ctx, int fboId, int texId, int level, int xOff, int yOff, int rx, int ry, int w, int h);
     public static native void glDeleteFbo(long ctx, int fboId);
     public static native boolean glDrawGeneric(
         long ctx, int progId, int fboId, int glMode,
@@ -105,7 +112,8 @@ public final class MetalNative {
         int[] tboBufIds, long[] tboOffsets,
         int[] stateInts, float[] stateFloats,
         int tfActive, int rasterizerDiscard,
-        int tfBufId, long tfBufOffset, int tfStrideBytes
+        int[] tfBufIds, long[] tfBufOffsets, int[] tfStrides, int tfSeparate,
+        int[] drawBuffers
     );
     public static native boolean glDispatchComputeGeneric(
         long ctx, int progId, int gx, int gy, int gz,
@@ -115,4 +123,11 @@ public final class MetalNative {
         int[] tboBufIds, long[] tboOffsets
     );
     public static native void glSyncGpu(long ctx);
+
+    // Metal 2.4 pacing, buffer renaming, FSR/CAS post-FX, and hardware queries
+    public static native void setPresentPacing(long ctx, boolean enabled);
+    public static native void setBufferRenaming(long ctx, boolean enabled);
+    public static native void setPostFxConfig(long ctx, boolean fsrEnabled, float casSharpness, boolean subtleEnhancements);
+    public static native String getDepthStencilFormatName(long ctx);
+    public static native double getRefreshRateHz(long ctx);
 }

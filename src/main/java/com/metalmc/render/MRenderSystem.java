@@ -1,6 +1,7 @@
 package com.metalmc.render;
 
 import com.metalmc.MetalBenchRecorder;
+import com.metalmc.MetalConfig;
 import com.metalmc.MetalMCMod;
 import com.metalmc.memory.MappedBuffer;
 import com.metalmc.nativebridge.MetalNative;
@@ -151,14 +152,7 @@ public final class MRenderSystem {
     }
 
     private static float parseRenderScale() {
-        String val = System.getProperty("metalmc.renderScale", System.getenv("METALMC_RENDER_SCALE"));
-        if (val == null || val.isBlank()) return 1.0f;
-        try {
-            float parsed = Float.parseFloat(val.trim());
-            return Math.max(0.25f, Math.min(2.0f, parsed));
-        } catch (NumberFormatException e) {
-            return 1.0f;
-        }
+        return MetalConfig.get().renderScale;
     }
 
     public static long ctx() { return ctx; }
@@ -183,6 +177,11 @@ public final class MRenderSystem {
         if (ctx == 0L) {
             throw new IllegalStateException("[MetalMC] Failed to initialize Apple Metal device/layer.");
         }
+        MetalConfig cfg = MetalConfig.get();
+        cfg.detectHardwareProfile(MetalNative.getDeviceName(ctx));
+        MetalNative.setPresentPacing(ctx, cfg.framePacing);
+        MetalNative.setBufferRenaming(ctx, cfg.bufferRenaming);
+        MetalNative.setPostFxConfig(ctx, cfg.fsrUpscaling, cfg.casSharpness, cfg.subtleEnhancements);
         boolean diag = "true".equalsIgnoreCase(System.getProperty("metalmc.diag"))
             || "1".equals(System.getenv("METALMC_DIAG"));
         String dumpDir = System.getProperty("metalmc.dumpDir", System.getenv("METALMC_DUMP_DIR"));

@@ -56,6 +56,7 @@ public final class GlMetalBackend {
     private static final int GL_CULL_FACE = 0x0B44;
     private static final int GL_DEPTH_TEST = 0x0B71;
     private static final int GL_SCISSOR_TEST = 0x0C11;
+    private static final int GL_STENCIL_TEST = 0x0B90;
     private static final int GL_POLYGON_OFFSET_FILL = 0x8037;
     private static final int GL_RASTERIZER_DISCARD = 0x8C89;
 
@@ -70,8 +71,11 @@ public final class GlMetalBackend {
     private static final int GL_SHADER_STORAGE_BUFFER = 0x90D2;
 
     private static final int GL_COLOR_ATTACHMENT0 = 0x8CE0;
+    private static final int GL_COLOR_ATTACHMENT7 = 0x8CE7;
     private static final int GL_DEPTH_ATTACHMENT = 0x8D00;
     private static final int GL_DEPTH_STENCIL_ATTACHMENT = 0x821A;
+    private static final int GL_STENCIL_ATTACHMENT = 0x8D20;
+    private static final int GL_NONE = 0;
 
     private static final int GL_UNSIGNED_BYTE = 0x1401;
     private static final int GL_UNSIGNED_SHORT = 0x1403;
@@ -80,7 +84,10 @@ public final class GlMetalBackend {
     private static final int MAX_TEX_UNITS = 16;
     private static final int MAX_ATTRIBS = 16;
     private static final int MAX_INDEXED_SLOTS = 16;
+    private static final int MAX_TF_BUFFERS = 4;
+    private static final int MAX_MRT_BUFFERS = 8;
     private static final int SCRATCH_IBO_ID = 0x7F00_0001;
+    private static final int RBO_TEX_BASE = 0x6000_0000;
 
     private static final Object STATE_LOCK = new Object();
 
@@ -123,14 +130,35 @@ public final class GlMetalBackend {
     private static boolean scissorEnabled = false;
     private static int scX = 0, scY = 0, scW = 0, scH = 0;
 
+    // Stencil & clear state
+    private static boolean stencilTest = false;
+    private static int stencilFunc = 7; // ALWAYS
+    private static int stencilRef = 0;
+    private static int stencilReadMask = 0xFF;
+    private static int stencilWriteMask = 0xFF;
+    private static int stencilFail = 0;      // KEEP
+    private static int stencilDepthFail = 0; // KEEP
+    private static int stencilPass = 0;      // KEEP
+    private static float clearR = 0.0f, clearG = 0.0f, clearB = 0.0f, clearA = 0.0f;
+    private static float clearDepth = 1.0f;
+    private static int clearStencil = 0;
+    private static int boundRenderbuffer = 0;
+
+    // MRT active draw buffers (attachment indices 0..7 or -1 for GL_NONE)
+    private static final int[] DRAW_BUFFERS = new int[]{0, -1, -1, -1, -1, -1, -1, -1};
+    private static int drawBufferCount = 1;
+
     // Reusable native scratch buffers
     private static final ByteBuffer ATTRIB_PACK = ByteBuffer.allocateDirect(MAX_ATTRIBS * 32).order(ByteOrder.nativeOrder());
     private static final int[] DRAW_TEX_IDS = new int[MAX_TEX_UNITS];
     private static final int[] DRAW_TEX_TYPES = new int[MAX_TEX_UNITS];
     private static final int[] DRAW_TBO_IDS = new int[12];
     private static final long[] DRAW_TBO_OFFSETS = new long[12];
-    private static final int[] STATE_INTS = new int[21];
+    private static final int[] STATE_INTS = new int[29];
     private static final float[] STATE_FLOATS = new float[2];
+    private static final int[] TF_BUF_IDS = new int[MAX_TF_BUFFERS];
+    private static final long[] TF_BUF_OFFSETS = new long[MAX_TF_BUFFERS];
+    private static final int[] TF_STRIDES = new int[MAX_TF_BUFFERS];
     private static int diagDrawLogs = 0;
     private static int diagDrawFailLogs = 0;
     private static int diagSkipLogs = 0;
@@ -805,11 +833,87 @@ public final class GlMetalBackend {
                 case GL_DEPTH_TEST -> depthTest = enabled;
                 case GL_CULL_FACE -> cullEnabled = enabled;
                 case GL_SCISSOR_TEST -> scissorEnabled = enabled;
+                case GL_STENCIL_TEST -> stencilTest = enabled;
                 case GL_POLYGON_OFFSET_FILL -> polyOffsetEnabled = enabled;
                 case GL_RASTERIZER_DISCARD -> rasterizerDiscard = enabled;
                 default -> {}
             }
         }
+    }
+
+    public static void stencilFunc(int func, int ref, int mask) {
+        synchronized (STATE_LOCK) {
+            if (func >= 0x0200 && func <= 0x0207) {
+                stencilFunc = func - 0x0200;
+            }
+            stencilRef = ref & 0xFF;
+            stencilReadMask = mask & 0xFF;
+        }
+    }
+
+    public static void stencilOp(int sfail, int dpfail, int dppass) {
+        synchronized (STATE_LOCK) {
+            stencilFail = glStencilOpToIdx(sfail);
+            stencilDepthFail = glStencilOpToIdx(dpfail);
+            stencilPass = glStencilOpToIdx(dppass);
+        }
+    }
+
+    public static void stencilMask(int mask) {
+        synchronized (STATE_LOCK) {
+            stencilWriteMask = mask & 0xFF;
+        }
+    }
+
+    public static void clearColor(float r, float g, float b, float a) {
+        synchronized (STATE_LOCK) {
+            clearR = r; clearG = g; clearB = b; clearA = a;
+        }
+    }
+
+    public static void clearDepth(double depth) {
+        synchronized (STATE_LOCK) {
+            clearDepth = (float) Math.max(0.0, Math.min(1.0, depth));
+        }
+    }
+
+    public static void clearStencil(int s) {
+        synchronized (STATE_LOCK) {
+            clearStencil = s & 0xFF;
+        }
+    }
+
+    public static void clearFramebuffer(int fboId, int glMask) {
+        if (!metalReady()) return;
+        int m = 0;
+        if ((glMask & 0x4000) != 0) m |= 1; // GL_COLOR_BUFFER_BIT
+        if ((glMask & 0x0100) != 0) m |= 2; // GL_DEPTH_BUFFER_BIT
+        if ((glMask & 0x0400) != 0) m |= 4; // GL_STENCIL_BUFFER_BIT
+        if (m == 0) return;
+        float r, g, b, a, d;
+        int s;
+        synchronized (STATE_LOCK) {
+            r = clearR; g = clearG; b = clearB; a = clearA;
+            d = clearDepth; s = clearStencil;
+        }
+        if (fboId > 0) {
+            MetalNative.glClearCustomFbo(ctx(), fboId, r, g, b, a, d, s, m);
+        } else {
+            MetalNative.clearRenderTarget(ctx(), 0, r, g, b, a, d, m & 3);
+        }
+    }
+
+    private static int glStencilOpToIdx(int op) {
+        return switch (op) {
+            case 0x0000 -> 1; // GL_ZERO -> MTLStencilOperationZero
+            case 0x1E01 -> 2; // GL_REPLACE -> Replace
+            case 0x1E02 -> 3; // GL_INCR -> IncrementClamp
+            case 0x1E03 -> 4; // GL_DECR -> DecrementClamp
+            case 0x150A -> 5; // GL_INVERT -> Invert
+            case 0x8507 -> 6; // GL_INCR_WRAP -> IncrementWrap
+            case 0x8508 -> 7; // GL_DECR_WRAP -> DecrementWrap
+            default -> 0;     // GL_KEEP -> Keep
+        };
     }
 
     public static void blendFunc(int sfactor, int dfactor) {
@@ -912,11 +1016,116 @@ public final class GlMetalBackend {
 
     public static void framebufferTexture2D(int fboId, int attachment, int textarget, int texId, int level) {
         if (fboId <= 0 || !metalReady()) return;
-        if (attachment == GL_COLOR_ATTACHMENT0) {
-            MetalNative.glRegisterFboAttachment(ctx(), fboId, texId, -1);
-        } else if (attachment == GL_DEPTH_ATTACHMENT || attachment == GL_DEPTH_STENCIL_ATTACHMENT) {
-            MetalNative.glRegisterFboAttachment(ctx(), fboId, -1, texId);
+        if (attachment >= GL_COLOR_ATTACHMENT0 && attachment <= GL_COLOR_ATTACHMENT7) {
+            int slot = attachment - GL_COLOR_ATTACHMENT0;
+            MetalNative.glRegisterFboAttachmentEx(ctx(), fboId, slot, texId, Math.max(0, level));
+        } else if (attachment == GL_DEPTH_ATTACHMENT) {
+            MetalNative.glRegisterFboAttachmentEx(ctx(), fboId, 8, texId, Math.max(0, level));
+        } else if (attachment == GL_DEPTH_STENCIL_ATTACHMENT) {
+            MetalNative.glRegisterFboAttachmentEx(ctx(), fboId, 9, texId, Math.max(0, level));
+        } else if (attachment == GL_STENCIL_ATTACHMENT) {
+            MetalNative.glRegisterFboAttachmentEx(ctx(), fboId, 10, texId, Math.max(0, level));
         }
+    }
+
+    public static void setDrawBuffers(int fboId, int[] bufs, int count) {
+        if (bufs == null || count <= 0) return;
+        int n = Math.min(MAX_MRT_BUFFERS, count);
+        int[] slots = new int[MAX_MRT_BUFFERS];
+        synchronized (STATE_LOCK) {
+            for (int i = 0; i < MAX_MRT_BUFFERS; i++) {
+                if (i < n) {
+                    int b = bufs[i];
+                    if (b >= GL_COLOR_ATTACHMENT0 && b <= GL_COLOR_ATTACHMENT7) {
+                        slots[i] = b - GL_COLOR_ATTACHMENT0;
+                    } else if (b == GL_NONE) {
+                        slots[i] = -1;
+                    } else {
+                        slots[i] = 0;
+                    }
+                } else {
+                    slots[i] = -1;
+                }
+                DRAW_BUFFERS[i] = slots[i];
+            }
+            drawBufferCount = n;
+        }
+        if (fboId > 0 && metalReady()) {
+            MetalNative.glSetFboDrawBuffers(ctx(), fboId, slots, n);
+        }
+    }
+
+    public static void bindRenderbuffer(int renderbuffer) {
+        synchronized (STATE_LOCK) {
+            boundRenderbuffer = Math.max(0, renderbuffer);
+        }
+    }
+
+    public static void deleteRenderbuffer(int renderbuffer) {
+        if (renderbuffer <= 0) return;
+        synchronized (STATE_LOCK) {
+            if (boundRenderbuffer == renderbuffer) boundRenderbuffer = 0;
+        }
+        if (metalReady()) {
+            MetalNative.glDestroyTexture(ctx(), RBO_TEX_BASE + renderbuffer);
+        }
+    }
+
+    public static void renderbufferStorage(int internalformat, int width, int height) {
+        int rbo;
+        synchronized (STATE_LOCK) {
+            rbo = boundRenderbuffer;
+        }
+        if (rbo <= 0 || width <= 0 || height <= 0 || !metalReady()) return;
+        int glFmt = 0x1908; // GL_RGBA
+        int glType = GL_UNSIGNED_BYTE;
+        if (internalformat == 0x81A5 || internalformat == 0x81A6 || internalformat == 0x81A7 || internalformat == 0x8CAC || internalformat == 0x1902) {
+            glFmt = 0x1902; // GL_DEPTH_COMPONENT
+            glType = 0x1406; // GL_FLOAT
+        } else if (internalformat == 0x88F0 || internalformat == 0x84F9 || internalformat == 0x8CAD || internalformat == 0x88F1) {
+            glFmt = 0x84F9; // GL_DEPTH_STENCIL
+            glType = 0x84FA; // GL_UNSIGNED_INT_24_8
+        } else if (internalformat == 0x8D48 || internalformat == 0x1901) {
+            glFmt = 0x1901; // GL_STENCIL_INDEX
+            glType = GL_UNSIGNED_BYTE;
+        }
+        MetalNative.glUploadTexture2D(ctx(), RBO_TEX_BASE + rbo, 0x0DE1, 0, 0, 0, width, height, internalformat, glFmt, glType, 0L, 1, width, height);
+    }
+
+    public static void framebufferRenderbuffer(int fboId, int attachment, int renderbuffer) {
+        if (fboId <= 0) return;
+        int texId = renderbuffer > 0 ? (RBO_TEX_BASE + renderbuffer) : 0;
+        framebufferTexture2D(fboId, attachment, 0x0DE1, texId, 0);
+    }
+
+    public static void blitFramebuffer(int srcFboId, int dstFboId, int sx0, int sy0, int sx1, int sy1, int dx0, int dy0, int dx1, int dy1, int glMask, int filter) {
+        if (!metalReady()) return;
+        int m = 0;
+        if ((glMask & 0x4000) != 0) m |= 1;
+        if ((glMask & 0x0100) != 0) m |= 2;
+        if ((glMask & 0x0400) != 0) m |= 4;
+        if (m == 0) return;
+        boolean linear = (filter == 0x2601); // GL_LINEAR
+        MetalNative.glBlitCustomFbo(ctx(), srcFboId, dstFboId, sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1, m, linear);
+    }
+
+    public static void copyTexSubImage2D(int readFboId, int target, int level, int xoff, int yoff, int x, int y, int width, int height) {
+        if (!metalReady() || width <= 0 || height <= 0) return;
+        int texId = getBoundTexture(target);
+        if (texId <= 0) return;
+        MetalNative.glCopyTexSubImage2D(ctx(), readFboId, texId, Math.max(0, level), xoff, yoff, x, y, width, height);
+    }
+
+    public static boolean readPixels(int readFboId, int x, int y, int width, int height, int format, int type, long dstPtr, int dstBytes) {
+        if (!metalReady() || dstPtr == 0L || width <= 0 || height <= 0 || dstBytes <= 0) return false;
+        return MetalNative.glReadFboPixels(ctx(), readFboId, x, y, width, height, format, type, dstPtr, dstBytes);
+    }
+
+    public static boolean getTexImage(int target, int level, int format, int type, long dstPtr, int dstBytes) {
+        if (!metalReady() || dstPtr == 0L || dstBytes <= 0) return false;
+        int texId = getBoundTexture(target);
+        if (texId <= 0) return false;
+        return MetalNative.glGetTexImage(ctx(), texId, Math.max(0, level), format, type, dstPtr, dstBytes);
     }
 
     public static void deleteFramebuffer(int fboId) {
@@ -1374,12 +1583,31 @@ public final class GlMetalBackend {
             STATE_INTS[18] = scY;
             STATE_INTS[19] = scW;
             STATE_INTS[20] = scH;
+            STATE_INTS[21] = stencilTest ? 1 : 0;
+            STATE_INTS[22] = stencilFunc;
+            STATE_INTS[23] = stencilRef;
+            STATE_INTS[24] = stencilReadMask;
+            STATE_INTS[25] = stencilWriteMask;
+            STATE_INTS[26] = stencilFail;
+            STATE_INTS[27] = stencilDepthFail;
+            STATE_INTS[28] = stencilPass;
             STATE_FLOATS[0] = polyOffsetEnabled ? polyFactor : 0.0f;
             STATE_FLOATS[1] = polyOffsetEnabled ? polyUnits : 0.0f;
 
-            BufferRange tfRange = (tfActive && TF_BINDINGS[0] != null) ? TF_BINDINGS[0] : null;
-            int tfBufId = tfRange != null ? tfRange.bufferId : 0;
-            long tfOff = tfRange != null ? tfRange.offset : 0L;
+            boolean anyTfBound = false;
+            int tfSeparate = layout.isTfSeparateAttribs() ? 1 : 0;
+            int[] layoutStrides = layout.tfBufferStrides();
+            for (int ti = 0; ti < MAX_TF_BUFFERS; ti++) {
+                BufferRange tfR = (tfActive && ti < TF_BINDINGS.length) ? TF_BINDINGS[ti] : null;
+                if (tfActive && tfSeparate == 0 && ti > 0) tfR = null;
+                TF_BUF_IDS[ti] = tfR != null ? tfR.bufferId : 0;
+                TF_BUF_OFFSETS[ti] = tfR != null ? tfR.offset : 0L;
+                int stride = (layoutStrides != null && ti < layoutStrides.length)
+                    ? layoutStrides[ti]
+                    : (ti == 0 ? layout.tfStrideBytes() : 0);
+                TF_STRIDES[ti] = stride;
+                if (tfR != null && tfR.bufferId > 0) anyTfBound = true;
+            }
 
             long c = ctx();
             MCommandEncoder.flush(c);
@@ -1393,25 +1621,26 @@ public final class GlMetalBackend {
                 DRAW_TEX_IDS, DRAW_TEX_TYPES,
                 DRAW_TBO_IDS, DRAW_TBO_OFFSETS,
                 STATE_INTS, STATE_FLOATS,
-                (tfActive && tfBufId > 0) ? 1 : 0,
+                (tfActive && anyTfBound) ? 1 : 0,
                 rasterizerDiscard ? 1 : 0,
-                tfBufId, tfOff, layout.tfStrideBytes()
+                TF_BUF_IDS, TF_BUF_OFFSETS, TF_STRIDES, tfSeparate,
+                DRAW_BUFFERS
             );
             MCommandEncoder.invalidatePipelineState();
             MTextureSelector.reset();
             if (!ok && diagDrawFailLogs < 12) {
                 diagDrawFailLogs++;
                 MetalMCMod.LOGGER.error(
-                    "[MetalMC-GL] glDrawGeneric returned FALSE: prog={} metal={} fbo={} mode={} first={} count={} inst={} idxType={} ibo={} attribs={} tf={} discard={} tfBuf={} tfStride={}",
+                    "[MetalMC-GL] glDrawGeneric returned FALSE: prog={} metal={} fbo={} mode={} first={} count={} inst={} idxType={} ibo={} attribs={} tf={} sep={} discard={} tfBuf0={} tfStride0={}",
                     progId, metalProgId, fboId, glMode, firstOrBaseVertex, count, instanceCount,
-                    indexType, indexBufId, packedCount, tfActive, rasterizerDiscard, tfBufId, layout.tfStrideBytes()
+                    indexType, indexBufId, packedCount, tfActive, tfSeparate, rasterizerDiscard, TF_BUF_IDS[0], TF_STRIDES[0]
                 );
             } else if (ok && diagDrawLogs < 12) {
                 diagDrawLogs++;
                 MetalMCMod.LOGGER.info(
-                    "[MetalMC-GL] draw OK: prog={} metal={} fbo={} mode={} count={} inst={} idxType={} ibo={} attribs={} tf={} discard={} tfBuf={} tfStride={}",
+                    "[MetalMC-GL] draw OK: prog={} metal={} fbo={} mode={} count={} inst={} idxType={} ibo={} attribs={} tf={} sep={} discard={} tfBuf0={} tfStride0={}",
                     progId, metalProgId, fboId, glMode, count, instanceCount,
-                    indexType, indexBufId, packedCount, tfActive, rasterizerDiscard, tfBufId, layout.tfStrideBytes()
+                    indexType, indexBufId, packedCount, tfActive, tfSeparate, rasterizerDiscard, TF_BUF_IDS[0], TF_STRIDES[0]
                 );
             }
             return ok;

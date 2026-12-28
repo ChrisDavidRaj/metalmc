@@ -95,6 +95,8 @@ public final class GlslReflection {
         int uniformBufferSize,
         int tboCompsOffset,
         int tfStrideBytes,
+        int tfBufferMode,
+        int[] tfBufferStrides,
         int localSizeX,
         int localSizeY,
         int localSizeZ,
@@ -108,8 +110,23 @@ public final class GlslReflection {
         Map<String, Integer> uniformBlockBindings,
         String errorMessage
     ) {
+        public static final int MAX_TF_BUFFERS = 4;
+
         public boolean isValid() {
             return mslSource != null && !mslSource.isEmpty() && (errorMessage == null || errorMessage.isEmpty());
+        }
+
+        public boolean isTfSeparateAttribs() {
+            return tfBufferMode == 0x8C8D; // GL_SEPARATE_ATTRIBS
+        }
+
+        public int tfBufferCount() {
+            if (tfVaryings == null || tfVaryings.isEmpty()) return 0;
+            if (!isTfSeparateAttribs()) return 1;
+            if (tfBufferStrides != null && tfBufferStrides.length > 0) {
+                return Math.min(MAX_TF_BUFFERS, tfBufferStrides.length);
+            }
+            return Math.min(MAX_TF_BUFFERS, tfVaryings.size());
         }
 
         public static ProgramLayout error(String message) {
@@ -120,6 +137,8 @@ public final class GlslReflection {
                 0,
                 -1,
                 0,
+                0x8C8C,
+                new int[0],
                 1, 1, 1,
                 Collections.emptyMap(),
                 Collections.emptyMap(),

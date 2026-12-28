@@ -141,6 +141,16 @@ public final class MPipeline {
                 if (name.contains("cutout") || name.contains("translucent") || name.contains("no_cull")) {
                     cutoff = 0.1f;
                 }
+            } else if (name.contains("instanced") || name.contains("cubes") || name.contains("fauna")
+                    || name.contains("creature") || name.contains("mob") || name.contains("skinned")) {
+                // Modded entity/geometry core shaders (e.g., faunaengine:fauna_instanced, fauna_cubes)
+                prog = (format != null && format.hasNormal()) ? MShaderProgram.ENTITY_LIT : MShaderProgram.POSITION_TEX_COLOR;
+                lightmap = (format != null && format.hasUV(2)) || name.contains("lit");
+                overlay = prog == MShaderProgram.ENTITY_LIT;
+                fog = true;
+                if (name.contains("cutout") || name.contains("alpha") || name.contains("translucent")) {
+                    cutoff = 0.1f;
+                }
             } else if (name.contains("solid") || name.contains("cutout") || name.contains("translucent") || name.contains("tripwire")) {
                 prog = MShaderProgram.TERRAIN;
                 lightmap = true;
@@ -153,6 +163,9 @@ public final class MPipeline {
                     : MShaderProgram.POSITION_TEX_COLOR;
                 lightmap = name.contains("lightmap") || (format != null && format.hasUV(2));
                 fog = lightmap;
+                if (name.contains(":")) {
+                    logCustomShaderFallback(name, prog, format);
+                }
             }
         } else if (format != null) {
             if (format.hasPosition() && format.hasNormal()) {
@@ -176,5 +189,20 @@ public final class MPipeline {
             }
         }
         return new MPipeline(prog.id, name != null ? name : "unknown", cutoff, lightmap, overlay, fog);
+    }
+
+    private static final java.util.Set<String> LOGGED_CUSTOM_SHADERS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static void logCustomShaderFallback(String name, MShaderProgram prog, VertexFormat format) {
+        if (LOGGED_CUSTOM_SHADERS.add(name) && com.metalmc.MetalConfig.get().shaderDiagLogs) {
+            com.metalmc.MetalMCMod.LOGGER.info(
+                "[MetalMC] Modded core shader '{}' mapped to {} (uv0={}, uv2={}, color={}, normal={})",
+                name, prog.name(),
+                format != null && format.hasUV(0),
+                format != null && format.hasUV(2),
+                format != null && format.hasColor(),
+                format != null && format.hasNormal()
+            );
+        }
     }
 }

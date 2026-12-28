@@ -2,6 +2,7 @@ package com.metalmc.integration.opengl;
 
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.GLCapabilities;
+import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -274,15 +275,19 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static void glClear(int mask) {
+        GlMetalBackend.clearFramebuffer(drawFramebuffer, mask);
     }
 
     public static void glClearColor(float red, float green, float blue, float alpha) {
+        GlMetalBackend.clearColor(red, green, blue, alpha);
     }
 
     public static void glClearDepth(double depth) {
+        GlMetalBackend.clearDepth(depth);
     }
 
     public static void glClearStencil(int s) {
+        GlMetalBackend.clearStencil(s);
     }
 
     public static void glBlendFunc(int sfactor, int dfactor) {
@@ -326,12 +331,15 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static void glStencilFunc(int func, int ref, int mask) {
+        GlMetalBackend.stencilFunc(func, ref, mask);
     }
 
     public static void glStencilOp(int sfail, int dpfail, int dppass) {
+        GlMetalBackend.stencilOp(sfail, dpfail, dppass);
     }
 
     public static void glStencilMask(int mask) {
+        GlMetalBackend.stencilMask(mask);
     }
 
     public static void glLogicOp(int opcode) {
@@ -354,15 +362,50 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static void glReadPixels(int x, int y, int width, int height, int format, int type, ByteBuffer pixels) {
+        if (pixels == null || width <= 0 || height <= 0 || pixels.remaining() <= 0) return;
+        if (pixels.isDirect()) {
+            GlMetalBackend.readPixels(readFramebuffer, x, y, width, height, format, type, MemoryUtil.memAddress(pixels), pixels.remaining());
+        } else {
+            ByteBuffer tmp = MemoryUtil.memAlloc(pixels.remaining());
+            try {
+                if (GlMetalBackend.readPixels(readFramebuffer, x, y, width, height, format, type, MemoryUtil.memAddress(tmp), tmp.remaining())) {
+                    pixels.duplicate().put(tmp);
+                }
+            } finally {
+                MemoryUtil.memFree(tmp);
+            }
+        }
     }
 
     public static void glReadPixels(int x, int y, int width, int height, int format, int type, long pixels) {
+        if (pixels == 0L || width <= 0 || height <= 0) return;
+        int estBytes = Math.max(0, width) * Math.max(0, height) * 16;
+        GlMetalBackend.readPixels(readFramebuffer, x, y, width, height, format, type, pixels, estBytes);
     }
 
     public static void glReadPixels(int x, int y, int width, int height, int format, int type, IntBuffer pixels) {
+        if (pixels == null || width <= 0 || height <= 0 || pixels.remaining() <= 0) return;
+        int bytes = pixels.remaining() * 4;
+        if (pixels.isDirect()) {
+            GlMetalBackend.readPixels(readFramebuffer, x, y, width, height, format, type, MemoryUtil.memAddress(pixels), bytes);
+        } else {
+            ByteBuffer tmp = MemoryUtil.memAlloc(bytes);
+            try {
+                if (GlMetalBackend.readPixels(readFramebuffer, x, y, width, height, format, type, MemoryUtil.memAddress(tmp), bytes)) {
+                    tmp.order(ByteOrder.nativeOrder()).asIntBuffer().get(pixels.array(), pixels.arrayOffset() + pixels.position(), pixels.remaining());
+                }
+            } finally {
+                MemoryUtil.memFree(tmp);
+            }
+        }
     }
 
     public static void glReadPixels(int x, int y, int width, int height, int format, int type, FloatBuffer pixels) {
+        if (readFramebuffer > 0 && pixels != null && pixels.isDirect() && pixels.remaining() > 0) {
+            if (GlMetalBackend.readPixels(readFramebuffer, x, y, width, height, format, type, MemoryUtil.memAddress(pixels), pixels.remaining() * 4)) {
+                return;
+            }
+        }
         GlDepthReadback.readPixels(x, y, width, height, format, type, pixels);
     }
 
@@ -560,15 +603,45 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static void glCopyTexSubImage2D(int target, int level, int xoffset, int yoffset, int x, int y, int width, int height) {
+        GlMetalBackend.copyTexSubImage2D(readFramebuffer, target, level, xoffset, yoffset, x, y, width, height);
     }
 
     public static void glGetTexImage(int target, int level, int format, int type, ByteBuffer pixels) {
+        if (pixels == null || pixels.remaining() <= 0) return;
+        if (pixels.isDirect()) {
+            GlMetalBackend.getTexImage(target, level, format, type, MemoryUtil.memAddress(pixels), pixels.remaining());
+        } else {
+            ByteBuffer tmp = MemoryUtil.memAlloc(pixels.remaining());
+            try {
+                if (GlMetalBackend.getTexImage(target, level, format, type, MemoryUtil.memAddress(tmp), tmp.remaining())) {
+                    pixels.duplicate().put(tmp);
+                }
+            } finally {
+                MemoryUtil.memFree(tmp);
+            }
+        }
     }
 
     public static void glGetTexImage(int target, int level, int format, int type, IntBuffer pixels) {
+        if (pixels == null || pixels.remaining() <= 0) return;
+        int bytes = pixels.remaining() * 4;
+        if (pixels.isDirect()) {
+            GlMetalBackend.getTexImage(target, level, format, type, MemoryUtil.memAddress(pixels), bytes);
+        } else {
+            ByteBuffer tmp = MemoryUtil.memAlloc(bytes);
+            try {
+                if (GlMetalBackend.getTexImage(target, level, format, type, MemoryUtil.memAddress(tmp), bytes)) {
+                    tmp.order(ByteOrder.nativeOrder()).asIntBuffer().get(pixels.array(), pixels.arrayOffset() + pixels.position(), pixels.remaining());
+                }
+            } finally {
+                MemoryUtil.memFree(tmp);
+            }
+        }
     }
 
     public static void glGetTexImage(int target, int level, int format, int type, long pixels) {
+        if (pixels == 0L) return;
+        GlMetalBackend.getTexImage(target, level, format, type, pixels, 64 * 1024 * 1024);
     }
 
     public static boolean glIsTexture(int texture) {
@@ -1302,12 +1375,25 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static void glDrawBuffers(int buf) {
+        GlMetalBackend.setDrawBuffers(drawFramebuffer, new int[]{buf}, 1);
     }
 
     public static void glDrawBuffers(int[] bufs) {
+        if (bufs != null && bufs.length > 0) {
+            GlMetalBackend.setDrawBuffers(drawFramebuffer, bufs, bufs.length);
+        }
     }
 
     public static void glDrawBuffers(IntBuffer bufs) {
+        if (bufs != null && bufs.remaining() > 0) {
+            int n = Math.min(8, bufs.remaining());
+            int[] arr = new int[n];
+            IntBuffer dup = bufs.duplicate();
+            for (int i = 0; i < n; i++) {
+                arr[i] = dup.get();
+            }
+            GlMetalBackend.setDrawBuffers(drawFramebuffer, arr, n);
+        }
     }
 
     // ---- GL30 framebuffers, renderbuffers, VAOs ----
@@ -1367,9 +1453,12 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static void glFramebufferRenderbuffer(int target, int attachment, int renderbuffertarget, int renderbuffer) {
+        int fbo = (target == GL_READ_FRAMEBUFFER) ? readFramebuffer : drawFramebuffer;
+        GlMetalBackend.framebufferRenderbuffer(fbo, attachment, renderbuffer);
     }
 
     public static void glBlitFramebuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter) {
+        GlMetalBackend.blitFramebuffer(readFramebuffer, drawFramebuffer, srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
     }
 
     public static int glGenRenderbuffers() {
@@ -1377,12 +1466,15 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static void glBindRenderbuffer(int target, int renderbuffer) {
+        GlMetalBackend.bindRenderbuffer(renderbuffer);
     }
 
     public static void glDeleteRenderbuffers(int renderbuffer) {
+        GlMetalBackend.deleteRenderbuffer(renderbuffer);
     }
 
     public static void glRenderbufferStorage(int target, int internalformat, int width, int height) {
+        GlMetalBackend.renderbufferStorage(internalformat, width, height);
     }
 
     public static void glGenerateMipmap(int target) {
