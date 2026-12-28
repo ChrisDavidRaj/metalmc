@@ -184,8 +184,10 @@ public final class MRenderSystem {
     public static void diagOnWorldFrameEnd() {
         if (diagWorldFramesLogged < 3) {
             diagWorldFramesLogged++;
-            projectionMatrix.getMatrix4f(SCRATCH_PROJ).get(diagP0);
-            modelViewMatrix.getMatrix4f(SCRATCH_MV).get(diagM0);
+            projectionMatrix.getMatrix4f(SCRATCH_PROJ);
+            SCRATCH_PROJ.get(diagP0);
+            modelViewMatrix.getMatrix4f(SCRATCH_MV);
+            SCRATCH_MV.get(diagM0);
             MetalMCMod.LOGGER.info(
                 "[MetalMC-WorldDiag] end frame={} imm={} vbo={} terrainAreas={} terrainSecs={} colorClears={} fboBlits={} fbo={} vp=({},{},{},{}) scissor={}({},{},{},{}) depth=(test={},write={},func={}) cull={} mask=0x{} fog=(s={},e={},sh={},rgba=({},{},{},{})) tex=({},{},{}) proj[0,5,10,14]=({},{},{},{}) mv[12,13,14,15]=({},{},{},{})",
                 frameCounter, diagFrameImmDraws, diagFrameVboDraws, diagFrameTerrainAreas, diagFrameTerrainSections,
