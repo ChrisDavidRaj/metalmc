@@ -852,13 +852,15 @@ public final class GlslToMslTranslator {
             emitUserStructs(msl);
             emitUniformStruct(msl);
 
-            // Vertex input struct
-            msl.append("struct GlVertIn {\n");
-            for (AttribInfo a : attrs) {
-                msl.append("    ").append(toMslType(a.glslType())).append(' ').append(safeIdent(a.name()))
-                    .append(" [[attribute(").append(a.location()).append(")]];\n");
+            // Vertex input struct (omitted for vertex-pulling shaders with zero attributes)
+            if (!attrs.isEmpty()) {
+                msl.append("struct GlVertIn {\n");
+                for (AttribInfo a : attrs) {
+                    msl.append("    ").append(toMslType(a.glslType())).append(' ').append(safeIdent(a.name()))
+                        .append(" [[attribute(").append(a.location()).append(")]];\n");
+                }
+                msl.append("};\n\n");
             }
-            msl.append("};\n\n");
 
             // Varyings struct
             boolean emitPointSize = vs.usedBuiltins.contains("gl_PointSize") || tfList.stream().anyMatch(v -> v.name().equals("gl_PointSize"));
@@ -1338,7 +1340,9 @@ public final class GlslToMslTranslator {
             int tfBufCount = !hasTf ? 0 : (separateTf ? Math.min(ProgramLayout.MAX_TF_BUFFERS, tfList.size()) : 1);
             int[] tfSlots = {28, 12, 13, 14};
             msl.append("vertex GlVaryings vs_main(\n");
-            msl.append("    GlVertIn _gl_in [[stage_in]],\n");
+            if (!attrs.isEmpty()) {
+                msl.append("    GlVertIn _gl_in [[stage_in]],\n");
+            }
             msl.append("    constant GlUniforms& _gl_u [[buffer(8)]],\n");
             emitTextureAndBufferParams(msl, true);
             if (hasTf) {

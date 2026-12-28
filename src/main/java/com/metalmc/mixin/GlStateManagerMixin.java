@@ -27,7 +27,8 @@ public final class GlStateManagerMixin {
     @Unique private static int metalmc$unpackRowLength = 0;
     @Unique private static int metalmc$unpackSkipRows = 0;
     @Unique private static int metalmc$unpackSkipPixels = 0;
-    @Unique private static int metalmc$ignoredUseProgLogs = 0;
+    @Unique private static final java.util.Set<String> metalmc$ignoredUseProgKeys = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    @Unique private static final java.util.Set<String> metalmc$moddedCreateProgCallers = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     // --- Scissor ---
     @Inject(method = "_disableScissorTest", at = @At("HEAD"), cancellable = true)
@@ -441,7 +442,15 @@ public final class GlStateManagerMixin {
 
     @Inject(method = "glCreateProgram", at = @At("HEAD"), cancellable = true)
     private static void metalmc$createProgram(CallbackInfoReturnable<Integer> cir) {
-        if (MetalMCMod.isMacOS()) cir.setReturnValue(MRenderSystem.nextSyntheticShaderId());
+        if (!MetalMCMod.isMacOS()) return;
+        int id = MRenderSystem.nextSyntheticShaderId();
+        String caller = MRenderSystem.diagCaller();
+        if (!caller.startsWith("net.minecraft.") && !caller.startsWith("com.mojang.")
+                && metalmc$moddedCreateProgCallers.size() < 16
+                && metalmc$moddedCreateProgCallers.add(caller)) {
+            MetalMCMod.LOGGER.info("[MetalMC-GL] GlStateManager.glCreateProgram stubbed id={} caller={}", id, caller);
+        }
+        cir.setReturnValue(id);
     }
 
     @Inject(method = "glAttachShader", at = @At("HEAD"), cancellable = true)
@@ -458,11 +467,14 @@ public final class GlStateManagerMixin {
         if (!MetalMCMod.isMacOS()) return;
         if (p == 0 || com.metalmc.integration.opengl.GlProgramRuntime.isProgram(p)) {
             com.metalmc.integration.opengl.GlProgramRuntime.useProgram(p, "GSM");
-        } else if (metalmc$ignoredUseProgLogs < 8) {
-            metalmc$ignoredUseProgLogs++;
-            com.metalmc.render.MPipeline bp = MRenderSystem.boundPipeline();
-            MetalMCMod.LOGGER.info("[MetalMC-GL] _glUseProgram ignored non-GL id={} boundPipeline={} caller={}",
-                p, bp != null ? bp.name() : "null", MRenderSystem.diagCaller());
+        } else {
+            String caller = MRenderSystem.diagCaller();
+            String key = p + "|" + caller;
+            if (metalmc$ignoredUseProgKeys.size() < 32 && metalmc$ignoredUseProgKeys.add(key)) {
+                com.metalmc.render.MPipeline bp = MRenderSystem.boundPipeline();
+                MetalMCMod.LOGGER.info("[MetalMC-GL] _glUseProgram ignored non-GL id={} boundPipeline={} caller={}",
+                    p, bp != null ? bp.name() : "null", caller);
+            }
         }
         ci.cancel();
     }

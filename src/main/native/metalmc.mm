@@ -559,12 +559,18 @@ static id<MTLDepthStencilState> getOrCreateDepthState(MetalContext *ctx) {
     return getOrCreateDepthStateForParams(ctx, ctx->state.depthTest, ctx->state.depthWrite, ctx->state.depthFunc);
 }
 
-static bool ensureEncoder(MetalContext *ctx) {
+static bool ensureEncoder(MetalContext *ctx, std::string *outError = nullptr) {
     if (ctx->activeEncoder != nil) return true;
     flushPendingBlits(ctx);
     endActiveBlitEncoder(ctx);
-    if (ctx->commandBuffer == nil) return false;
-    if (ctx->drawableWidth <= 0 || ctx->drawableHeight <= 0) return false;
+    if (ctx->commandBuffer == nil) {
+        if (outError) *outError = "ensureEncoder: commandBuffer==nil";
+        return false;
+    }
+    if (ctx->drawableWidth <= 0 || ctx->drawableHeight <= 0) {
+        if (outError) *outError = "ensureEncoder: drawableSize<=0";
+        return false;
+    }
 
     MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor renderPassDescriptor];
     int targetW = ctx->drawableWidth;
@@ -572,7 +578,10 @@ static bool ensureEncoder(MetalContext *ctx) {
 
     if (ctx->boundFboId != 0) {
         auto it = ctx->fbos.find(ctx->boundFboId);
-        if (it == ctx->fbos.end() || it->second.colorTex == nil) return false;
+        if (it == ctx->fbos.end() || it->second.colorTex == nil) {
+            if (outError) *outError = "ensureEncoder: boundFbo missing or colorTex==nil";
+            return false;
+        }
         MetalFBO &fbo = it->second;
         targetW = fbo.width;
         targetH = fbo.height;
@@ -599,11 +608,17 @@ static bool ensureEncoder(MetalContext *ctx) {
             }
         }
     } else {
-        if (ctx->metalLayer == nil) return false;
+        if (ctx->metalLayer == nil) {
+            if (outError) *outError = "ensureEncoder: metalLayer==nil";
+            return false;
+        }
         if (ctx->currentDrawable == nil) {
             ctx->currentDrawableFramebufferOnly = (ctx->metalLayer.framebufferOnly == YES);
             ctx->currentDrawable = [ctx->metalLayer nextDrawable];
-            if (ctx->currentDrawable == nil) return false;
+            if (ctx->currentDrawable == nil) {
+                if (outError) *outError = "ensureEncoder: nextDrawable==nil";
+                return false;
+            }
         }
         rpd.colorAttachments[0].texture = ctx->currentDrawable.texture;
         rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
@@ -629,7 +644,10 @@ static bool ensureEncoder(MetalContext *ctx) {
     }
 
     ctx->activeEncoder = [ctx->commandBuffer renderCommandEncoderWithDescriptor:rpd];
-    if (ctx->activeEncoder == nil) return false;
+    if (ctx->activeEncoder == nil) {
+        if (outError) *outError = "ensureEncoder: renderCommandEncoder==nil";
+        return false;
+    }
 
     ctx->activePso = nil;
     ctx->activeDepthState = nil;
@@ -4623,8 +4641,12 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
     if (!ptr || progId <= 0 || count <= 0 || instanceCount <= 0) return JNI_FALSE;
     @autoreleasepool {
         auto *ctx = reinterpret_cast<MetalContext *>(ptr);
+        ctx->lastDynamicError.clear();
         auto pit = ctx->dynamicPrograms.find(progId);
-        if (pit == ctx->dynamicPrograms.end() || pit->second.vsFunc == nil) return JNI_FALSE;
+        if (pit == ctx->dynamicPrograms.end() || pit->second.vsFunc == nil) {
+            ctx->lastDynamicError = "glDrawGeneric: missing program or vsFunc";
+            return JNI_FALSE;
+        }
         auto &prog = pit->second;
 
         glEnsureFallbacks(ctx);
@@ -4652,7 +4674,7 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
 
         // If Transform Feedback needs CPU de-indexing of a GPU-dirty index or vertex buffer, flush BEFORE opening any encoder
         bool preHasIndexBuf = (indexType != 0 && indexBufId > 0 && ctx->glBuffers.count(indexBufId) && ctx->glBuffers[indexBufId].buffer != nil);
-        if (tfActive != 0 && preHasIndexBuf) {
+        if (tfActive == 1 && preHasIndexBuf) {
             bool needSyncForTf = ctx->glBuffers[indexBufId].gpuDirty;
             if (!needSyncForTf && attribsPtr != 0 && attribCount > 0) {
                 const GlAttribDesc *preAttribs = reinterpret_cast<const GlAttribDesc *>(attribsPtr);
@@ -4684,7 +4706,10 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
             endActiveEncoder(ctx);
             endActiveBlitEncoder(ctx);
             flushPendingBlits(ctx);
-            if (ctx->commandBuffer == nil) return JNI_FALSE;
+            if (ctx->commandBuffer == nil) {
+                ctx->lastDynamicError = "glDrawGeneric(customFbo): commandBuffer==nil";
+                return JNI_FALSE;
+            }
             auto &gfbo = ctx->glFbos[fboId];
             MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor renderPassDescriptor];
             bool hasAnyColor = false;
@@ -4738,11 +4763,21 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
                 rpd.stencilAttachment.clearStencil = gfbo.clearStencil;
                 gfbo.stencilCleared = true;
             }
-            if (!hasAnyColor && depthFmt == MTLPixelFormatInvalid && stencilFmt == MTLPixelFormatInvalid) return JNI_FALSE;
+            if (!hasAnyColor && depthFmt == MTLPixelFormatInvalid && stencilFmt == MTLPixelFormatInvalid) {
+                ctx->lastDynamicError = "glDrawGeneric(customFbo): no valid attachments";
+                return JNI_FALSE;
+            }
             enc = [ctx->commandBuffer renderCommandEncoderWithDescriptor:rpd];
-            if (!enc) return JNI_FALSE;
+            if (!enc) {
+                ctx->lastDynamicError = "glDrawGeneric(customFbo): renderCommandEncoder==nil";
+                return JNI_FALSE;
+            }
         } else {
-            if (!ensureEncoder(ctx)) return JNI_FALSE;
+            std::string encErr;
+            if (!ensureEncoder(ctx, &encErr)) {
+                ctx->lastDynamicError = encErr.empty() ? "glDrawGeneric: ensureEncoder failed" : encErr;
+                return JNI_FALSE;
+            }
             enc = ctx->activeEncoder;
             colorFmts[0] = MTLPixelFormatBGRA8Unorm;
             depthFmt = MTLPixelFormatDepth32Float;
@@ -4847,7 +4882,7 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
                 desc.fragmentFunction = prog.fsFunc;
                 desc.rasterizationEnabled = YES;
             }
-            desc.vertexDescriptor = vd;
+            desc.vertexDescriptor = (safeAttribCount > 0) ? vd : nil;
             MTLColorWriteMask cm = MTLColorWriteMaskNone;
             if (st[11] & 1) cm |= MTLColorWriteMaskRed;
             if (st[11] & 2) cm |= MTLColorWriteMaskGreen;
@@ -4872,6 +4907,10 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
             NSError *perr = nil;
             pso = [ctx->device newRenderPipelineStateWithDescriptor:desc error:&perr];
             if (!pso) {
+                std::string msg = (perr && perr.localizedDescription)
+                    ? std::string([perr.localizedDescription UTF8String])
+                    : "unknown error";
+                ctx->lastDynamicError = "Dynamic PSO failed: " + msg;
                 NSLog(@"[MetalMC-GL] Dynamic PSO failed: %@", perr);
                 if (useCustomFbo) [enc endEncoding];
                 return JNI_FALSE;
@@ -4922,7 +4961,7 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
 
         // Check if we need sequential emission-order de-indexing for indexed Transform Feedback draws
         bool hasIndexBuf = (indexType != 0 && indexBufId > 0 && ctx->glBuffers.count(indexBufId) && ctx->glBuffers[indexBufId].buffer != nil);
-        bool deindexForTf = (tfActive != 0 && hasIndexBuf);
+        bool deindexForTf = (tfActive == 1 && hasIndexBuf);
         std::vector<uint32_t> tfEmissionIndices;
         MTLPrimitiveType pt = glModeToMetal(glMode);
 
@@ -5092,7 +5131,9 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
         }
 
         // Bind Transform Feedback output buffers (slots 28, 12, 13, 14), original vertex IDs (15), & GlTfMeta (29)
-        if (tfActive != 0) {
+        // tfActive == 1: TF active with at least one bound output buffer
+        // tfActive == 2: shader declares TF varyings but no TF output buffer is bound (guard all slots with fallbackZeroBuf)
+        if (tfActive == 1) {
             static const NSUInteger kTfSlots[4] = {28, 12, 13, 14};
             jint tfBufIds[4] = {0, 0, 0, 0};
             jlong tfOffs[4] = {0, 0, 0, 0};
@@ -5114,6 +5155,7 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
             meta.baseVertex = deindexForTf ? 0u : static_cast<uint32_t>(std::max(0, firstOrBaseVertex));
             uint32_t boundCount = 0;
             for (int ti = 0; ti < tfBindCount; ++ti) {
+                bool bound = false;
                 if (tfBufIds[ti] > 0) {
                     auto tfit = ctx->glBuffers.find(tfBufIds[ti]);
                     if (tfit != ctx->glBuffers.end() && tfit->second.buffer != nil) {
@@ -5130,8 +5172,10 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
                         tfit->second.lastUseFrame = ctx->frameIndex;
                         ctx->glAnyGpuWritePending = true;
                         boundCount++;
+                        bound = true;
                     }
-                } else if (ti > 0 && tfSeparate != 0) {
+                }
+                if (!bound) {
                     [enc setVertexBuffer:ctx->fallbackZeroBuf offset:0 atIndex:kTfSlots[ti]];
                 }
             }
@@ -5150,6 +5194,14 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
                 [enc setVertexBuffer:ctx->fallbackZeroBuf offset:0 atIndex:15];
                 meta.useOrigVid = 0u;
             }
+            [enc setVertexBytes:&meta length:sizeof(meta) atIndex:29];
+        } else if (tfActive == 2) {
+            static const NSUInteger kTfSlots[4] = {28, 12, 13, 14};
+            GlTfMeta meta{};
+            for (int ti = 0; ti < 4; ++ti) {
+                [enc setVertexBuffer:ctx->fallbackZeroBuf offset:0 atIndex:kTfSlots[ti]];
+            }
+            [enc setVertexBuffer:ctx->fallbackZeroBuf offset:0 atIndex:15];
             [enc setVertexBytes:&meta length:sizeof(meta) atIndex:29];
         }
 

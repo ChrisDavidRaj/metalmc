@@ -184,6 +184,7 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     private static final Set<Integer> LOGGED_UNKNOWN_GET_INTS = ConcurrentHashMap.newKeySet();
+    private static final AtomicInteger DIAG_TF_BIND_BUF_LOGS = new AtomicInteger(0);
 
     private static String firstExternalCaller() {
         StackTraceElement[] st = Thread.currentThread().getStackTrace();
@@ -724,6 +725,9 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
         }
         if (target == 0x8893) { // GL_ELEMENT_ARRAY_BUFFER
             GlMetalBackend.bindElementArrayBuffer(buffer);
+        } else if (target == 0x8C8E && DIAG_TF_BIND_BUF_LOGS.getAndIncrement() < 4) { // GL_TRANSFORM_FEEDBACK_BUFFER
+            LOGGER.info("[MetalMC-GL] glBindBuffer(GL_TRANSFORM_FEEDBACK_BUFFER, buf={}, caller={})",
+                buffer, firstExternalCaller());
         }
     }
 

@@ -163,8 +163,9 @@ public final class GlMetalBackend {
     private static int diagDrawFailLogs = 0;
     private static int diagSkipLogs = 0;
     private static volatile boolean diagTexBufLogged = false;
-    private static volatile boolean diagTfLogged = false;
-    private static volatile boolean diagTfBindLogged = false;
+    private static int diagTfLogs = 0;
+    private static int diagTfBindLogs = 0;
+    private static int diagOtherBindLogs = 0;
 
     private GlMetalBackend() {}
 
@@ -467,14 +468,25 @@ public final class GlMetalBackend {
         synchronized (STATE_LOCK) {
             if (target == GL_TRANSFORM_FEEDBACK_BUFFER) {
                 TF_BINDINGS[index] = range;
-                if (!diagTfBindLogged && bufId > 0) {
-                    diagTfBindLogged = true;
-                    MetalMCMod.LOGGER.info("[MetalMC-GL] First TF bind(idx={}, buf={}, off={}, size={})", index, bufId, offset, size);
+                if (diagTfBindLogs < 12) {
+                    diagTfBindLogs++;
+                    MetalMCMod.LOGGER.info("[MetalMC-GL] TF bind(idx={}, buf={}, off={}, size={}, caller={})",
+                        index, bufId, offset, size, MRenderSystem.diagCaller());
                 }
             } else if (target == GL_UNIFORM_BUFFER) {
                 UBO_BINDINGS[index] = range;
+                if (bufId > 0 && diagOtherBindLogs < 4) {
+                    diagOtherBindLogs++;
+                    MetalMCMod.LOGGER.info("[MetalMC-GL] UBO bind(idx={}, buf={}, off={}, size={}, caller={})",
+                        index, bufId, offset, size, MRenderSystem.diagCaller());
+                }
             } else if (target == GL_SHADER_STORAGE_BUFFER) {
                 SSBO_BINDINGS[index] = range;
+                if (bufId > 0 && diagOtherBindLogs < 4) {
+                    diagOtherBindLogs++;
+                    MetalMCMod.LOGGER.info("[MetalMC-GL] SSBO bind(idx={}, buf={}, off={}, size={}, caller={})",
+                        index, bufId, offset, size, MRenderSystem.diagCaller());
+                }
             }
         }
     }
@@ -1017,13 +1029,20 @@ public final class GlMetalBackend {
     // -------------------------------------------------------------------------
 
     public static void beginTransformFeedback(int primitiveMode) {
+        int tfBuf0;
+        boolean shouldLog;
         synchronized (STATE_LOCK) {
             tfActive = true;
             tfPrimitiveMode = primitiveMode;
+            tfBuf0 = (TF_BINDINGS[0] != null) ? TF_BINDINGS[0].bufferId : 0;
+            shouldLog = diagTfLogs < 4;
+            if (shouldLog) diagTfLogs++;
         }
-        if (!diagTfLogged) {
-            diagTfLogged = true;
-            MetalMCMod.LOGGER.info("[MetalMC-GL] First beginTransformFeedback(mode=0x{})", Integer.toHexString(primitiveMode));
+        if (shouldLog) {
+            MetalMCMod.LOGGER.info("[MetalMC-GL] beginTransformFeedback(mode=0x{}, tfBuf0={}, genericTfBuf={}, caller={})",
+                Integer.toHexString(primitiveMode), tfBuf0,
+                GlCallsiteDispatch.getBoundBuffer(GL_TRANSFORM_FEEDBACK_BUFFER),
+                MRenderSystem.diagCaller());
         }
     }
 
@@ -1525,10 +1544,15 @@ public final class GlMetalBackend {
                         }
                     }
                 }
+                int tex0;
+                synchronized (STATE_LOCK) {
+                    tex0 = BOUND_TEX[0][0];
+                }
                 MetalMCMod.LOGGER.warn(
-                    "[MetalMC-GL] draw skipped: no active program (mode={} count={} inst={} idxType={} ibo={} vao={} fbo={} tf={} tfBuf0={} discard={} lastProg={} boundPipeline={} attrs=[{}] tbos=[{}])",
-                    glMode, count, instanceCount, indexType, indexBufId, vaoId, fboId, tfOn, tfBuf0, rdOn,
-                    GlProgramRuntime.lastNonZeroProgram(), bp != null ? bp.name() : "null", attrsDesc, tbosDesc
+                    "[MetalMC-GL] draw skipped: no active program (mode={} count={} inst={} idxType={} ibo={} vao={} fbo={} tf={} tfBuf0={} genericTfBuf={} discard={} lastProg={} boundPipeline={} tex0={} attrs=[{}] tbos=[{}])",
+                    glMode, count, instanceCount, indexType, indexBufId, vaoId, fboId, tfOn, tfBuf0,
+                    GlCallsiteDispatch.getBoundBuffer(GL_TRANSFORM_FEEDBACK_BUFFER), rdOn,
+                    GlProgramRuntime.lastNonZeroProgram(), bp != null ? bp.name() : "null", tex0, attrsDesc, tbosDesc
                 );
                 if (diagSkipLogs == 1) {
                     StringBuilder sb = new StringBuilder();
@@ -1681,6 +1705,7 @@ public final class GlMetalBackend {
                 if (tfR != null && tfR.bufferId > 0) anyTfBound = true;
             }
 
+            int tfFlag = (tfActive && anyTfBound) ? 1 : (!layout.tfVaryings().isEmpty() ? 2 : 0);
             long c = ctx();
             MCommandEncoder.flush(c);
             MTextureSelector.flush(c);
@@ -1693,7 +1718,7 @@ public final class GlMetalBackend {
                 DRAW_TEX_IDS, DRAW_TEX_TYPES,
                 DRAW_TBO_IDS, DRAW_TBO_OFFSETS,
                 STATE_INTS, STATE_FLOATS,
-                (tfActive && anyTfBound) ? 1 : 0,
+                tfFlag,
                 rasterizerDiscard ? 1 : 0,
                 TF_BUF_IDS, TF_BUF_OFFSETS, TF_STRIDES, tfSeparate,
                 DRAW_BUFFERS
@@ -1702,17 +1727,20 @@ public final class GlMetalBackend {
             MTextureSelector.invalidate();
             if (!ok && diagDrawFailLogs < 12) {
                 diagDrawFailLogs++;
+                String err = MetalNative.glGetLastDynamicError(c);
                 MetalMCMod.LOGGER.error(
-                    "[MetalMC-GL] glDrawGeneric returned FALSE: prog={} metal={} fbo={} mode={} first={} count={} inst={} idxType={} ibo={} attribs={} tf={} sep={} discard={} tfBuf0={} tfStride0={}",
-                    progId, metalProgId, fboId, glMode, firstOrBaseVertex, count, instanceCount,
-                    indexType, indexBufId, packedCount, tfActive, tfSeparate, rasterizerDiscard, TF_BUF_IDS[0], TF_STRIDES[0]
+                    "[MetalMC-GL] glDrawGeneric returned FALSE: prog={} metal={} fbo={} boundRtFbo={} mode={} first={} count={} inst={} idxType={} ibo={} attribs={} tf={} tfFlag={} sep={} discard={} tfBuf0={} genericTfBuf={} tfStride0={} err={}",
+                    progId, metalProgId, fboId, MRenderSystem.getBoundFboId(), glMode, firstOrBaseVertex, count, instanceCount,
+                    indexType, indexBufId, packedCount, tfActive, tfFlag, tfSeparate, rasterizerDiscard,
+                    TF_BUF_IDS[0], GlCallsiteDispatch.getBoundBuffer(GL_TRANSFORM_FEEDBACK_BUFFER), TF_STRIDES[0],
+                    (err != null && !err.isEmpty()) ? err : "<empty>"
                 );
             } else if (ok && diagDrawLogs < 12) {
                 diagDrawLogs++;
                 MetalMCMod.LOGGER.info(
-                    "[MetalMC-GL] draw OK: prog={} metal={} fbo={} mode={} count={} inst={} idxType={} ibo={} attribs={} tf={} sep={} discard={} tfBuf0={} tfStride0={}",
-                    progId, metalProgId, fboId, glMode, count, instanceCount,
-                    indexType, indexBufId, packedCount, tfActive, tfSeparate, rasterizerDiscard, TF_BUF_IDS[0], TF_STRIDES[0]
+                    "[MetalMC-GL] draw OK: prog={} metal={} fbo={} boundRtFbo={} mode={} count={} inst={} idxType={} ibo={} attribs={} tf={} tfFlag={} sep={} discard={} tfBuf0={} tfStride0={}",
+                    progId, metalProgId, fboId, MRenderSystem.getBoundFboId(), glMode, count, instanceCount,
+                    indexType, indexBufId, packedCount, tfActive, tfFlag, tfSeparate, rasterizerDiscard, TF_BUF_IDS[0], TF_STRIDES[0]
                 );
             }
             return ok;
