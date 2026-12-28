@@ -36,7 +36,7 @@ public abstract class DebugScreenOverlayMixin {
         MetalNative.getStats(ctx, METALMC_STATS);
         String devName = MetalNative.getDeviceName(ctx);
         String dsFmt = MetalNative.getDepthStencilFormatName(ctx);
-        int refreshHz = MetalNative.getRefreshRateHz(ctx);
+        int refreshHz = (int) Math.round(MetalNative.getRefreshRateHz(ctx));
         MetalConfig cfg = MetalConfig.get();
         double ringUsedMb = MDrawer.ring().lastUsedBytes() / (1024.0 * 1024.0);
         double ringCapMb = MDrawer.ring().capacityBytes() / (1024.0 * 1024.0);
