@@ -158,11 +158,20 @@ public final class MPipeline {
                 if (name.contains("cutout_mipped")) cutoff = 0.5f;
                 else if (name.contains("cutout") || name.contains("tripwire")) cutoff = 0.1f;
             } else {
-                prog = (format != null && !format.hasColor())
-                    ? MShaderProgram.POSITION_TEX
-                    : MShaderProgram.POSITION_TEX_COLOR;
-                lightmap = name.contains("lightmap") || (format != null && format.hasUV(2));
-                fog = lightmap;
+                boolean hasNormal = format != null && format.hasNormal();
+                boolean hasUv2 = format != null && format.hasUV(2);
+                if (hasNormal) {
+                    prog = MShaderProgram.ENTITY_LIT;
+                    lightmap = name.contains("lightmap") || hasUv2;
+                    overlay = true;
+                    fog = true;
+                } else {
+                    prog = (format != null && !format.hasColor())
+                        ? MShaderProgram.POSITION_TEX
+                        : MShaderProgram.POSITION_TEX_COLOR;
+                    lightmap = name.contains("lightmap") || hasUv2;
+                    fog = lightmap;
+                }
                 if (name.contains(":")) {
                     logCustomShaderFallback(name, prog, format);
                 }

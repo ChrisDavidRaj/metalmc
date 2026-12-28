@@ -4104,8 +4104,10 @@ static void glReadbackConvertRow(
             case MTLPixelFormatRG8Unorm:
                 rgba[0] = sp[0] / 255.0f; rgba[1] = sp[1] / 255.0f; break;
             case MTLPixelFormatR8Unorm:
-            case MTLPixelFormatStencil8:
                 rgba[0] = sp[0] / 255.0f; break;
+            case MTLPixelFormatStencil8:
+                rgba[0] = (glType == 0x1405 || glType == 0x1404 || glType == 0x1403) ? static_cast<float>(sp[0]) : (sp[0] / 255.0f);
+                break;
             case MTLPixelFormatRGBA16Float: {
                 const uint16_t *hp = reinterpret_cast<const uint16_t *>(sp);
                 rgba[0] = glHalfToFloat(hp[0]); rgba[1] = glHalfToFloat(hp[1]);
@@ -4177,6 +4179,29 @@ static void glReadbackConvertRow(
     }
 }
 
+static void glSelectBlitPlane(
+    MTLPixelFormat srcPf, bool isStencilReq,
+    MTLBlitOption &outOption, size_t &outPlaneBpp, bool &outStencilPlane
+) {
+    outOption = MTLBlitOptionNone;
+    outStencilPlane = false;
+    if (srcPf == MTLPixelFormatDepth24Unorm_Stencil8 || srcPf == MTLPixelFormatDepth32Float_Stencil8) {
+        if (isStencilReq) {
+            outOption = MTLBlitOptionStencilFromDepthStencil;
+            outPlaneBpp = 1;
+            outStencilPlane = true;
+        } else {
+            outOption = MTLBlitOptionDepthFromDepthStencil;
+            outPlaneBpp = 4;
+        }
+    } else if (srcPf == MTLPixelFormatStencil8) {
+        outPlaneBpp = 1;
+        outStencilPlane = true;
+    } else {
+        outPlaneBpp = glPixelFormatBytesPerPixel(srcPf);
+    }
+}
+
 JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glBlitCustomFbo(
     JNIEnv *, jclass, jlong ptr, jint srcFboId, jint dstFboId,
     jint sx0, jint sy0, jint sx1, jint sy1,
@@ -4186,8 +4211,9 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glBlitCustomFbo
     if (!ptr || mask == 0) return;
     @autoreleasepool {
         auto *ctx = reinterpret_cast<MetalContext *>(ptr);
-        auto resolveColor = [&](int fid, int &w, int &h) -> id<MTLTexture> {
+        auto resolveColor = [&](int fid, bool forRead, int &w, int &h) -> id<MTLTexture> {
             if (fid == 0) {
+                if (forRead && ctx->currentDrawableFramebufferOnly) return nil;
                 w = ctx->drawableWidth; h = ctx->drawableHeight;
                 return ctx->currentDrawable ? ctx->currentDrawable.texture : nil;
             }
@@ -4269,8 +4295,8 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glBlitCustomFbo
 
         if (mask & 1) {
             int sw = 0, sh = 0, dw = 0, dh = 0;
-            id<MTLTexture> sc = resolveColor(srcFboId, sw, sh);
-            id<MTLTexture> dc = resolveColor(dstFboId, dw, dh);
+            id<MTLTexture> sc = resolveColor(srcFboId, true, sw, sh);
+            id<MTLTexture> dc = resolveColor(dstFboId, false, dw, dh);
             if (sc && dc && sw > 0 && sh > 0 && dw > 0 && dh > 0) {
                 bool flipX = (sx0 > sx1) != (dx0 > dx1);
                 bool flipY = (sy0 > sy1) != (dy0 > dy1);
@@ -4278,40 +4304,43 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glBlitCustomFbo
                 if ([sc pixelFormat] == [dc pixelFormat] && sameSize && !flipX && !flipY) {
                     copyRegion(sc, dc, sw, sh, dw, dh);
                 } else if (!glIsIntegerPixelFormat([dc pixelFormat])) {
-                    // Scaled, flipped, or cross-format color blit via render pass
-                    id<MTLRenderPipelineState> bpso = getOrCreateGlBlitColorPipeline(ctx, [dc pixelFormat]);
-                    if (bpso != nil) {
-                        endActiveBlitEncoder(ctx);
-                        MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor renderPassDescriptor];
-                        rpd.colorAttachments[0].texture = dc;
-                        rpd.colorAttachments[0].loadAction = MTLLoadActionLoad;
-                        rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
-                        id<MTLRenderCommandEncoder> benc = [ctx->commandBuffer renderCommandEncoderWithDescriptor:rpd];
-                        if (benc != nil) {
-                            int dMinX = std::clamp(std::min(dx0, dx1), 0, dw);
-                            int dMaxX = std::clamp(std::max(dx0, dx1), 0, dw);
-                            int dMinY = std::clamp(std::min(dy0, dy1), 0, dh);
-                            int dMaxY = std::clamp(std::max(dy0, dy1), 0, dh);
-                            int vw = std::max(1, dMaxX - dMinX);
-                            int vh = std::max(1, dMaxY - dMinY);
-                            [benc setViewport:MTLViewport{double(dMinX), double(std::max(0, dh - dMaxY)), double(vw), double(vh), 0.0, 1.0}];
-                            [benc setScissorRect:MTLScissorRect{NSUInteger(dMinX), NSUInteger(std::max(0, dh - dMaxY)), NSUInteger(vw), NSUInteger(vh)}];
-                            [benc setRenderPipelineState:bpso];
-                            [benc setCullMode:MTLCullModeNone];
-                            [benc setFragmentTexture:sc atIndex:0];
-                            id<MTLSamplerState> samp = glGetOrCreateSampler(ctx, linear == JNI_TRUE && !glIsIntegerPixelFormat([sc pixelFormat]), true, true, true, false);
-                            [benc setFragmentSamplerState:samp atIndex:0];
-                            // Convert GL bottom-left coords to Metal top-left UVs preserving flips
-                            float u0 = static_cast<float>(sx0) / static_cast<float>(sw);
-                            float u1 = static_cast<float>(sx1) / static_cast<float>(sw);
-                            float v0 = 1.0f - static_cast<float>(sy0) / static_cast<float>(sh);
-                            float v1 = 1.0f - static_cast<float>(sy1) / static_cast<float>(sh);
-                            if (dx0 > dx1) std::swap(u0, u1);
-                            if (dy0 > dy1) std::swap(v0, v1);
-                            float uvRect[4] = {u0, v0, u1, v1};
-                            [benc setVertexBytes:uvRect length:sizeof(uvRect) atIndex:0];
-                            [benc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
-                            [benc endEncoding];
+                    int dMinX = std::clamp(std::min(dx0, dx1), 0, dw);
+                    int dMaxX = std::clamp(std::max(dx0, dx1), 0, dw);
+                    int dMinY = std::clamp(std::min(dy0, dy1), 0, dh);
+                    int dMaxY = std::clamp(std::max(dy0, dy1), 0, dh);
+                    int vw = dMaxX - dMinX;
+                    int vh = dMaxY - dMinY;
+                    if (vw > 0 && vh > 0) {
+                        // Scaled, flipped, or cross-format color blit via render pass
+                        id<MTLRenderPipelineState> bpso = getOrCreateGlBlitColorPipeline(ctx, [dc pixelFormat]);
+                        if (bpso != nil) {
+                            endActiveBlitEncoder(ctx);
+                            MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor renderPassDescriptor];
+                            rpd.colorAttachments[0].texture = dc;
+                            rpd.colorAttachments[0].loadAction = MTLLoadActionLoad;
+                            rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
+                            id<MTLRenderCommandEncoder> benc = [ctx->commandBuffer renderCommandEncoderWithDescriptor:rpd];
+                            if (benc != nil) {
+                                int scY = std::clamp(dh - dMaxY, 0, dh - vh);
+                                [benc setViewport:MTLViewport{double(dMinX), double(scY), double(vw), double(vh), 0.0, 1.0}];
+                                [benc setScissorRect:MTLScissorRect{NSUInteger(dMinX), NSUInteger(scY), NSUInteger(vw), NSUInteger(vh)}];
+                                [benc setRenderPipelineState:bpso];
+                                [benc setCullMode:MTLCullModeNone];
+                                [benc setFragmentTexture:sc atIndex:0];
+                                id<MTLSamplerState> samp = glGetOrCreateSampler(ctx, linear == JNI_TRUE && !glIsIntegerPixelFormat([sc pixelFormat]), true, true, true, false);
+                                [benc setFragmentSamplerState:samp atIndex:0];
+                                // Convert GL bottom-left coords to Metal top-left UVs preserving flips
+                                float u0 = static_cast<float>(sx0) / static_cast<float>(sw);
+                                float u1 = static_cast<float>(sx1) / static_cast<float>(sw);
+                                float v0 = 1.0f - static_cast<float>(sy0) / static_cast<float>(sh);
+                                float v1 = 1.0f - static_cast<float>(sy1) / static_cast<float>(sh);
+                                if (dx0 > dx1) std::swap(u0, u1);
+                                if (dy0 > dy1) std::swap(v0, v1);
+                                float uvRect[4] = {u0, v0, u1, v1};
+                                [benc setVertexBytes:uvRect length:sizeof(uvRect) atIndex:0];
+                                [benc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+                                [benc endEncoding];
+                            }
                         }
                     }
                 }
@@ -4368,7 +4397,8 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glReadFboPi
         } else if (fboId > 0 && ctx->fbos.count(fboId)) {
             srcTex = isDepthReq ? ctx->fbos[fboId].depthTex : ctx->fbos[fboId].colorTex;
         } else if (fboId == 0) {
-            srcTex = isDepthReq ? ctx->mainDepthTex : (ctx->currentDrawable && !ctx->currentDrawableFramebufferOnly ? ctx->currentDrawable.texture : nil);
+            srcTex = (isDepthReq || isStencilReq) ? ctx->mainDepthTex
+                : (ctx->currentDrawable && !ctx->currentDrawableFramebufferOnly ? ctx->currentDrawable.texture : nil);
         }
         if (srcTex == nil) return JNI_FALSE;
 
@@ -4382,7 +4412,12 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glReadFboPi
         int ryTop = std::max(0, th - (ryBottom + rh));
 
         MTLPixelFormat srcPf = [srcTex pixelFormat];
-        size_t bpp = glPixelFormatBytesPerPixel(srcPf);
+        MTLBlitOption blitOption = MTLBlitOptionNone;
+        size_t bpp = 4;
+        bool stencilPlane = false;
+        glSelectBlitPlane(srcPf, isStencilReq, blitOption, bpp, stencilPlane);
+        MTLPixelFormat effectivePf = stencilPlane ? MTLPixelFormatStencil8
+            : (srcPf == MTLPixelFormatDepth32Float_Stencil8 ? MTLPixelFormatDepth32Float : srcPf);
         size_t bpr = ((static_cast<size_t>(rw) * bpp) + 255) & ~size_t(255);
         id<MTLBuffer> buf = [ctx->device newBufferWithLength:bpr * static_cast<size_t>(rh) options:MTLResourceStorageModeShared];
         if (!buf) return JNI_FALSE;
@@ -4404,7 +4439,8 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glReadFboPi
                      toBuffer:buf
             destinationOffset:0
        destinationBytesPerRow:bpr
-     destinationBytesPerImage:bpr * static_cast<size_t>(rh)];
+     destinationBytesPerImage:bpr * static_cast<size_t>(rh)
+                      options:blitOption];
         [blit endEncoding];
         [cb commit];
         [cb waitUntilCompleted];
@@ -4430,7 +4466,7 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glReadFboPi
             size_t dstOff = static_cast<size_t>(row) * dstRowBytes;
             if (dstOff >= static_cast<size_t>(dstBytes)) break;
             const uint8_t *srow = src + static_cast<size_t>(rh - 1 - row) * bpr;
-            glReadbackConvertRow(srow, srcPf, dst + dstOff, rw, glFormat, glType, static_cast<size_t>(dstBytes) - dstOff);
+            glReadbackConvertRow(srow, effectivePf, dst + dstOff, rw, glFormat, glType, static_cast<size_t>(dstBytes) - dstOff);
         }
         return JNI_TRUE;
     }
@@ -4448,7 +4484,13 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glGetTexIma
         int tw = std::max(1, it->second.width >> level);
         int th = std::max(1, it->second.height >> level);
         MTLPixelFormat srcPf = it->second.pixelFormat;
-        size_t bpp = glPixelFormatBytesPerPixel(srcPf);
+        bool isStencilReq = (glFormat == 0x1901 /*GL_STENCIL_INDEX*/);
+        MTLBlitOption blitOption = MTLBlitOptionNone;
+        size_t bpp = 4;
+        bool stencilPlane = false;
+        glSelectBlitPlane(srcPf, isStencilReq, blitOption, bpp, stencilPlane);
+        MTLPixelFormat effectivePf = stencilPlane ? MTLPixelFormatStencil8
+            : (srcPf == MTLPixelFormatDepth32Float_Stencil8 ? MTLPixelFormatDepth32Float : srcPf);
         size_t bpr = ((static_cast<size_t>(tw) * bpp) + 255) & ~size_t(255);
         id<MTLBuffer> buf = [ctx->device newBufferWithLength:bpr * static_cast<size_t>(th) options:MTLResourceStorageModeShared];
         if (!buf) return JNI_FALSE;
@@ -4470,7 +4512,8 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glGetTexIma
                      toBuffer:buf
             destinationOffset:0
        destinationBytesPerRow:bpr
-     destinationBytesPerImage:bpr * static_cast<size_t>(th)];
+     destinationBytesPerImage:bpr * static_cast<size_t>(th)
+                      options:blitOption];
         [blit endEncoding];
         [cb commit];
         [cb waitUntilCompleted];
@@ -4497,7 +4540,7 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glGetTexIma
             size_t dstOff = static_cast<size_t>(row) * dstRowBytes;
             if (dstOff >= static_cast<size_t>(dstBytes)) break;
             const uint8_t *srow = src + static_cast<size_t>(row) * bpr;
-            glReadbackConvertRow(srow, srcPf, dst + dstOff, tw, glFormat, glType, static_cast<size_t>(dstBytes) - dstOff);
+            glReadbackConvertRow(srow, effectivePf, dst + dstOff, tw, glFormat, glType, static_cast<size_t>(dstBytes) - dstOff);
         }
         return JNI_TRUE;
     }
