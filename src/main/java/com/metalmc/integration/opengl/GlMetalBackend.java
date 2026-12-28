@@ -164,6 +164,7 @@ public final class GlMetalBackend {
     private static int diagSkipLogs = 0;
     private static volatile boolean diagTexBufLogged = false;
     private static volatile boolean diagTfLogged = false;
+    private static volatile boolean diagTfBindLogged = false;
 
     private GlMetalBackend() {}
 
@@ -466,6 +467,10 @@ public final class GlMetalBackend {
         synchronized (STATE_LOCK) {
             if (target == GL_TRANSFORM_FEEDBACK_BUFFER) {
                 TF_BINDINGS[index] = range;
+                if (!diagTfBindLogged && bufId > 0) {
+                    diagTfBindLogged = true;
+                    MetalMCMod.LOGGER.info("[MetalMC-GL] First TF bind(idx={}, buf={}, off={}, size={})", index, bufId, offset, size);
+                }
             } else if (target == GL_UNIFORM_BUFFER) {
                 UBO_BINDINGS[index] = range;
             } else if (target == GL_SHADER_STORAGE_BUFFER) {
@@ -1479,18 +1484,34 @@ public final class GlMetalBackend {
                 diagSkipLogs++;
                 com.metalmc.render.MPipeline bp = MRenderSystem.boundPipeline();
                 int vaoId;
+                int tfBuf0;
                 boolean tfOn;
                 boolean rdOn;
                 synchronized (STATE_LOCK) {
                     vaoId = activeVao;
+                    tfBuf0 = TF_BINDINGS[0] != null ? TF_BINDINGS[0].bufferId : 0;
                     tfOn = tfActive;
                     rdOn = rasterizerDiscard;
                 }
                 MetalMCMod.LOGGER.warn(
-                    "[MetalMC-GL] draw skipped: no active program (mode={} count={} inst={} idxType={} ibo={} vao={} fbo={} tf={} discard={} lastProg={} boundPipeline={})",
-                    glMode, count, instanceCount, indexType, indexBufId, vaoId, fboId, tfOn, rdOn,
+                    "[MetalMC-GL] draw skipped: no active program (mode={} count={} inst={} idxType={} ibo={} vao={} fbo={} tf={} tfBuf0={} discard={} lastProg={} boundPipeline={})",
+                    glMode, count, instanceCount, indexType, indexBufId, vaoId, fboId, tfOn, tfBuf0, rdOn,
                     GlProgramRuntime.lastNonZeroProgram(), bp != null ? bp.name() : "null"
                 );
+                if (diagSkipLogs == 1) {
+                    StringBuilder sb = new StringBuilder();
+                    StackTraceElement[] st = Thread.currentThread().getStackTrace();
+                    int added = 0;
+                    for (int i = 2; i < st.length && added < 6; i++) {
+                        String cn = st[i].getClassName();
+                        if (!cn.startsWith("com.metalmc.") && !cn.startsWith("java.lang.")) {
+                            if (added > 0) sb.append(" <- ");
+                            sb.append(cn).append('.').append(st[i].getMethodName()).append(':').append(st[i].getLineNumber());
+                            added++;
+                        }
+                    }
+                    MetalMCMod.LOGGER.warn("[MetalMC-GL] first skipped draw stack: {}", sb);
+                }
             }
             return false;
         }
@@ -1646,7 +1667,7 @@ public final class GlMetalBackend {
                 DRAW_BUFFERS
             );
             MCommandEncoder.invalidatePipelineState();
-            MTextureSelector.reset();
+            MTextureSelector.invalidate();
             if (!ok && diagDrawFailLogs < 12) {
                 diagDrawFailLogs++;
                 MetalMCMod.LOGGER.error(
@@ -1728,7 +1749,7 @@ public final class GlMetalBackend {
                 DRAW_TBO_IDS, DRAW_TBO_OFFSETS
             );
             MCommandEncoder.invalidatePipelineState();
-            MTextureSelector.reset();
+            MTextureSelector.invalidate();
             return ok;
         }
     }
@@ -1739,7 +1760,7 @@ public final class GlMetalBackend {
             MCommandEncoder.flush(c);
             MetalNative.glSyncGpu(c);
             MCommandEncoder.invalidatePipelineState();
-            MTextureSelector.reset();
+            MTextureSelector.invalidate();
         }
     }
 

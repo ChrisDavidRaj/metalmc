@@ -67,6 +67,12 @@ public final class MTextureSelector {
         }
     }
 
+    public static void invalidate() {
+        PUSHED_IDS[0] = -1;
+        PUSHED_IDS[1] = -1;
+        PUSHED_IDS[2] = -1;
+    }
+
     public static void reset() {
         BOUND[0] = null;
         BOUND[1] = null;

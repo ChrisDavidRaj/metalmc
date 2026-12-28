@@ -70,6 +70,7 @@ public final class GlProgramRuntime {
     private static volatile boolean loggedCreateShader = false;
     private static volatile boolean loggedCompileShader = false;
     private static volatile boolean loggedLinkProgram = false;
+    private static int diagUseProgLogs = 0;
 
     public static int createShader(int type) {
         if (!isValidShaderType(type)) {
@@ -422,8 +423,17 @@ public final class GlProgramRuntime {
     }
 
     public static void useProgram(int program) {
+        useProgram(program, "GL");
+    }
+
+    public static void useProgram(int program, String source) {
+        int prev = currentProgram;
+        if (diagUseProgLogs < 20 && prev != program) {
+            diagUseProgLogs++;
+            MetalMCMod.LOGGER.info("[MetalMC-GL] useProgram[{}]: {} -> {} (caller={})",
+                source, prev, program, firstExternalCaller());
+        }
         if (program == 0) {
-            int prev = currentProgram;
             currentProgram = 0;
             if (prev != 0) {
                 ProgramState prevState = PROGRAMS.get(prev);
@@ -441,7 +451,6 @@ public final class GlProgramRuntime {
         if (prog == null) {
             return;
         }
-        int prev = currentProgram;
         currentProgram = program;
         lastNonZeroProgram = program;
         if (prev != 0 && prev != program) {
@@ -454,6 +463,17 @@ public final class GlProgramRuntime {
                 }
             }
         }
+    }
+
+    private static String firstExternalCaller() {
+        StackTraceElement[] st = Thread.currentThread().getStackTrace();
+        for (int i = 2; i < st.length; i++) {
+            String cn = st[i].getClassName();
+            if (!cn.startsWith("com.metalmc.") && !cn.startsWith("java.lang.")) {
+                return cn + "." + st[i].getMethodName() + ":" + st[i].getLineNumber();
+            }
+        }
+        return "unknown";
     }
 
     public static int currentProgram() {

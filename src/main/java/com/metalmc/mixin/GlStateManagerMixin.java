@@ -447,7 +447,7 @@ public final class GlStateManagerMixin {
     private static void metalmc$useProgram(int p, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
         if (p == 0 || com.metalmc.integration.opengl.GlProgramRuntime.isProgram(p)) {
-            com.metalmc.integration.opengl.GlProgramRuntime.useProgram(p);
+            com.metalmc.integration.opengl.GlProgramRuntime.useProgram(p, "GSM");
         }
         ci.cancel();
     }

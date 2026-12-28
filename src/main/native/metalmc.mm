@@ -5242,23 +5242,11 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
                    baseInstance:0];
         }
 
-        // Invalidate cached MetalMC vanilla state so next vanilla draw rebinds cleanly
+        // Close the render encoder so the next ensureEncoder cleanly restores viewport, scissor, and all cached state
         if (useCustomFbo) {
             [enc endEncoding];
         } else {
-            ctx->activePso = nil;
-            ctx->activeDepthState = nil;
-            ctx->activeCull = -1;
-            ctx->activePolyUnits = -9999.0f;
-            ctx->activePolyFactor = -9999.0f;
-            ctx->activeTexPtrs[0] = ctx->activeTexPtrs[1] = ctx->activeTexPtrs[2] = nil;
-            ctx->activeSamps[0] = ctx->activeSamps[1] = ctx->activeSamps[2] = nil;
-            ctx->activeDummyBound = false;
-            ctx->activeGlobalBuf = nil;
-            ctx->activeGlobalOff = NSUIntegerMax;
-            ctx->activeDrawBuf = nil;
-            ctx->activeDrawOff = NSUIntegerMax;
-            ctx->chunkOffsetDirty = true;
+            endActiveEncoder(ctx);
         }
         ctx->diagDrawImmediate++;
         return JNI_TRUE;
