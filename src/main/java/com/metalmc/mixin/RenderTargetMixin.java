@@ -81,6 +81,7 @@ public abstract class RenderTargetMixin {
                 int vw = (this.frameBufferId == 0) ? MRenderSystem.getScaledWidth() : this.viewWidth;
                 int vh = (this.frameBufferId == 0) ? MRenderSystem.getScaledHeight() : this.viewHeight;
                 MRenderSystem.diagRecordViewport(0, 0, vw, vh);
+                com.metalmc.integration.opengl.GlMetalBackend.viewport(0, 0, vw, vh);
                 MetalNative.setViewport(ctx, 0, 0, vw, vh);
             }
         }
@@ -105,6 +106,7 @@ public abstract class RenderTargetMixin {
         if (this.colorTextureId > 0) {
             int unit = com.metalmc.texture.MTextureSelector.getActiveUnit();
             com.metalmc.texture.MTextureSelector.bindId(unit, this.colorTextureId);
+            com.metalmc.integration.opengl.GlMetalBackend.setBoundTexture2D(unit, this.colorTextureId);
         }
         ci.cancel();
     }
@@ -114,6 +116,7 @@ public abstract class RenderTargetMixin {
         if (!MetalMCMod.isMacOS()) return;
         int unit = com.metalmc.texture.MTextureSelector.getActiveUnit();
         com.metalmc.texture.MTextureSelector.bindId(unit, 0);
+        com.metalmc.integration.opengl.GlMetalBackend.setBoundTexture2D(unit, 0);
         ci.cancel();
     }
 

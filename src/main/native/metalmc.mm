@@ -5106,6 +5106,12 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
             if (tit != ctx->glTextures.end()) {
                 bool allowLinear = tit->second.linear && !tit->second.isInteger;
                 samp = glGetOrCreateSampler(ctx, allowLinear, tit->second.clampS, tit->second.clampT, tit->second.clampR, tit->second.mipmapped);
+            } else if (texIds[u] > 0) {
+                MetalTex *mt = getTextureFast(ctx, texIds[u]);
+                if (mt != nullptr) {
+                    int sIdx = (mt->linearFilter ? 1 : 0) | (mt->clampEdge ? 2 : 0) | (mt->mipmapped ? 4 : 0);
+                    samp = ctx->samplers[sIdx];
+                }
             }
             [enc setVertexTexture:tex atIndex:static_cast<NSUInteger>(u)];
             [enc setVertexSamplerState:samp atIndex:static_cast<NSUInteger>(u)];

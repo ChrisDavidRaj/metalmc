@@ -72,6 +72,7 @@ public final class GlProgramRuntime {
     private static volatile boolean loggedCompileShader = false;
     private static volatile boolean loggedLinkProgram = false;
     private static int diagUseProgLogs = 0;
+    private static int diagLazyFailLogs = 0;
 
     public static int createShader(int type) {
         if (!isValidShaderType(type)) {
@@ -85,6 +86,16 @@ public final class GlProgramRuntime {
             MetalMCMod.LOGGER.info("[MetalMC-GL] First createShader(type=0x{}) -> id={} (metalReady={})",
                 Integer.toHexString(type), id, MRenderSystem.isInitialized());
         }
+        return id;
+    }
+
+    public static int createExternalShader(int type) {
+        if (!isValidShaderType(type)) {
+            GlDispatchSupport.recordError(GlDispatchSupport.GL_INVALID_ENUM);
+            return 0;
+        }
+        int id = MRenderSystem.nextSyntheticShaderId();
+        SHADERS.put(id, new ShaderState(id, type));
         return id;
     }
 
@@ -211,7 +222,13 @@ public final class GlProgramRuntime {
 
     public static int createProgram() {
         int id = NEXT_PROGRAM_ID.getAndIncrement();
-        PROGRAMS.put(id, new ProgramState(id));
+        PROGRAMS.put(id, new ProgramState(id, false));
+        return id;
+    }
+
+    public static int createExternalProgram() {
+        int id = MRenderSystem.nextSyntheticShaderId();
+        PROGRAMS.put(id, new ProgramState(id, true));
         return id;
     }
 
@@ -318,51 +335,20 @@ public final class GlProgramRuntime {
             prog.metalHandle = 0;
             prog.metalCompileAttempted = false;
             prog.layout = null;
+            prog.layoutAttempted = false;
             prog.uniformBuf = null;
             prog.hasComputeShader = false;
 
-            String vertSrc = null;
-            String fragSrc = null;
-            String compSrc = null;
-            for (int shaderId : prog.attached) {
-                ShaderState sh = SHADERS.get(shaderId);
-                if (sh == null) continue;
-                switch (sh.type) {
-                    case GL_VERTEX_SHADER -> vertSrc = sh.source;
-                    case GL_FRAGMENT_SHADER -> fragSrc = sh.source;
-                    case GL_COMPUTE_SHADER -> {
-                        compSrc = sh.source;
-                        prog.hasComputeShader = true;
-                    }
-                    default -> {}
-                }
-            }
-
-            ProgramLayout layout = GlslToMslTranslator.translate(
-                vertSrc,
-                fragSrc,
-                compSrc,
-                prog.attribBindings,
-                prog.fragDataBindings,
-                prog.transformFeedbackVaryings,
-                prog.transformFeedbackMode
-            );
-            prog.layout = layout;
-            if (!layout.isValid()) {
-                prog.linked = false;
-                prog.validated = false;
-                prog.infoLog = layout.errorMessage();
-                MetalMCMod.LOGGER.error("[MetalMC-GL] Program {} GLSL->MSL translation failed: {}", prog.id, prog.infoLog);
+            if (prog.lazyLink) {
+                prog.linked = true;
+                prog.validated = true;
+                prog.infoLog = "";
                 return;
             }
 
-            int bufSize = Math.max(16, layout.uniformBufferSize());
-            prog.uniformBuf = ByteBuffer.allocateDirect(bufSize).order(ByteOrder.nativeOrder());
-            for (int i = 0; i < prog.samplerUnits.length; i++) {
-                prog.samplerUnits[i] = i;
-            }
-            for (int i = 0; i < prog.tboUnits.length; i++) {
-                prog.tboUnits[i] = i;
+            ensureLayoutLocked(prog);
+            if (prog.layout == null || !prog.layout.isValid()) {
+                return;
             }
 
             if (MRenderSystem.isInitialized()) {
@@ -376,6 +362,63 @@ public final class GlProgramRuntime {
                     MetalMCMod.LOGGER.info("[MetalMC-GL] First linkProgram(prog={}) deferred (Metal not yet initialized)", prog.id);
                 }
             }
+        }
+    }
+
+    private static void ensureLayoutLocked(ProgramState prog) {
+        if (prog.layoutAttempted) {
+            return;
+        }
+        prog.layoutAttempted = true;
+
+        String vertSrc = null;
+        String fragSrc = null;
+        String compSrc = null;
+        for (int shaderId : prog.attached) {
+            ShaderState sh = SHADERS.get(shaderId);
+            if (sh == null) continue;
+            switch (sh.type) {
+                case GL_VERTEX_SHADER -> vertSrc = sh.source;
+                case GL_FRAGMENT_SHADER -> fragSrc = sh.source;
+                case GL_COMPUTE_SHADER -> {
+                    compSrc = sh.source;
+                    prog.hasComputeShader = true;
+                }
+                default -> {}
+            }
+        }
+
+        ProgramLayout layout = GlslToMslTranslator.translate(
+            vertSrc,
+            fragSrc,
+            compSrc,
+            prog.attribBindings,
+            prog.fragDataBindings,
+            prog.transformFeedbackVaryings,
+            prog.transformFeedbackMode
+        );
+        prog.layout = layout;
+        if (!layout.isValid()) {
+            prog.infoLog = layout.errorMessage();
+            if (!prog.lazyLink) {
+                prog.linked = false;
+                prog.validated = false;
+                MetalMCMod.LOGGER.error("[MetalMC-GL] Program {} GLSL->MSL translation failed: {}", prog.id, prog.infoLog);
+            } else if (diagLazyFailLogs < 16) {
+                diagLazyFailLogs++;
+                MetalMCMod.LOGGER.warn("[MetalMC-GL] Lazy program {} GLSL->MSL translation failed (caller={}): {}",
+                    prog.id, firstExternalCaller(), prog.infoLog);
+            }
+            return;
+        }
+
+        int bufSize = Math.max(16, layout.uniformBufferSize());
+        prog.uniformBuf = ByteBuffer.allocateDirect(bufSize).order(ByteOrder.nativeOrder());
+        for (int i = 0; i < prog.samplerUnits.length; i++) {
+            prog.samplerUnits[i] = i;
+        }
+        for (int i = 0; i < prog.tboUnits.length; i++) {
+            prog.tboUnits[i] = i;
         }
     }
 
@@ -429,7 +472,7 @@ public final class GlProgramRuntime {
 
     public static void useProgram(int program, String source) {
         int prev = currentProgram;
-        if (diagUseProgLogs < 20 && prev != program) {
+        if (!"GSM".equals(source) && diagUseProgLogs < 20 && prev != program) {
             diagUseProgLogs++;
             MetalMCMod.LOGGER.info("[MetalMC-GL] useProgram[{}]: {} -> {} (caller={})",
                 source, prev, program, firstExternalCaller());
@@ -491,6 +534,11 @@ public final class GlProgramRuntime {
             return 0;
         }
         synchronized (prog) {
+            if (pname == GL_ACTIVE_ATTRIBUTES || pname == GL_ACTIVE_ATTRIBUTE_MAX_LENGTH
+                    || pname == GL_ACTIVE_UNIFORMS || pname == GL_ACTIVE_UNIFORM_MAX_LENGTH
+                    || pname == GL_ACTIVE_UNIFORM_BLOCKS || pname == GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH) {
+                ensureLayoutLocked(prog);
+            }
             return switch (pname) {
                 case GL_DELETE_STATUS -> prog.deleted ? 1 : 0;
                 case GL_LINK_STATUS -> prog.linked ? 1 : 0;
@@ -555,6 +603,7 @@ public final class GlProgramRuntime {
             return -1;
         }
         synchronized (prog) {
+            ensureLayoutLocked(prog);
             if (prog.layout != null) {
                 Integer reflected = prog.layout.attribLocations().get(name.toString());
                 if (reflected != null) {
@@ -603,6 +652,7 @@ public final class GlProgramRuntime {
             return -1;
         }
         synchronized (prog) {
+            ensureLayoutLocked(prog);
             return prog.layout == null ? -1 : prog.layout.findUniformLocation(name.toString());
         }
     }
@@ -665,6 +715,7 @@ public final class GlProgramRuntime {
             return false;
         }
         synchronized (prog) {
+            ensureLayoutLocked(prog);
             return prog.hasComputeShader;
         }
     }
@@ -673,6 +724,7 @@ public final class GlProgramRuntime {
         ProgramState prog = PROGRAMS.get(program);
         if (prog == null) return 0;
         synchronized (prog) {
+            ensureLayoutLocked(prog);
             return compileMetalHandleLocked(prog);
         }
     }
@@ -681,43 +733,63 @@ public final class GlProgramRuntime {
         int id = currentProgram;
         if (id == 0) return null;
         ProgramState prog = PROGRAMS.get(id);
-        return prog == null ? null : prog.layout;
+        if (prog == null) return null;
+        synchronized (prog) {
+            ensureLayoutLocked(prog);
+            return prog.layout;
+        }
     }
 
     static UniformInfo findActiveUniformByLocation(int location) {
         int id = currentProgram;
         if (id == 0 || location < 0) return null;
         ProgramState prog = PROGRAMS.get(id);
-        if (prog == null || prog.layout == null) return null;
-        UniformInfo direct = prog.layout.uniformsByLocation().get(location);
-        if (direct != null) return direct;
-        for (UniformInfo ui : prog.layout.uniformsByName().values()) {
-            if (location >= ui.location() && location < ui.location() + ui.arraySize()) {
-                return ui;
+        if (prog == null) return null;
+        synchronized (prog) {
+            ensureLayoutLocked(prog);
+            if (prog.layout == null) return null;
+            UniformInfo direct = prog.layout.uniformsByLocation().get(location);
+            if (direct != null) return direct;
+            for (UniformInfo ui : prog.layout.uniformsByName().values()) {
+                if (location >= ui.location() && location < ui.location() + ui.arraySize()) {
+                    return ui;
+                }
             }
+            return null;
         }
-        return null;
     }
 
     static ByteBuffer currentUniformBuffer() {
         int id = currentProgram;
         if (id == 0) return null;
         ProgramState prog = PROGRAMS.get(id);
-        return prog == null ? null : prog.uniformBuf;
+        if (prog == null) return null;
+        synchronized (prog) {
+            ensureLayoutLocked(prog);
+            return prog.uniformBuf;
+        }
     }
 
     static int[] currentSamplerUnits() {
         int id = currentProgram;
         if (id == 0) return null;
         ProgramState prog = PROGRAMS.get(id);
-        return prog == null ? null : prog.samplerUnits;
+        if (prog == null) return null;
+        synchronized (prog) {
+            ensureLayoutLocked(prog);
+            return prog.samplerUnits;
+        }
     }
 
     static int[] currentTboUnits() {
         int id = currentProgram;
         if (id == 0) return null;
         ProgramState prog = PROGRAMS.get(id);
-        return prog == null ? null : prog.tboUnits;
+        if (prog == null) return null;
+        synchronized (prog) {
+            ensureLayoutLocked(prog);
+            return prog.tboUnits;
+        }
     }
 
     static void setActiveSamplerUnit(int slot, boolean isTbo, int unit) {
@@ -726,6 +798,7 @@ public final class GlProgramRuntime {
         ProgramState prog = PROGRAMS.get(id);
         if (prog == null) return;
         synchronized (prog) {
+            ensureLayoutLocked(prog);
             if (isTbo) {
                 if (slot < prog.tboUnits.length) prog.tboUnits[slot] = unit;
             } else {
@@ -736,12 +809,16 @@ public final class GlProgramRuntime {
 
     static List<ActiveVariable> activeAttribs(int program) {
         ProgramState prog = PROGRAMS.get(program);
-        if (prog == null || prog.layout == null) return Collections.emptyList();
-        List<ActiveVariable> list = new ArrayList<>();
-        for (AttribInfo a : prog.layout.attributes()) {
-            list.add(new ActiveVariable(a.name(), a.glType(), a.arraySize()));
+        if (prog == null) return Collections.emptyList();
+        synchronized (prog) {
+            ensureLayoutLocked(prog);
+            if (prog.layout == null) return Collections.emptyList();
+            List<ActiveVariable> list = new ArrayList<>();
+            for (AttribInfo a : prog.layout.attributes()) {
+                list.add(new ActiveVariable(a.name(), a.glType(), a.arraySize()));
+            }
+            return list;
         }
-        return list;
     }
 
     static List<FragmentOutput> activeOutputs(int program) {
@@ -750,12 +827,16 @@ public final class GlProgramRuntime {
 
     static List<ActiveUniform> activeUniforms(int program) {
         ProgramState prog = PROGRAMS.get(program);
-        if (prog == null || prog.layout == null) return Collections.emptyList();
-        List<ActiveUniform> list = new ArrayList<>();
-        for (UniformInfo u : prog.layout.uniformsByName().values()) {
-            list.add(new ActiveUniform(u.name(), u.glType(), u.arraySize(), -1, u.offset(), u.elementStride(), u.elementStride(), false, 3));
+        if (prog == null) return Collections.emptyList();
+        synchronized (prog) {
+            ensureLayoutLocked(prog);
+            if (prog.layout == null) return Collections.emptyList();
+            List<ActiveUniform> list = new ArrayList<>();
+            for (UniformInfo u : prog.layout.uniformsByName().values()) {
+                list.add(new ActiveUniform(u.name(), u.glType(), u.arraySize(), -1, u.offset(), u.elementStride(), u.elementStride(), false, 3));
+            }
+            return list;
         }
-        return list;
     }
 
     static List<NamedBlock> activeUniformBlocks(int program) {
@@ -944,11 +1025,13 @@ public final class GlProgramRuntime {
 
     private static final class ProgramState {
         final int id;
+        final boolean lazyLink;
         final Set<Integer> attached = new LinkedHashSet<>();
         boolean linked = false;
         boolean validated = false;
         boolean deleted = false;
         boolean hasComputeShader = false;
+        boolean layoutAttempted = false;
         String infoLog = "";
         final Map<String, Integer> attribBindings = new LinkedHashMap<>();
         final Map<String, Integer> fragDataBindings = new LinkedHashMap<>();
@@ -962,8 +1045,9 @@ public final class GlProgramRuntime {
         final int[] samplerUnits = new int[16];
         final int[] tboUnits = new int[12];
 
-        ProgramState(int id) {
+        ProgramState(int id, boolean lazyLink) {
             this.id = id;
+            this.lazyLink = lazyLink;
         }
     }
 

@@ -510,7 +510,10 @@ public final class GlMetalBackend {
     }
 
     public static void activeTexture(int texEnum) {
-        int unit = texEnum - GL_TEXTURE0;
+        activeTextureUnit(texEnum - GL_TEXTURE0);
+    }
+
+    public static void activeTextureUnit(int unit) {
         if (unit >= 0 && unit < MAX_TEX_UNITS) {
             activeTexUnit = unit;
         }
@@ -527,6 +530,26 @@ public final class GlMetalBackend {
         }
         if (texId > 0) {
             TEX_META.computeIfAbsent(texId, k -> new TexMeta(s));
+        }
+    }
+
+    public static void setBoundTexture2D(int unit, int texId) {
+        if (unit < 0 || unit >= MAX_TEX_UNITS) return;
+        int id = Math.max(0, texId);
+        synchronized (STATE_LOCK) {
+            BOUND_TEX[unit][0] = id;
+        }
+        if (id > 0) {
+            TEX_META.computeIfAbsent(id, k -> new TexMeta(0));
+        }
+    }
+
+    public static void clearBoundTexture2D(int texId) {
+        if (texId <= 0) return;
+        synchronized (STATE_LOCK) {
+            for (int u = 0; u < MAX_TEX_UNITS; u++) {
+                if (BOUND_TEX[u][0] == texId) BOUND_TEX[u][0] = 0;
+            }
         }
     }
 
@@ -1263,13 +1286,19 @@ public final class GlMetalBackend {
         }
     }
 
+    private static int maxUniformElems(UniformInfo u, int location) {
+        int elem = Math.max(0, location - u.location());
+        return Math.max(1, u.arraySize() - elem);
+    }
+
     public static void uniform1fv(int loc, float[] values) {
         if (values == null) return;
         UniformInfo u = resolveUniform(loc);
         ByteBuffer buf = GlProgramRuntime.currentUniformBuffer();
-        if (u == null || buf == null || u.isSampler()) return;
+        if (u == null || buf == null || u.isSampler() || u.isBufferTexture()) return;
         int off = uniformOffset(u, loc);
-        for (int i = 0; i < values.length; i++) {
+        int count = Math.min(values.length, maxUniformElems(u, loc));
+        for (int i = 0; i < count; i++) {
             int o = off + i * u.elementStride();
             if (o + 4 > buf.capacity()) break;
             buf.putFloat(o, values[i]);
@@ -1280,9 +1309,9 @@ public final class GlMetalBackend {
         if (values == null) return;
         UniformInfo u = resolveUniform(loc);
         ByteBuffer buf = GlProgramRuntime.currentUniformBuffer();
-        if (u == null || buf == null || u.isSampler()) return;
+        if (u == null || buf == null || u.isSampler() || u.isBufferTexture()) return;
         int off = uniformOffset(u, loc);
-        int count = values.length / 2;
+        int count = Math.min(values.length / 2, maxUniformElems(u, loc));
         for (int i = 0; i < count; i++) {
             int o = off + i * u.elementStride();
             if (o + 8 > buf.capacity()) break;
@@ -1295,9 +1324,9 @@ public final class GlMetalBackend {
         if (values == null) return;
         UniformInfo u = resolveUniform(loc);
         ByteBuffer buf = GlProgramRuntime.currentUniformBuffer();
-        if (u == null || buf == null || u.isSampler()) return;
+        if (u == null || buf == null || u.isSampler() || u.isBufferTexture()) return;
         int off = uniformOffset(u, loc);
-        int count = values.length / 3;
+        int count = Math.min(values.length / 3, maxUniformElems(u, loc));
         for (int i = 0; i < count; i++) {
             int o = off + i * u.elementStride();
             if (o + 12 > buf.capacity()) break;
@@ -1311,9 +1340,9 @@ public final class GlMetalBackend {
         if (values == null) return;
         UniformInfo u = resolveUniform(loc);
         ByteBuffer buf = GlProgramRuntime.currentUniformBuffer();
-        if (u == null || buf == null || u.isSampler()) return;
+        if (u == null || buf == null || u.isSampler() || u.isBufferTexture()) return;
         int off = uniformOffset(u, loc);
-        int count = values.length / 4;
+        int count = Math.min(values.length / 4, maxUniformElems(u, loc));
         for (int i = 0; i < count; i++) {
             int o = off + i * u.elementStride();
             if (o + 16 > buf.capacity()) break;
@@ -1337,10 +1366,59 @@ public final class GlMetalBackend {
         ByteBuffer buf = GlProgramRuntime.currentUniformBuffer();
         if (buf == null) return;
         int off = uniformOffset(u, loc);
-        for (int i = 0; i < values.length; i++) {
+        int count = Math.min(values.length, maxUniformElems(u, loc));
+        for (int i = 0; i < count; i++) {
             int o = off + i * u.elementStride();
             if (o + 4 > buf.capacity()) break;
             buf.putInt(o, values[i]);
+        }
+    }
+
+    public static void uniform2iv(int loc, int[] values) {
+        if (values == null) return;
+        UniformInfo u = resolveUniform(loc);
+        ByteBuffer buf = GlProgramRuntime.currentUniformBuffer();
+        if (u == null || buf == null || u.isSampler() || u.isBufferTexture()) return;
+        int off = uniformOffset(u, loc);
+        int count = Math.min(values.length / 2, maxUniformElems(u, loc));
+        for (int i = 0; i < count; i++) {
+            int o = off + i * u.elementStride();
+            if (o + 8 > buf.capacity()) break;
+            buf.putInt(o, values[i * 2]);
+            buf.putInt(o + 4, values[i * 2 + 1]);
+        }
+    }
+
+    public static void uniform3iv(int loc, int[] values) {
+        if (values == null) return;
+        UniformInfo u = resolveUniform(loc);
+        ByteBuffer buf = GlProgramRuntime.currentUniformBuffer();
+        if (u == null || buf == null || u.isSampler() || u.isBufferTexture()) return;
+        int off = uniformOffset(u, loc);
+        int count = Math.min(values.length / 3, maxUniformElems(u, loc));
+        for (int i = 0; i < count; i++) {
+            int o = off + i * u.elementStride();
+            if (o + 12 > buf.capacity()) break;
+            buf.putInt(o, values[i * 3]);
+            buf.putInt(o + 4, values[i * 3 + 1]);
+            buf.putInt(o + 8, values[i * 3 + 2]);
+        }
+    }
+
+    public static void uniform4iv(int loc, int[] values) {
+        if (values == null) return;
+        UniformInfo u = resolveUniform(loc);
+        ByteBuffer buf = GlProgramRuntime.currentUniformBuffer();
+        if (u == null || buf == null || u.isSampler() || u.isBufferTexture()) return;
+        int off = uniformOffset(u, loc);
+        int count = Math.min(values.length / 4, maxUniformElems(u, loc));
+        for (int i = 0; i < count; i++) {
+            int o = off + i * u.elementStride();
+            if (o + 16 > buf.capacity()) break;
+            buf.putInt(o, values[i * 4]);
+            buf.putInt(o + 4, values[i * 4 + 1]);
+            buf.putInt(o + 8, values[i * 4 + 2]);
+            buf.putInt(o + 12, values[i * 4 + 3]);
         }
     }
 
@@ -1350,7 +1428,7 @@ public final class GlMetalBackend {
         ByteBuffer buf = GlProgramRuntime.currentUniformBuffer();
         if (u == null || buf == null) return;
         int off = uniformOffset(u, loc);
-        int mats = values.length / 4;
+        int mats = Math.min(values.length / 4, maxUniformElems(u, loc));
         for (int m = 0; m < mats; m++) {
             int base = m * 4;
             int o = off + m * u.elementStride();
@@ -1372,7 +1450,7 @@ public final class GlMetalBackend {
         ByteBuffer buf = GlProgramRuntime.currentUniformBuffer();
         if (u == null || buf == null) return;
         int off = uniformOffset(u, loc);
-        int mats = values.length / 9;
+        int mats = Math.min(values.length / 9, maxUniformElems(u, loc));
         for (int m = 0; m < mats; m++) {
             int b = m * 9;
             int o = off + m * u.elementStride();
@@ -1399,7 +1477,7 @@ public final class GlMetalBackend {
         ByteBuffer buf = GlProgramRuntime.currentUniformBuffer();
         if (u == null || buf == null) return;
         int off = uniformOffset(u, loc);
-        int mats = values.length / 16;
+        int mats = Math.min(values.length / 16, maxUniformElems(u, loc));
         for (int m = 0; m < mats; m++) {
             int b = m * 16;
             int o = off + m * u.elementStride();
@@ -1419,6 +1497,13 @@ public final class GlMetalBackend {
                 }
             }
         }
+    }
+
+    public static void uniformMatrix2fv(int loc, boolean transpose, FloatBuffer values) {
+        if (values == null || values.remaining() < 4) return;
+        float[] arr = new float[values.remaining()];
+        values.duplicate().get(arr);
+        uniformMatrix2fv(loc, transpose, arr);
     }
 
     public static void uniformMatrix3fv(int loc, boolean transpose, FloatBuffer values) {
@@ -1468,6 +1553,27 @@ public final class GlMetalBackend {
         int[] arr = new int[values.remaining()];
         values.duplicate().get(arr);
         uniform1iv(loc, arr);
+    }
+
+    public static void uniform2iv(int loc, IntBuffer values) {
+        if (values == null || values.remaining() < 2) return;
+        int[] arr = new int[values.remaining()];
+        values.duplicate().get(arr);
+        uniform2iv(loc, arr);
+    }
+
+    public static void uniform3iv(int loc, IntBuffer values) {
+        if (values == null || values.remaining() < 3) return;
+        int[] arr = new int[values.remaining()];
+        values.duplicate().get(arr);
+        uniform3iv(loc, arr);
+    }
+
+    public static void uniform4iv(int loc, IntBuffer values) {
+        if (values == null || values.remaining() < 4) return;
+        int[] arr = new int[values.remaining()];
+        values.duplicate().get(arr);
+        uniform4iv(loc, arr);
     }
 
     // -------------------------------------------------------------------------
@@ -1577,8 +1683,8 @@ public final class GlMetalBackend {
         if (metalProgId <= 0 || layout == null || layout.hasCompute()) {
             if (diagSkipLogs < 12) {
                 diagSkipLogs++;
-                MetalMCMod.LOGGER.warn("[MetalMC-GL] draw skipped: prog={} metalHandle={} hasLayout={} compute={}",
-                    progId, metalProgId, layout != null, layout != null && layout.hasCompute());
+                MetalMCMod.LOGGER.warn("[MetalMC-GL] draw skipped: prog={} metalHandle={} hasLayout={} validLayout={} compute={}",
+                    progId, metalProgId, layout != null, layout != null && layout.isValid(), layout != null && layout.hasCompute());
             }
             return false;
         }
@@ -1621,7 +1727,7 @@ public final class GlMetalBackend {
                 unit = Math.max(0, Math.min(MAX_TEX_UNITS - 1, unit));
                 int kindIdx = tb.kind().metalTexType;
                 int texId = BOUND_TEX[unit][kindIdx];
-                if (texId == 0 && kindIdx == 0) texId = BOUND_TEX[unit][0];
+                if (texId == 0 && kindIdx == 0 && unit < 3) texId = MTextureSelector.getBoundId(unit);
                 DRAW_TEX_IDS[slot] = texId;
                 DRAW_TEX_TYPES[slot] = kindIdx;
             }

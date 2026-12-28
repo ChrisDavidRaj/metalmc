@@ -38,6 +38,7 @@ public abstract class ShaderInstanceMixin implements MPipeline.Provider {
     private void metalmc$onClear(CallbackInfo ci) {
         if (MetalMCMod.isMacOS()) {
             com.metalmc.texture.MTextureSelector.setActiveUnit(0);
+            com.metalmc.integration.opengl.GlMetalBackend.activeTextureUnit(0);
         }
     }
 

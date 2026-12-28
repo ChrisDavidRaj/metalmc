@@ -154,16 +154,19 @@ public final class RenderSystemMixin {
 
     @Inject(method = "_setShaderTexture(II)V", at = @At("RETURN"))
     private static void metalmc$onSetShaderTexture(int unit, int texId, CallbackInfo ci) {
-        if (MetalMCMod.isMacOS() && unit >= 0 && unit < 3) {
-            MTextureSelector.bindId(unit, Math.max(0, texId));
+        if (MetalMCMod.isMacOS() && unit >= 0) {
+            int id = Math.max(0, texId);
+            if (unit < 3) MTextureSelector.bindId(unit, id);
+            com.metalmc.integration.opengl.GlMetalBackend.setBoundTexture2D(unit, id);
         }
     }
 
     @Inject(method = "_setShaderTexture(ILnet/minecraft/resources/ResourceLocation;)V", at = @At("RETURN"))
     private static void metalmc$onSetShaderTextureLoc(int unit, net.minecraft.resources.ResourceLocation loc, CallbackInfo ci) {
-        if (MetalMCMod.isMacOS() && unit >= 0 && unit < 3 && shaderTextures != null && unit < shaderTextures.length) {
-            int texId = shaderTextures[unit];
-            MTextureSelector.bindId(unit, Math.max(0, texId));
+        if (MetalMCMod.isMacOS() && unit >= 0 && shaderTextures != null && unit < shaderTextures.length) {
+            int texId = Math.max(0, shaderTextures[unit]);
+            if (unit < 3) MTextureSelector.bindId(unit, texId);
+            com.metalmc.integration.opengl.GlMetalBackend.setBoundTexture2D(unit, texId);
         }
     }
 }

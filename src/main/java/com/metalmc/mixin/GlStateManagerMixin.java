@@ -28,13 +28,13 @@ public final class GlStateManagerMixin {
     @Unique private static int metalmc$unpackSkipRows = 0;
     @Unique private static int metalmc$unpackSkipPixels = 0;
     @Unique private static final java.util.Set<String> metalmc$ignoredUseProgKeys = java.util.concurrent.ConcurrentHashMap.newKeySet();
-    @Unique private static final java.util.Set<String> metalmc$moddedCreateProgCallers = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     // --- Scissor ---
     @Inject(method = "_disableScissorTest", at = @At("HEAD"), cancellable = true)
     private static void metalmc$disableScissor(CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
         metalmc$scissorEnabled = false;
+        com.metalmc.integration.opengl.GlMetalBackend.setCap(0x0C11, false);
         MRenderSystem.diagRecordScissor(false, metalmc$scissorX, metalmc$scissorY, metalmc$scissorW, metalmc$scissorH);
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
@@ -47,6 +47,7 @@ public final class GlStateManagerMixin {
     private static void metalmc$enableScissor(CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
         metalmc$scissorEnabled = true;
+        com.metalmc.integration.opengl.GlMetalBackend.setCap(0x0C11, true);
         MRenderSystem.diagRecordScissor(true, metalmc$scissorX, metalmc$scissorY, metalmc$scissorW, metalmc$scissorH);
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
@@ -62,6 +63,7 @@ public final class GlStateManagerMixin {
         metalmc$scissorY = y;
         metalmc$scissorW = w;
         metalmc$scissorH = h;
+        com.metalmc.integration.opengl.GlMetalBackend.scissor(x, y, w, h);
         MRenderSystem.diagRecordScissor(metalmc$scissorEnabled, x, y, w, h);
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
@@ -73,36 +75,57 @@ public final class GlStateManagerMixin {
     // --- Depth ---
     @Inject(method = "_disableDepthTest", at = @At("HEAD"), cancellable = true)
     private static void metalmc$disableDepth(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { com.metalmc.render.MRenderSystem.setDepthTest(false); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.render.MRenderSystem.setDepthTest(false);
+            com.metalmc.integration.opengl.GlMetalBackend.setCap(0x0B71, false);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_enableDepthTest", at = @At("HEAD"), cancellable = true)
     private static void metalmc$enableDepth(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { com.metalmc.render.MRenderSystem.setDepthTest(true); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.render.MRenderSystem.setDepthTest(true);
+            com.metalmc.integration.opengl.GlMetalBackend.setCap(0x0B71, true);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_depthFunc", at = @At("HEAD"), cancellable = true)
     private static void metalmc$depthFunc(int func, CallbackInfo ci) {
         if (MetalMCMod.isMacOS()) {
             com.metalmc.render.MRenderSystem.setDepthFunc(com.metalmc.render.MRenderSystem.glCompareToMetal(func));
+            com.metalmc.integration.opengl.GlMetalBackend.depthFunc(func);
             ci.cancel();
         }
     }
 
     @Inject(method = "_depthMask", at = @At("HEAD"), cancellable = true)
     private static void metalmc$depthMask(boolean flag, CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { com.metalmc.render.MRenderSystem.setDepthWrite(flag); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.render.MRenderSystem.setDepthWrite(flag);
+            com.metalmc.integration.opengl.GlMetalBackend.depthMask(flag);
+            ci.cancel();
+        }
     }
 
     // --- Blend ---
     @Inject(method = "_disableBlend", at = @At("HEAD"), cancellable = true)
     private static void metalmc$disableBlend(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { com.metalmc.render.MRenderSystem.setBlendEnabled(false); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.render.MRenderSystem.setBlendEnabled(false);
+            com.metalmc.integration.opengl.GlMetalBackend.setCap(0x0BE2, false);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_enableBlend", at = @At("HEAD"), cancellable = true)
     private static void metalmc$enableBlend(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { com.metalmc.render.MRenderSystem.setBlendEnabled(true); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.render.MRenderSystem.setBlendEnabled(true);
+            com.metalmc.integration.opengl.GlMetalBackend.setCap(0x0BE2, true);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_blendFunc", at = @At("HEAD"), cancellable = true)
@@ -111,6 +134,7 @@ public final class GlStateManagerMixin {
             int s = com.metalmc.render.MRenderSystem.glBlendToMetal(src);
             int d = com.metalmc.render.MRenderSystem.glBlendToMetal(dst);
             com.metalmc.render.MRenderSystem.setBlendFuncSeparate(s, d, s, d);
+            com.metalmc.integration.opengl.GlMetalBackend.blendFunc(src, dst);
             ci.cancel();
         }
     }
@@ -124,6 +148,7 @@ public final class GlStateManagerMixin {
                 com.metalmc.render.MRenderSystem.glBlendToMetal(srcAlpha),
                 com.metalmc.render.MRenderSystem.glBlendToMetal(dstAlpha)
             );
+            com.metalmc.integration.opengl.GlMetalBackend.blendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
             ci.cancel();
         }
     }
@@ -132,6 +157,7 @@ public final class GlStateManagerMixin {
     private static void metalmc$blendEq(int mode, CallbackInfo ci) {
         if (MetalMCMod.isMacOS()) {
             com.metalmc.render.MRenderSystem.setBlendOp(com.metalmc.render.MRenderSystem.glBlendOpToMetal(mode));
+            com.metalmc.integration.opengl.GlMetalBackend.blendEquation(mode);
             ci.cancel();
         }
     }
@@ -139,17 +165,29 @@ public final class GlStateManagerMixin {
     // --- Cull / ColorMask / Misc State ---
     @Inject(method = "_enableCull", at = @At("HEAD"), cancellable = true)
     private static void metalmc$enableCull(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { com.metalmc.render.MRenderSystem.setCullEnabled(true); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.render.MRenderSystem.setCullEnabled(true);
+            com.metalmc.integration.opengl.GlMetalBackend.setCap(0x0B44, true);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_disableCull", at = @At("HEAD"), cancellable = true)
     private static void metalmc$disableCull(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { com.metalmc.render.MRenderSystem.setCullEnabled(false); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.render.MRenderSystem.setCullEnabled(false);
+            com.metalmc.integration.opengl.GlMetalBackend.setCap(0x0B44, false);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_colorMask", at = @At("HEAD"), cancellable = true)
     private static void metalmc$colorMask(boolean r, boolean g, boolean b, boolean a, CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { com.metalmc.render.MRenderSystem.setColorMask(r, g, b, a); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.render.MRenderSystem.setColorMask(r, g, b, a);
+            com.metalmc.integration.opengl.GlMetalBackend.colorMask(r, g, b, a);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_polygonMode", at = @At("HEAD"), cancellable = true)
@@ -157,17 +195,29 @@ public final class GlStateManagerMixin {
 
     @Inject(method = "_enablePolygonOffset", at = @At("HEAD"), cancellable = true)
     private static void metalmc$enablePolyOff(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { com.metalmc.render.MRenderSystem.setPolygonOffsetEnabled(true); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.render.MRenderSystem.setPolygonOffsetEnabled(true);
+            com.metalmc.integration.opengl.GlMetalBackend.setCap(0x8037, true);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_disablePolygonOffset", at = @At("HEAD"), cancellable = true)
     private static void metalmc$disablePolyOff(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { com.metalmc.render.MRenderSystem.setPolygonOffsetEnabled(false); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.render.MRenderSystem.setPolygonOffsetEnabled(false);
+            com.metalmc.integration.opengl.GlMetalBackend.setCap(0x8037, false);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_polygonOffset", at = @At("HEAD"), cancellable = true)
     private static void metalmc$polyOff(float factor, float units, CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { com.metalmc.render.MRenderSystem.setPolygonOffsetValues(factor, units); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.render.MRenderSystem.setPolygonOffsetValues(factor, units);
+            com.metalmc.integration.opengl.GlMetalBackend.polygonOffset(factor, units);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_enableColorLogicOp", at = @At("HEAD"), cancellable = true)
@@ -180,18 +230,34 @@ public final class GlStateManagerMixin {
     private static void metalmc$logicOp(int op, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
 
     @Inject(method = "_stencilFunc", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$stencilFunc(int func, int ref, int mask, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$stencilFunc(int func, int ref, int mask, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.integration.opengl.GlMetalBackend.stencilFunc(func, ref, mask);
+            ci.cancel();
+        }
+    }
 
     @Inject(method = "_stencilMask", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$stencilMask(int mask, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$stencilMask(int mask, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.integration.opengl.GlMetalBackend.stencilMask(mask);
+            ci.cancel();
+        }
+    }
 
     @Inject(method = "_stencilOp", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$stencilOp(int sfail, int dpfail, int dppass, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$stencilOp(int sfail, int dpfail, int dppass, CallbackInfo ci) {
+        if (MetalMCMod.isMacOS()) {
+            com.metalmc.integration.opengl.GlMetalBackend.stencilOp(sfail, dpfail, dppass);
+            ci.cancel();
+        }
+    }
 
     // --- Viewport & Clear ---
     @Inject(method = "_viewport", at = @At("HEAD"), cancellable = true)
     private static void metalmc$viewport(int x, int y, int w, int h, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.viewport(x, y, w, h);
         MRenderSystem.diagRecordViewport(x, y, w, h);
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
@@ -202,12 +268,20 @@ public final class GlStateManagerMixin {
 
     @Inject(method = "_clearColor", at = @At("HEAD"), cancellable = true)
     private static void metalmc$clearColor(float r, float g, float b, float a, CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { MRenderSystem.setClearColor(r, g, b, a); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            MRenderSystem.setClearColor(r, g, b, a);
+            com.metalmc.integration.opengl.GlMetalBackend.clearColor(r, g, b, a);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_clearDepth", at = @At("HEAD"), cancellable = true)
     private static void metalmc$clearDepth(double depth, CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) { MRenderSystem.setClearDepth(depth); ci.cancel(); }
+        if (MetalMCMod.isMacOS()) {
+            MRenderSystem.setClearDepth(depth);
+            com.metalmc.integration.opengl.GlMetalBackend.clearDepth(depth);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "_clearStencil", at = @At("HEAD"), cancellable = true)
@@ -237,6 +311,7 @@ public final class GlStateManagerMixin {
         if (!MetalMCMod.isMacOS()) return;
         int unit = (texture >= 33984) ? (texture - 33984) : texture;
         com.metalmc.texture.MTextureSelector.setActiveUnit(unit);
+        com.metalmc.integration.opengl.GlMetalBackend.activeTextureUnit(unit);
         ci.cancel();
     }
 
@@ -245,6 +320,7 @@ public final class GlStateManagerMixin {
         if (!MetalMCMod.isMacOS()) return;
         int unit = (texture >= 33984) ? (texture - 33984) : texture;
         com.metalmc.texture.MTextureSelector.setActiveUnit(unit);
+        com.metalmc.integration.opengl.GlMetalBackend.activeTextureUnit(unit);
         ci.cancel();
     }
 
@@ -275,6 +351,7 @@ public final class GlStateManagerMixin {
         if (!MetalMCMod.isMacOS()) return;
         if (tex > 0) {
             com.metalmc.texture.MTextureManager.unregister(tex);
+            com.metalmc.integration.opengl.GlMetalBackend.clearBoundTexture2D(tex);
             long ctx = com.metalmc.render.MRenderSystem.ctx();
             if (ctx != 0L) {
                 com.metalmc.render.MCommandEncoder.flush(ctx);
@@ -294,6 +371,7 @@ public final class GlStateManagerMixin {
         for (int t : textures) {
             if (t > 0) {
                 com.metalmc.texture.MTextureManager.unregister(t);
+                com.metalmc.integration.opengl.GlMetalBackend.clearBoundTexture2D(t);
                 if (ctx != 0L) MetalNative.destroyTexture(ctx, t);
             }
         }
@@ -305,6 +383,7 @@ public final class GlStateManagerMixin {
         if (!MetalMCMod.isMacOS()) return;
         int unit = com.metalmc.texture.MTextureSelector.getActiveUnit();
         com.metalmc.texture.MTextureSelector.bindId(unit, tex);
+        com.metalmc.integration.opengl.GlMetalBackend.setBoundTexture2D(unit, tex);
         ci.cancel();
     }
 
@@ -418,49 +497,75 @@ public final class GlStateManagerMixin {
     // --- Shaders & Programs ---
     @Inject(method = "glCreateShader", at = @At("HEAD"), cancellable = true)
     private static void metalmc$createShader(int type, CallbackInfoReturnable<Integer> cir) {
-        if (MetalMCMod.isMacOS()) cir.setReturnValue(MRenderSystem.nextSyntheticShaderId());
+        if (MetalMCMod.isMacOS()) {
+            cir.setReturnValue(com.metalmc.integration.opengl.GlProgramRuntime.createExternalShader(type));
+        }
     }
 
     @Inject(method = "glShaderSource", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$shaderSource(int shader, List<String> sources, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$shaderSource(int shader, List<String> sources, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlProgramRuntime.shaderSource(
+            shader, sources == null ? null : sources.toArray(new CharSequence[0])
+        );
+        ci.cancel();
+    }
 
     @Inject(method = "glCompileShader", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$compileShader(int shader, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$compileShader(int shader, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlProgramRuntime.compileShader(shader);
+        ci.cancel();
+    }
 
     @Inject(method = "glDeleteShader", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$delShader(int shader, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$delShader(int shader, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlProgramRuntime.deleteShader(shader);
+        ci.cancel();
+    }
 
     @Inject(method = "glGetShaderi", at = @At("HEAD"), cancellable = true)
     private static void metalmc$getShaderi(int shader, int pname, CallbackInfoReturnable<Integer> cir) {
-        if (MetalMCMod.isMacOS()) cir.setReturnValue(1);
+        if (MetalMCMod.isMacOS()) {
+            cir.setReturnValue(com.metalmc.integration.opengl.GlProgramRuntime.getShaderi(shader, pname));
+        }
     }
 
     @Inject(method = "glGetShaderInfoLog", at = @At("HEAD"), cancellable = true)
     private static void metalmc$getShaderLog(int shader, int maxLen, CallbackInfoReturnable<String> cir) {
-        if (MetalMCMod.isMacOS()) cir.setReturnValue("");
+        if (MetalMCMod.isMacOS()) {
+            cir.setReturnValue(com.metalmc.integration.opengl.GlProgramRuntime.getShaderInfoLog(shader, maxLen));
+        }
     }
 
     @Inject(method = "glCreateProgram", at = @At("HEAD"), cancellable = true)
     private static void metalmc$createProgram(CallbackInfoReturnable<Integer> cir) {
-        if (!MetalMCMod.isMacOS()) return;
-        int id = MRenderSystem.nextSyntheticShaderId();
-        String caller = MRenderSystem.diagCaller();
-        if (!caller.startsWith("net.minecraft.") && !caller.startsWith("com.mojang.")
-                && metalmc$moddedCreateProgCallers.size() < 16
-                && metalmc$moddedCreateProgCallers.add(caller)) {
-            MetalMCMod.LOGGER.info("[MetalMC-GL] GlStateManager.glCreateProgram stubbed id={} caller={}", id, caller);
+        if (MetalMCMod.isMacOS()) {
+            cir.setReturnValue(com.metalmc.integration.opengl.GlProgramRuntime.createExternalProgram());
         }
-        cir.setReturnValue(id);
     }
 
     @Inject(method = "glAttachShader", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$attachShader(int p, int s, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$attachShader(int p, int s, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlProgramRuntime.attachShader(p, s);
+        ci.cancel();
+    }
 
     @Inject(method = "glLinkProgram", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$linkProgram(int p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$linkProgram(int p, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlProgramRuntime.linkProgram(p);
+        ci.cancel();
+    }
 
     @Inject(method = "glDeleteProgram", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$delProgram(int p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$delProgram(int p, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlProgramRuntime.deleteProgram(p);
+        ci.cancel();
+    }
 
     @Inject(method = "_glUseProgram", at = @At("HEAD"), cancellable = true)
     private static void metalmc$useProgram(int p, CallbackInfo ci) {
@@ -481,51 +586,111 @@ public final class GlStateManagerMixin {
 
     @Inject(method = "glGetProgrami", at = @At("HEAD"), cancellable = true)
     private static void metalmc$getProgrami(int p, int pname, CallbackInfoReturnable<Integer> cir) {
-        if (MetalMCMod.isMacOS()) cir.setReturnValue(1);
+        if (MetalMCMod.isMacOS()) {
+            cir.setReturnValue(com.metalmc.integration.opengl.GlProgramRuntime.getProgrami(p, pname));
+        }
     }
 
     @Inject(method = "glGetProgramInfoLog", at = @At("HEAD"), cancellable = true)
     private static void metalmc$getProgramLog(int p, int maxLen, CallbackInfoReturnable<String> cir) {
-        if (MetalMCMod.isMacOS()) cir.setReturnValue("");
+        if (MetalMCMod.isMacOS()) {
+            cir.setReturnValue(com.metalmc.integration.opengl.GlProgramRuntime.getProgramInfoLog(p, maxLen));
+        }
     }
 
     @Inject(method = "_glGetUniformLocation", at = @At("HEAD"), cancellable = true)
     private static void metalmc$getUniLoc(int p, CharSequence name, CallbackInfoReturnable<Integer> cir) {
-        if (MetalMCMod.isMacOS()) cir.setReturnValue(0);
+        if (MetalMCMod.isMacOS()) {
+            cir.setReturnValue(com.metalmc.integration.opengl.GlProgramRuntime.getUniformLocation(p, name));
+        }
     }
 
     @Inject(method = "_glGetAttribLocation", at = @At("HEAD"), cancellable = true)
     private static void metalmc$getAttrLoc(int p, CharSequence name, CallbackInfoReturnable<Integer> cir) {
-        if (MetalMCMod.isMacOS()) cir.setReturnValue(0);
+        if (MetalMCMod.isMacOS()) {
+            cir.setReturnValue(com.metalmc.integration.opengl.GlProgramRuntime.getAttribLocation(p, name));
+        }
     }
 
     @Inject(method = "_glBindAttribLocation", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$bindAttrLoc(int p, int i, CharSequence n, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$bindAttrLoc(int p, int i, CharSequence n, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlProgramRuntime.bindAttribLocation(p, i, n);
+        ci.cancel();
+    }
 
     @Inject(method = "_glUniform1i", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$u1i(int l, int v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$u1i(int l, int v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniform1i(l, v);
+        ci.cancel();
+    }
     @Inject(method = "_glUniform1(ILjava/nio/IntBuffer;)V", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$u1iv(int l, IntBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$u1iv(int l, IntBuffer v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniform1iv(l, v);
+        ci.cancel();
+    }
     @Inject(method = "_glUniform1(ILjava/nio/FloatBuffer;)V", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$u1fv(int l, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$u1fv(int l, FloatBuffer v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniform1fv(l, v);
+        ci.cancel();
+    }
     @Inject(method = "_glUniform2(ILjava/nio/IntBuffer;)V", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$u2iv(int l, IntBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$u2iv(int l, IntBuffer v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniform2iv(l, v);
+        ci.cancel();
+    }
     @Inject(method = "_glUniform2(ILjava/nio/FloatBuffer;)V", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$u2fv(int l, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$u2fv(int l, FloatBuffer v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniform2fv(l, v);
+        ci.cancel();
+    }
     @Inject(method = "_glUniform3(ILjava/nio/IntBuffer;)V", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$u3iv(int l, IntBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$u3iv(int l, IntBuffer v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniform3iv(l, v);
+        ci.cancel();
+    }
     @Inject(method = "_glUniform3(ILjava/nio/FloatBuffer;)V", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$u3fv(int l, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$u3fv(int l, FloatBuffer v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniform3fv(l, v);
+        ci.cancel();
+    }
     @Inject(method = "_glUniform4(ILjava/nio/IntBuffer;)V", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$u4iv(int l, IntBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$u4iv(int l, IntBuffer v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniform4iv(l, v);
+        ci.cancel();
+    }
     @Inject(method = "_glUniform4(ILjava/nio/FloatBuffer;)V", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$u4fv(int l, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$u4fv(int l, FloatBuffer v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniform4fv(l, v);
+        ci.cancel();
+    }
     @Inject(method = "_glUniformMatrix2", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$um2(int l, boolean t, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$um2(int l, boolean t, FloatBuffer v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniformMatrix2fv(l, t, v);
+        ci.cancel();
+    }
     @Inject(method = "_glUniformMatrix3", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$um3(int l, boolean t, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$um3(int l, boolean t, FloatBuffer v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniformMatrix3fv(l, t, v);
+        ci.cancel();
+    }
     @Inject(method = "_glUniformMatrix4", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$um4(int l, boolean t, FloatBuffer v, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$um4(int l, boolean t, FloatBuffer v, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlMetalBackend.uniformMatrix4fv(l, t, v);
+        ci.cancel();
+    }
 
     // --- Buffers / VAOs / FBOs / Queries ---
     @Inject(method = "_glGenBuffers", at = @At("HEAD"), cancellable = true)
