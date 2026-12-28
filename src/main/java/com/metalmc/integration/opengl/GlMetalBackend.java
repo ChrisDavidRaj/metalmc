@@ -912,8 +912,14 @@ public final class GlMetalBackend {
         if (fboId > 0) {
             MetalNative.glClearCustomFbo(c, fboId, r, g, b, a, d, s, m);
         } else {
-            com.metalmc.render.MRenderSystem.diagLogClear("GL", 0, m & 3, r, g, b, a, d);
-            MetalNative.clearRenderTarget(c, 0, r, g, b, a, d, m & 3);
+            int rtFbo = com.metalmc.render.MRenderSystem.getBoundFboId();
+            if (rtFbo > 0) {
+                com.metalmc.render.MRenderSystem.diagLogClear("GL->RT", rtFbo, m & 3, r, g, b, a, d);
+                MetalNative.clearRenderTarget(c, rtFbo, r, g, b, a, d, m & 3);
+            } else {
+                com.metalmc.render.MRenderSystem.diagLogClear("GL", 0, m & 3, r, g, b, a, d);
+                MetalNative.clearRenderTarget(c, 0, r, g, b, a, d, m & 3);
+            }
         }
     }
 

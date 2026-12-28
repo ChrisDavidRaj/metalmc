@@ -221,7 +221,7 @@ public final class MRenderSystem {
         if (!diagWorldSeen) return;
         boolean clrColor = (mask & MClearMask.COLOR) != 0;
         if (clrColor && fboId == 0) diagFrameColorClears++;
-        if (clrColor && fboId == 0 && diagWorldClearLogs < 12) {
+        if (clrColor && (fboId == 0 || "GL->RT".equals(source)) && diagWorldClearLogs < 12) {
             diagWorldClearLogs++;
             MetalMCMod.LOGGER.info(
                 "[MetalMC-WorldDiag] clear[{}] frame={} gui={} fbo={} mask=0x{} rgba=({},{},{},{}) depth={} caller={}",
