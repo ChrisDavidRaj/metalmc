@@ -184,7 +184,10 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     private static final Set<Integer> LOGGED_UNKNOWN_GET_INTS = ConcurrentHashMap.newKeySet();
+    private static final Set<Integer> LOGGED_GET_BOOLEANS = ConcurrentHashMap.newKeySet();
     private static final AtomicInteger DIAG_TF_BIND_BUF_LOGS = new AtomicInteger(0);
+    private static final AtomicInteger DIAG_GL_ERROR_LOGS = new AtomicInteger(0);
+    private static final AtomicInteger DIAG_TF_BUF_DATA_LOGS = new AtomicInteger(0);
 
     private static String firstExternalCaller() {
         StackTraceElement[] st = Thread.currentThread().getStackTrace();
@@ -245,6 +248,10 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static boolean glGetBoolean(int pname) {
+        if (LOGGED_GET_BOOLEANS.size() < 8 && LOGGED_GET_BOOLEANS.add(pname)) {
+            LOGGER.info("[MetalMC-GL] glGetBoolean pname=0x{} -> false (caller={})",
+                Integer.toHexString(pname), firstExternalCaller());
+        }
         return false;
     }
 
@@ -267,7 +274,12 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static int glGetError() {
-        return getAndClearError();
+        int err = getAndClearError();
+        if (err != 0 && DIAG_GL_ERROR_LOGS.getAndIncrement() < 12) {
+            LOGGER.info("[MetalMC-GL] glGetError() -> 0x{} (caller={})",
+                Integer.toHexString(err), firstExternalCaller());
+        }
+        return err;
     }
 
     public static boolean glIsEnabled(int cap) {
@@ -764,6 +776,10 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
 
     public static void glBufferData(int target, long size, int usage) {
         Integer buffer = BOUND_BUFFERS.get(target);
+        if ((target == 0x8C8E || buffer == null || buffer == 0) && DIAG_TF_BUF_DATA_LOGS.getAndIncrement() < 8) {
+            LOGGER.info("[MetalMC-GL] glBufferData(target=0x{}, buf={}, size={}, usage=0x{}, caller={})",
+                Integer.toHexString(target), buffer, size, Integer.toHexString(usage), firstExternalCaller());
+        }
         if (buffer != null) {
             long safeSize = Math.max(0L, Math.min(size, MAX_TRACKED_BUFFER_BYTES));
             BUFFER_SIZES.put(buffer, safeSize);

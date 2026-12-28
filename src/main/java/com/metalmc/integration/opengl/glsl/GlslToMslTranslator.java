@@ -864,32 +864,24 @@ public final class GlslToMslTranslator {
 
             // Varyings struct
             boolean emitPointSize = vs.usedBuiltins.contains("gl_PointSize") || tfList.stream().anyMatch(v -> v.name().equals("gl_PointSize"));
-            msl.append("struct GlVaryings {\n");
-            msl.append("    float4 _gl_pos [[position]];\n");
-            if (emitPointSize) {
-                msl.append("    float _gl_point_size [[point_size]];\n");
-            }
-            int vloc = 0;
-            for (VaryingInfo v : varyings.values()) {
-                String attr = v.isFlat() ? " [[user(locn" + vloc + "), flat]]" : " [[user(locn" + vloc + ")]]";
-                if (v.arraySize() > 1) {
-                    // Metal does not allow arrays in user varyings with a single locn cleanly; emit flattened slots
-                    for (int k = 0; k < v.arraySize(); k++) {
-                        msl.append("    ").append(toMslType(v.glslType())).append(' ').append(safeIdent(v.name())).append("_").append(k)
-                            .append(v.isFlat() ? " [[user(locn" + vloc + "), flat]];\n" : " [[user(locn" + vloc + ")]];\n");
-                        vloc++;
-                    }
-                } else {
-                    msl.append("    ").append(toMslType(v.glslType())).append(' ').append(safeIdent(v.name())).append(attr).append(";\n");
-                    vloc++;
-                }
-            }
-            msl.append("};\n\n");
-
-            // Emit VS consts, helper functions, and vs_main
+            boolean hasTf = !tfList.isEmpty();
+            // Emit VS consts and helper functions
             emitConsts(msl, vs, "_vs_");
             Map<String, String> vsHelperRename = emitHelpers(msl, vs, "_vs_", varyings, attrs, null);
-            emitVertexMain(msl, vs, attrs, varyings, emitPointSize, tfList, vsHelperRename);
+
+            if (fs == null) {
+                // Metal 2.4 requires a void-returning vertex entry point when rasterizationEnabled = NO.
+                // Omit stage-out attributes ([[position]], [[user(locnN)]]) since GlVaryings is local-only here.
+                emitVaryingsStruct(msl, "GlVaryings", emitPointSize, varyings, false);
+                emitVertexMain(msl, vs, attrs, varyings, emitPointSize, tfList, vsHelperRename, "vs_main", "GlVaryings", true);
+            } else {
+                emitVaryingsStruct(msl, "GlVaryings", emitPointSize, varyings, true);
+                emitVertexMain(msl, vs, attrs, varyings, emitPointSize, tfList, vsHelperRename, "vs_main", "GlVaryings", false);
+                if (hasTf) {
+                    emitVaryingsStruct(msl, "GlVaryingsPlain", emitPointSize, varyings, false);
+                    emitVertexMain(msl, vs, attrs, varyings, emitPointSize, tfList, vsHelperRename, "vs_main_discard", "GlVaryingsPlain", true);
+                }
+            }
 
             // Emit FS (if attached)
             if (fs != null) {
@@ -1326,6 +1318,40 @@ public final class GlslToMslTranslator {
             return rename;
         }
 
+        private void emitVaryingsStruct(
+            StringBuilder msl,
+            String structName,
+            boolean emitPointSize,
+            Map<String, VaryingInfo> varyings,
+            boolean withAttributes
+        ) {
+            msl.append("struct ").append(structName).append(" {\n");
+            msl.append("    float4 _gl_pos").append(withAttributes ? " [[position]]" : "").append(";\n");
+            if (emitPointSize) {
+                msl.append("    float _gl_point_size").append(withAttributes ? " [[point_size]]" : "").append(";\n");
+            }
+            int vloc = 0;
+            for (VaryingInfo v : varyings.values()) {
+                if (v.arraySize() > 1) {
+                    for (int k = 0; k < v.arraySize(); k++) {
+                        String attr = withAttributes
+                            ? (v.isFlat() ? " [[user(locn" + vloc + "), flat]]" : " [[user(locn" + vloc + ")]]")
+                            : "";
+                        msl.append("    ").append(toMslType(v.glslType())).append(' ').append(safeIdent(v.name())).append("_").append(k)
+                            .append(attr).append(";\n");
+                        vloc++;
+                    }
+                } else {
+                    String attr = withAttributes
+                        ? (v.isFlat() ? " [[user(locn" + vloc + "), flat]]" : " [[user(locn" + vloc + ")]]")
+                        : "";
+                    msl.append("    ").append(toMslType(v.glslType())).append(' ').append(safeIdent(v.name())).append(attr).append(";\n");
+                    vloc++;
+                }
+            }
+            msl.append("};\n\n");
+        }
+
         private void emitVertexMain(
             StringBuilder msl,
             StageUnit vs,
@@ -1333,13 +1359,16 @@ public final class GlslToMslTranslator {
             Map<String, VaryingInfo> varyings,
             boolean emitPointSize,
             List<VaryingInfo> tfList,
-            Map<String, String> helperRename
+            Map<String, String> helperRename,
+            String entryName,
+            String outStructName,
+            boolean voidReturn
         ) {
             boolean hasTf = !tfList.isEmpty();
             boolean separateTf = hasTf && (tfBufferMode == GL_SEPARATE_ATTRIBS);
             int tfBufCount = !hasTf ? 0 : (separateTf ? Math.min(ProgramLayout.MAX_TF_BUFFERS, tfList.size()) : 1);
             int[] tfSlots = {28, 12, 13, 14};
-            msl.append("vertex GlVaryings vs_main(\n");
+            msl.append("vertex ").append(voidReturn ? "void " : outStructName + " ").append(entryName).append("(\n");
             if (!attrs.isEmpty()) {
                 msl.append("    GlVertIn _gl_in [[stage_in]],\n");
             }
@@ -1361,7 +1390,7 @@ public final class GlslToMslTranslator {
             } else {
                 msl.append("    uint _gl_logical_vid = _gl_vid;\n");
             }
-            msl.append("    GlVaryings _gl_out = {};\n");
+            msl.append("    ").append(outStructName).append(" _gl_out = {};\n");
             msl.append("    _gl_out._gl_pos = float4(0.0f, 0.0f, 0.0f, 1.0f);\n");
             if (emitPointSize) {
                 msl.append("    _gl_out._gl_point_size = 1.0f;\n");
@@ -1411,9 +1440,11 @@ public final class GlslToMslTranslator {
                 tfEmit = tfb.toString();
             }
 
-            // Capture TF in OpenGL clip space (z in [-w, w]), then remap gl_Position.z to Metal NDC [0, w]
+            // Capture TF in OpenGL clip space (z in [-w, w]), then remap gl_Position.z to Metal NDC [0, w] when rasterizing
             String ndcRemap = "    _gl_out._gl_pos.z = _gl_out._gl_pos.z * 0.5f + _gl_out._gl_pos.w * 0.5f;\n";
-            String retStmt = tfEmit + ndcRemap + "    return _gl_out;\n";
+            String retStmt = voidReturn
+                ? (tfEmit + "    return;\n")
+                : (tfEmit + ndcRemap + "    return _gl_out;\n");
             FuncDecl mainFn = findMain(vs);
             if (mainFn != null) {
                 emitBody(msl, mainFn.bodyTokens, vs, varMap, Map.of(), helperRename, retStmt, false);
@@ -1421,8 +1452,10 @@ public final class GlslToMslTranslator {
             if (!tfEmit.isEmpty()) {
                 msl.append(tfEmit);
             }
-            msl.append(ndcRemap);
-            msl.append("    return _gl_out;\n");
+            if (!voidReturn) {
+                msl.append(ndcRemap);
+                msl.append("    return _gl_out;\n");
+            }
             msl.append("}\n\n");
         }
 

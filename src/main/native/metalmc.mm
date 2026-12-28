@@ -268,6 +268,7 @@ struct MetalContext {
     struct DynamicGlProgram {
         id<MTLLibrary> library = nil;
         id<MTLFunction> vsFunc = nil;
+        id<MTLFunction> vsDiscardFunc = nil;
         id<MTLFunction> fsFunc = nil;
         id<MTLFunction> csFunc = nil;
         id<MTLComputePipelineState> computePso = nil;
@@ -3531,6 +3532,7 @@ JNIEXPORT jint JNICALL Java_com_metalmc_nativebridge_MetalNative_glCompileDynami
             }
             if (hasFragment == JNI_TRUE) {
                 prog.fsFunc = [lib newFunctionWithName:@"fs_main"];
+                prog.vsDiscardFunc = [lib newFunctionWithName:@"vs_main_discard"];
             }
         }
         ctx->lastDynamicError.clear();
@@ -4874,11 +4876,20 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
             pso = psit->second;
         } else {
             MTLRenderPipelineDescriptor *desc = [[MTLRenderPipelineDescriptor alloc] init];
-            desc.vertexFunction = prog.vsFunc;
             if (rasterizerDiscard != 0 || prog.fsFunc == nil) {
                 desc.fragmentFunction = nil;
-                desc.rasterizationEnabled = NO;
+                if (prog.fsFunc == nil) {
+                    desc.vertexFunction = prog.vsFunc;
+                    desc.rasterizationEnabled = NO;
+                } else if (prog.vsDiscardFunc != nil) {
+                    desc.vertexFunction = prog.vsDiscardFunc;
+                    desc.rasterizationEnabled = NO;
+                } else {
+                    desc.vertexFunction = prog.vsFunc;
+                    desc.rasterizationEnabled = YES;
+                }
             } else {
+                desc.vertexFunction = prog.vsFunc;
                 desc.fragmentFunction = prog.fsFunc;
                 desc.rasterizationEnabled = YES;
             }

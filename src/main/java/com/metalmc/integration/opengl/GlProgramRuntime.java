@@ -63,6 +63,7 @@ public final class GlProgramRuntime {
     private static final Map<Integer, ProgramState> PROGRAMS = new ConcurrentHashMap<>();
     private static volatile int currentProgram = 0;
     private static volatile int lastNonZeroProgram = 0;
+    private static final Set<Integer> DIAG_UNKNOWN_PROGI = ConcurrentHashMap.newKeySet();
 
     private GlProgramRuntime() {
     }
@@ -506,6 +507,10 @@ public final class GlProgramRuntime {
                 case GL_TRANSFORM_FEEDBACK_VARYINGS -> prog.transformFeedbackVaryings.size();
                 case GL_TRANSFORM_FEEDBACK_VARYING_MAX_LENGTH -> maxUtf8Length(prog.transformFeedbackVaryings);
                 default -> {
+                    if (DIAG_UNKNOWN_PROGI.size() < 8 && DIAG_UNKNOWN_PROGI.add(pname)) {
+                        MetalMCMod.LOGGER.info("[MetalMC-GL] glGetProgrami unknown pname=0x{} prog={} caller={}",
+                            Integer.toHexString(pname), program, firstExternalCaller());
+                    }
                     GlDispatchSupport.recordError(GlDispatchSupport.GL_INVALID_ENUM);
                     yield 0;
                 }
