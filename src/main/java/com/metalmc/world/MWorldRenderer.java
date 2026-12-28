@@ -1,5 +1,6 @@
 package com.metalmc.world;
 
+import com.metalmc.MetalConfig;
 import com.metalmc.memory.MRingBuffer;
 import com.metalmc.nativebridge.MetalNative;
 import com.metalmc.render.MCommandEncoder;
@@ -40,6 +41,7 @@ import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -61,7 +63,6 @@ public final class MWorldRenderer {
         long metalmc$getMask();
     }
 
-    private static final int MAX_NORMAL_BUILDS_PER_FRAME = 16;
     private static final int MAX_TRANSLUCENT_SORTS_PER_FRAME = 15;
     private static final int CMD_STRIDE_BYTES = 24;
     private static final MPipeline[] LAYER_PIPELINES = new MPipeline[TerrainRenderType.VALUES.length];
@@ -83,6 +84,7 @@ public final class MWorldRenderer {
 
     private final ChunkAreaManager areaManager = new ChunkAreaManager();
     private final TaskDispatcher taskDispatcher = new TaskDispatcher();
+    private final ArrayDeque<ChunkTask.Result> deferredResults = new ArrayDeque<>();
     private final Set<BlockEntity> globalBlockEntities = new HashSet<>();
 
     // Reusable per-frame containers (zero steady-state GC)
@@ -153,6 +155,7 @@ public final class MWorldRenderer {
     public void allChanged() {
         long ctx = MRenderSystem.ctx();
         this.taskDispatcher.clearBatchQueue();
+        drainDeferredResults();
         synchronized (this.globalBlockEntities) {
             this.globalBlockEntities.clear();
         }
@@ -174,6 +177,7 @@ public final class MWorldRenderer {
     public void cleanUp() {
         long ctx = MRenderSystem.ctx();
         this.taskDispatcher.clearBatchQueue();
+        drainDeferredResults();
         synchronized (this.globalBlockEntities) {
             this.globalBlockEntities.clear();
         }
@@ -184,6 +188,13 @@ public final class MWorldRenderer {
         this.areaManager.clear(ctx);
         this.sectionGraph = null;
         this.graphNeedsUpdate = true;
+    }
+
+    private void drainDeferredResults() {
+        ChunkTask.Result r;
+        while ((r = this.deferredResults.pollFirst()) != null) {
+            r.free();
+        }
     }
 
     public static void shutdown(long ctx) {
@@ -219,13 +230,14 @@ public final class MWorldRenderer {
         List<RenderSection> toCompile = this.sectionGraph.sectionsToCompile();
         if (toCompile.isEmpty()) return;
 
+        int buildBudget = Math.max(1, MetalConfig.get().chunkUploadBudgetPerFrame);
         int normalScheduled = 0;
         for (int i = 0; i < toCompile.size(); i++) {
             RenderSection sec = toCompile.get(i);
             boolean urgent = sec.isPlayerChanged();
             if (!urgent) {
                 if (sec.runningTask != null) continue;
-                if (normalScheduled >= MAX_NORMAL_BUILDS_PER_FRAME || this.taskDispatcher.queuedCount() >= 64) {
+                if (normalScheduled >= buildBudget || this.taskDispatcher.queuedCount() >= 64) {
                     continue;
                 }
             } else {
@@ -248,9 +260,33 @@ public final class MWorldRenderer {
         if (ctx == 0L) return;
 
         MAreaBuffer.advanceFrame();
-        this.taskDispatcher.pollResults(result -> {
+        int uploadBudget = Math.max(1, MetalConfig.get().chunkUploadBudgetPerFrame);
+        int uploaded = 0;
+
+        while (uploaded < uploadBudget && !this.deferredResults.isEmpty()) {
+            ChunkTask.Result result = this.deferredResults.pollFirst();
             try {
                 applyTaskResult(ctx, result);
+                if (result instanceof CompileTask.CompileResult) {
+                    uploaded++;
+                }
+            } finally {
+                result.free();
+            }
+        }
+
+        final int[] uploadedBox = {uploaded};
+        this.taskDispatcher.pollResults(result -> {
+            boolean isCompile = result instanceof CompileTask.CompileResult;
+            if (isCompile && uploadedBox[0] >= uploadBudget) {
+                this.deferredResults.addLast(result);
+                return;
+            }
+            try {
+                applyTaskResult(ctx, result);
+                if (isCompile) {
+                    uploadedBox[0]++;
+                }
             } finally {
                 result.free();
             }

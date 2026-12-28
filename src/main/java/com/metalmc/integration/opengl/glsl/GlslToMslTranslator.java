@@ -1043,7 +1043,7 @@ public final class GlslToMslTranslator {
             msl.append("    uint baseVertex;\n");
             msl.append("    uint bufCount;\n");
             msl.append("    uint _pad0;\n");
-            msl.append("    uint _pad1;\n");
+            msl.append("    uint useOrigVid;\n");
             msl.append("};\n\n");
             msl.append("static inline float gl_mod(float x, float y) { return x - y * floor(x / y); }\n");
             msl.append("static inline float2 gl_mod(float2 x, float2 y) { return x - y * floor(x / y); }\n");
@@ -1290,10 +1290,16 @@ public final class GlslToMslTranslator {
                         .append(" [[buffer(").append(tfSlots[bi]).append(")]],\n");
                 }
                 msl.append("    constant GlTfMeta& _gl_tf_meta [[buffer(29)]],\n");
+                msl.append("    device const uint* _gl_tf_orig_vids [[buffer(15)]],\n");
             }
             msl.append("    uint _gl_vid [[vertex_id]],\n");
             msl.append("    uint _gl_iid [[instance_id]]\n");
             msl.append(") {\n");
+            if (hasTf) {
+                msl.append("    uint _gl_logical_vid = (_gl_tf_meta.useOrigVid != 0u) ? _gl_tf_orig_vids[_gl_vid] : _gl_vid;\n");
+            } else {
+                msl.append("    uint _gl_logical_vid = _gl_vid;\n");
+            }
             msl.append("    GlVaryings _gl_out = {};\n");
             msl.append("    _gl_out._gl_pos = float4(0.0f, 0.0f, 0.0f, 1.0f);\n");
             if (emitPointSize) {
@@ -1416,7 +1422,7 @@ public final class GlslToMslTranslator {
                 for (VaryingInfo v : varyings.values()) m.put(v.name(), "_gl_out." + safeIdent(v.name()));
                 m.put("gl_Position", "_gl_out._gl_pos");
                 m.put("gl_PointSize", "_gl_out._gl_point_size");
-                m.put("gl_VertexID", "int(_gl_vid)");
+                m.put("gl_VertexID", "int(_gl_logical_vid)");
                 m.put("gl_InstanceID", "int(_gl_iid)");
             } else if (stage.kind == StageKind.FRAGMENT) {
                 for (VaryingInfo v : varyings.values()) m.put(v.name(), "_gl_in." + safeIdent(v.name()));

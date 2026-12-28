@@ -37,9 +37,18 @@ minecraft {
     }
 }
 
+def enableSpvc = (findProperty('metalmc.enableSpvc') ?: 'false').toString().toBoolean()
+def lwjglSpvcVersion = '3.3.1'
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    if (enableSpvc) {
+        implementation "org.lwjgl:lwjgl-shaderc:${lwjglSpvcVersion}"
+        implementation "org.lwjgl:lwjgl-spvc:${lwjglSpvcVersion}"
+        runtimeOnly "org.lwjgl:lwjgl-shaderc:${lwjglSpvcVersion}:natives-macos"
+        runtimeOnly "org.lwjgl:lwjgl-spvc:${lwjglSpvcVersion}:natives-macos"
+    }
 }
 
 mixin {

@@ -748,13 +748,196 @@ fragment float4 fs_blit_blend(
 }
 
 // ---------------------------------------------------------------------------
-// Metal 2.4 Spatial Upscaler (AMD FSR 1.0 RCAS-inspired) & Optional Post-FX
-// Safe on macOS 12 / Intel iGPU & AMD dGPU (no MetalFX required).
+// Generic Sub-Rect / Flip / Cross-Format FBO Blit (Metal 2.4)
+// ---------------------------------------------------------------------------
+struct GlBlitRectUniforms {
+    float4 uvRect; // xy = src uv at dst (0,0), zw = src uv at dst (1,1)
+};
+
+vertex BlitOut vs_gl_blit_rect(
+    uint vid [[vertex_id]],
+    constant GlBlitRectUniforms& u [[buffer(0)]]
+) {
+    float2 pos[3] = { float2(-1.0f, -1.0f), float2(3.0f, -1.0f), float2(-1.0f, 3.0f) };
+    float2 t[3]   = { float2(0.0f, 1.0f),   float2(2.0f, 1.0f),  float2(0.0f, -1.0f) };
+    BlitOut out;
+    out.position = float4(pos[vid], 0.0f, 1.0f);
+    out.uv = mix(u.uvRect.xy, u.uvRect.zw, t[vid]);
+    return out;
+}
+
+fragment float4 fs_gl_blit_color(
+    BlitOut in [[stage_in]],
+    texture2d<float> tex0 [[texture(0)]],
+    sampler samp0 [[sampler(0)]]
+) {
+    return tex0.sample(samp0, in.uv);
+}
+
+// ---------------------------------------------------------------------------
+// Metal 2.4 Two-Pass AMD FSR 1.0 (EASU + RCAS) & Optional Post-FX
+// Pure MSL 2.4 — safe on macOS 12 / Intel iGPU & AMD dGPU (no MetalFX).
 // ---------------------------------------------------------------------------
 struct PostFxUniforms {
     float4 texelSizeAndSize; // xy = 1/srcW, 1/srcH, zw = srcW, srcH
-    float4 params;           // x = sharpness [0..1], y = subtleEnhancements (0/1), z = upscaler (0/1), w = unused
+    float4 params;           // x = sharpness [0..1], y = subtleEnhancements (0/1), z = upscaler (0/1), w = dstW/srcW or 0
+    float4 dstInfo;          // xy = dstW, dstH, zw = 1/dstW, 1/dstH
 };
+
+static inline float metalmcFsrLuma(float3 c) {
+    return 0.5f * c.g + 0.25f * c.r + 0.25f * c.b;
+}
+
+static inline void metalmcFsrEasuSet(
+    thread float2& dir,
+    thread float& len,
+    float2 pp,
+    bool biS, bool biT, bool biU, bool biV,
+    float lA, float lB, float lC, float lD, float lE
+) {
+    float w = 0.0f;
+    if (biS) w = (1.0f - pp.x) * (1.0f - pp.y);
+    if (biT) w = pp.x * (1.0f - pp.y);
+    if (biU) w = (1.0f - pp.x) * pp.y;
+    if (biV) w = pp.x * pp.y;
+
+    float dc = lD - lC;
+    float cb = lC - lB;
+    float lenX = max(abs(dc), abs(cb));
+    lenX = 1.0f / max(lenX, 1e-5f);
+    float dirX = lD - lB;
+    dir.x += dirX * w;
+    lenX = clamp(abs(dirX) * lenX, 0.0f, 1.0f);
+    lenX *= lenX;
+    len += lenX * w;
+
+    float ec = lE - lC;
+    float ca = lC - lA;
+    float lenY = max(abs(ec), abs(ca));
+    lenY = 1.0f / max(lenY, 1e-5f);
+    float dirY = lE - lA;
+    dir.y += dirY * w;
+    lenY = clamp(abs(dirY) * lenY, 0.0f, 1.0f);
+    lenY *= lenY;
+    len += lenY * w;
+}
+
+static inline void metalmcFsrEasuTap(
+    thread float3& aC,
+    thread float& aW,
+    float2 off,
+    float2 dir,
+    float2 len,
+    float lob,
+    float clp,
+    float3 c
+) {
+    float2 v;
+    v.x = (off.x * dir.x) + (off.y * dir.y);
+    v.y = (off.x * (-dir.y)) + (off.y * dir.x);
+    v *= len;
+    float d2 = min(v.x * v.x + v.y * v.y, clp);
+    // Lanczos2-like windowed approximation from AMD FSR 1.0
+    float wB = (2.0f / 5.0f) * d2 - 1.0f;
+    float wA = lob * d2 - 1.0f;
+    wB *= wB;
+    wA *= wA;
+    wB = (25.0f / 16.0f) * wB - (25.0f / 16.0f - 1.0f);
+    float w = wB * wA;
+    aC += c * w;
+    aW += w;
+}
+
+static inline float3 metalmcFsrTap(
+    texture2d<float> tex0,
+    sampler samp0,
+    float2 fp,
+    float2 invSrc,
+    float ox,
+    float oy
+) {
+    float2 uv = (fp + float2(ox + 0.5f, oy + 0.5f)) * invSrc;
+    return tex0.sample(samp0, clamp(uv, float2(0.0f), float2(1.0f))).rgb;
+}
+
+fragment float4 fs_blit_fsr_easu(
+    BlitOut in [[stage_in]],
+    texture2d<float> tex0 [[texture(0)]],
+    sampler samp0 [[sampler(0)]],
+    constant PostFxUniforms& pfx [[buffer(0)]]
+) {
+    float2 srcSize = max(pfx.texelSizeAndSize.zw, float2(1.0f));
+    float2 invSrc = pfx.texelSizeAndSize.xy;
+    // Map output UV to source pixel space (top-left origin matching Metal textures)
+    float2 pp = in.uv * srcSize - 0.5f;
+    float2 fp = floor(pp);
+    pp -= fp;
+
+    // 12-tap FSR 1.0 cross neighborhood:
+    //     b c
+    //   e f g h
+    //   i j k l
+    //     n o
+    float3 b = metalmcFsrTap(tex0, samp0, fp, invSrc,  0.0f, -1.0f);
+    float3 c = metalmcFsrTap(tex0, samp0, fp, invSrc,  1.0f, -1.0f);
+    float3 e = metalmcFsrTap(tex0, samp0, fp, invSrc, -1.0f,  0.0f);
+    float3 f = metalmcFsrTap(tex0, samp0, fp, invSrc,  0.0f,  0.0f);
+    float3 g = metalmcFsrTap(tex0, samp0, fp, invSrc,  1.0f,  0.0f);
+    float3 h = metalmcFsrTap(tex0, samp0, fp, invSrc,  2.0f,  0.0f);
+    float3 i = metalmcFsrTap(tex0, samp0, fp, invSrc, -1.0f,  1.0f);
+    float3 j = metalmcFsrTap(tex0, samp0, fp, invSrc,  0.0f,  1.0f);
+    float3 k = metalmcFsrTap(tex0, samp0, fp, invSrc,  1.0f,  1.0f);
+    float3 l = metalmcFsrTap(tex0, samp0, fp, invSrc,  2.0f,  1.0f);
+    float3 n = metalmcFsrTap(tex0, samp0, fp, invSrc,  0.0f,  2.0f);
+    float3 o = metalmcFsrTap(tex0, samp0, fp, invSrc,  1.0f,  2.0f);
+
+    float bL = metalmcFsrLuma(b), cL = metalmcFsrLuma(c);
+    float eL = metalmcFsrLuma(e), fL = metalmcFsrLuma(f), gL = metalmcFsrLuma(g), hL = metalmcFsrLuma(h);
+    float iL = metalmcFsrLuma(i), jL = metalmcFsrLuma(j), kL = metalmcFsrLuma(k), lL = metalmcFsrLuma(l);
+    float nL = metalmcFsrLuma(n), oL = metalmcFsrLuma(o);
+
+    float2 dir = float2(0.0f);
+    float len = 0.0f;
+    metalmcFsrEasuSet(dir, len, pp, true,  false, false, false, bL, eL, fL, gL, jL);
+    metalmcFsrEasuSet(dir, len, pp, false, true,  false, false, cL, fL, gL, hL, kL);
+    metalmcFsrEasuSet(dir, len, pp, false, false, true,  false, fL, iL, jL, kL, nL);
+    metalmcFsrEasuSet(dir, len, pp, false, false, false, true,  gL, jL, kL, lL, oL);
+
+    float2 dir2 = dir * dir;
+    float dirR = dir2.x + dir2.y;
+    bool zro = dirR < (1.0f / 32768.0f);
+    dirR = rsqrt(max(dirR, 1e-8f));
+    dir = zro ? float2(1.0f, 0.0f) : dir * dirR;
+
+    len = len * 0.5f;
+    len *= len;
+    float stretch = (dir.x * dir.x + dir.y * dir.y) / max(abs(dir.x), max(abs(dir.y), 1e-5f));
+    float2 len2 = float2(1.0f + (stretch - 1.0f) * len, 1.0f - 0.5f * len);
+    float lob = 0.5f + ((1.0f / 4.0f - 0.04f) - 0.5f) * len;
+    float clp = 1.0f / max(lob, 1e-5f);
+
+    float3 min4 = min(min(f, g), min(j, k));
+    float3 max4 = max(max(f, g), max(j, k));
+
+    float3 aC = float3(0.0f);
+    float aW = 0.0f;
+    metalmcFsrEasuTap(aC, aW, float2( 0.0f, -1.0f) - pp, dir, len2, lob, clp, b);
+    metalmcFsrEasuTap(aC, aW, float2( 1.0f, -1.0f) - pp, dir, len2, lob, clp, c);
+    metalmcFsrEasuTap(aC, aW, float2(-1.0f,  1.0f) - pp, dir, len2, lob, clp, i);
+    metalmcFsrEasuTap(aC, aW, float2( 0.0f,  1.0f) - pp, dir, len2, lob, clp, j);
+    metalmcFsrEasuTap(aC, aW, float2( 0.0f,  0.0f) - pp, dir, len2, lob, clp, f);
+    metalmcFsrEasuTap(aC, aW, float2(-1.0f,  0.0f) - pp, dir, len2, lob, clp, e);
+    metalmcFsrEasuTap(aC, aW, float2( 1.0f,  1.0f) - pp, dir, len2, lob, clp, k);
+    metalmcFsrEasuTap(aC, aW, float2( 2.0f,  1.0f) - pp, dir, len2, lob, clp, l);
+    metalmcFsrEasuTap(aC, aW, float2( 2.0f,  0.0f) - pp, dir, len2, lob, clp, h);
+    metalmcFsrEasuTap(aC, aW, float2( 1.0f,  0.0f) - pp, dir, len2, lob, clp, g);
+    metalmcFsrEasuTap(aC, aW, float2( 1.0f,  2.0f) - pp, dir, len2, lob, clp, o);
+    metalmcFsrEasuTap(aC, aW, float2( 0.0f,  2.0f) - pp, dir, len2, lob, clp, n);
+
+    float3 outColor = clamp(aC / max(aW, 1e-5f), min4, max4);
+    float a = tex0.sample(samp0, in.uv).a;
+    return float4(outColor, a);
+}
 
 static inline float3 metalmcApplyPostFx(
     texture2d<float> tex0,
@@ -763,23 +946,40 @@ static inline float3 metalmcApplyPostFx(
     constant PostFxUniforms& pfx
 ) {
     float2 ts = pfx.texelSizeAndSize.xy;
-    float3 c = tex0.sample(samp0, uv).rgb;
+    float3 e = tex0.sample(samp0, uv).rgb;
+    float3 c = e;
     if (pfx.params.z > 0.5f && pfx.params.x > 0.01f) {
-        // 4-tap cross neighborhood for Robust Contrast Adaptive Sharpening (RCAS)
-        float3 n = tex0.sample(samp0, uv + float2(0.0f, -ts.y)).rgb;
-        float3 s = tex0.sample(samp0, uv + float2(0.0f,  ts.y)).rgb;
-        float3 w = tex0.sample(samp0, uv + float2(-ts.x, 0.0f)).rgb;
-        float3 e = tex0.sample(samp0, uv + float2( ts.x, 0.0f)).rgb;
+        // AMD FSR 1.0 RCAS (5-tap cross with noise-attenuating lobe & anti-ringing limit)
+        float3 b = tex0.sample(samp0, clamp(uv + float2( 0.0f, -ts.y), float2(0.0f), float2(1.0f))).rgb;
+        float3 d = tex0.sample(samp0, clamp(uv + float2(-ts.x,  0.0f), float2(0.0f), float2(1.0f))).rgb;
+        float3 f = tex0.sample(samp0, clamp(uv + float2( ts.x,  0.0f), float2(0.0f), float2(1.0f))).rgb;
+        float3 h = tex0.sample(samp0, clamp(uv + float2( 0.0f,  ts.y), float2(0.0f), float2(1.0f))).rgb;
 
-        float3 minC = min(c, min(min(n, s), min(w, e)));
-        float3 maxC = max(c, max(max(n, s), max(w, e)));
-        // Weight falls off near clipped highlights/shadows to prevent ringing
-        float3 amp = clamp(min(minC, 1.0f - maxC) / max(maxC, float3(1e-4f)), 0.0f, 1.0f);
-        amp = sqrt(amp);
-        float peak = -1.0f / mix(8.0f, 5.0f, clamp(pfx.params.x, 0.0f, 1.0f));
-        float3 wgt = amp * peak;
-        float3 denom = 1.0f + 4.0f * wgt;
-        c = clamp((c + (n + s + w + e) * wgt) / max(denom, float3(1e-4f)), 0.0f, 1.0f);
+        float bL = metalmcFsrLuma(b);
+        float dL = metalmcFsrLuma(d);
+        float eL = metalmcFsrLuma(e);
+        float fL = metalmcFsrLuma(f);
+        float hL = metalmcFsrLuma(h);
+
+        // Noise detection (AMD FSR 1.0 RCAS)
+        float nz = 0.25f * (bL + dL + fL + hL) - eL;
+        float rangeL = max(max(bL, dL), max(eL, max(fL, hL))) - min(min(bL, dL), min(eL, min(fL, hL)));
+        nz = clamp(abs(nz) / max(rangeL, 1e-5f), 0.0f, 1.0f);
+        nz = -0.5f * nz + 1.0f;
+
+        float3 mn4 = min(min(b, d), min(f, h));
+        float3 mx4 = max(max(b, d), max(f, h));
+        float3 hitMin = mn4 / max(4.0f * mx4, float3(1e-5f));
+        float3 hitMax = (1.0f - mx4) / min(4.0f * mn4 - 4.0f, float3(-1e-5f));
+        float3 lobeRGB = max(-hitMin, hitMax);
+        float rcasLimit = 0.25f - (1.0f / 16.0f);
+        float sharpStops = mix(2.0f, 0.0f, clamp(pfx.params.x, 0.0f, 1.0f));
+        float sharpScale = exp2(-sharpStops);
+        float lobe = max(-rcasLimit, min(max(lobeRGB.r, max(lobeRGB.g, lobeRGB.b)), 0.0f)) * sharpScale;
+        lobe *= nz;
+
+        float rcpL = 1.0f / (4.0f * lobe + 1.0f);
+        c = clamp((lobe * (b + d + f + h) + e) * rcpL, 0.0f, 1.0f);
     }
     if (pfx.params.y > 0.5f) {
         // Subtle optional Metal 2.4 vibrance & contrast curve

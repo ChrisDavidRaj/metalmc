@@ -141,9 +141,9 @@ public final class MPipeline {
                 if (name.contains("cutout") || name.contains("translucent") || name.contains("no_cull")) {
                     cutoff = 0.1f;
                 }
-            } else if (name.contains("instanced") || name.contains("cubes") || name.contains("fauna")
+            } else if (name.contains("instanced") || name.contains("cubes")
                     || name.contains("creature") || name.contains("mob") || name.contains("skinned")) {
-                // Modded entity/geometry core shaders (e.g., faunaengine:fauna_instanced, fauna_cubes)
+                // Generic role-based fallback for custom core shaders with instanced/rigged geometry
                 prog = (format != null && format.hasNormal()) ? MShaderProgram.ENTITY_LIT : MShaderProgram.POSITION_TEX_COLOR;
                 lightmap = (format != null && format.hasUV(2)) || name.contains("lit");
                 overlay = prog == MShaderProgram.ENTITY_LIT;
