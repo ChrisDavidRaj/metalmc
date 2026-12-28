@@ -907,10 +907,13 @@ public final class GlMetalBackend {
             r = clearR; g = clearG; b = clearB; a = clearA;
             d = clearDepth; s = clearStencil;
         }
+        long c = ctx();
+        com.metalmc.render.MCommandEncoder.flush(c);
         if (fboId > 0) {
-            MetalNative.glClearCustomFbo(ctx(), fboId, r, g, b, a, d, s, m);
+            MetalNative.glClearCustomFbo(c, fboId, r, g, b, a, d, s, m);
         } else {
-            MetalNative.clearRenderTarget(ctx(), 0, r, g, b, a, d, m & 3);
+            com.metalmc.render.MRenderSystem.diagLogClear("GL", 0, m & 3, r, g, b, a, d);
+            MetalNative.clearRenderTarget(c, 0, r, g, b, a, d, m & 3);
         }
     }
 

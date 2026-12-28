@@ -83,6 +83,14 @@ public abstract class LevelRendererMixin {
     ) {
         if (MetalMCMod.isMacOS()) {
             MRenderSystem.setGuiRenderPass(false);
+            String gfx = "unknown";
+            try {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc != null && mc.options != null) {
+                    gfx = String.valueOf(mc.options.graphicsMode().get());
+                }
+            } catch (Throwable ignored) {}
+            MRenderSystem.diagOnWorldFrameStart(gfx);
             if (this.metalmc$worldRenderer != null) {
                 this.metalmc$worldRenderer.setPartialTick(partialTick);
             }
@@ -96,6 +104,7 @@ public abstract class LevelRendererMixin {
         CallbackInfo ci
     ) {
         if (MetalMCMod.isMacOS()) {
+            MRenderSystem.diagOnWorldFrameEnd();
             MRenderSystem.setGuiRenderPass(true);
         }
     }

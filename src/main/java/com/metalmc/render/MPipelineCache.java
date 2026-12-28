@@ -30,6 +30,8 @@ public final class MPipelineCache {
         return k;
     }
 
+    private static int diagFailedPsoLogs = 0;
+
     public static long getOrCreate(long ctx, int shaderId, int vertexFormatId, int blendBits, int colorMask, int colorFmt, int depthFmt) {
         if (ctx == 0L) return 0L;
         long key = makeKey(shaderId, vertexFormatId, blendBits, colorMask, colorFmt, depthFmt);
@@ -38,6 +40,12 @@ public final class MPipelineCache {
         long handle = MetalNative.createPipeline(ctx, shaderId, vertexFormatId, blendBits, colorMask, colorFmt, depthFmt);
         if (handle != 0L) {
             CACHE.put(key, handle);
+        } else if (diagFailedPsoLogs < 16) {
+            diagFailedPsoLogs++;
+            com.metalmc.MetalMCMod.LOGGER.error(
+                "[MetalMC-WorldDiag] createPipeline returned 0: shaderId={} fmtId={} blend=0x{} mask=0x{} colorFmt={} depthFmt={}",
+                shaderId, vertexFormatId, Integer.toHexString(blendBits), Integer.toHexString(colorMask), colorFmt, depthFmt
+            );
         }
         return handle;
     }

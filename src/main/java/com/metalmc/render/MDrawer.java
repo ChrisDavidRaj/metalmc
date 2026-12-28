@@ -232,6 +232,7 @@ public final class MDrawer {
         if (vBytes <= 0 || indexCount <= 0) return;
 
         int slot = ensureActiveSlot(ctx);
+        MRenderSystem.diagRecordImmDraw();
         MRenderSystem.syncDrawStateQueued(null, null, shader, pipeline, false, MRenderSystem.getScaledWidth(), MRenderSystem.getScaledHeight(), RING, slot);
         MRenderSystem.bindPipelineAndStateQueued(shaderKind, formatId);
 

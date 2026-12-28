@@ -33,6 +33,7 @@ public final class GlStateManagerMixin {
     private static void metalmc$disableScissor(CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
         metalmc$scissorEnabled = false;
+        MRenderSystem.diagRecordScissor(false, metalmc$scissorX, metalmc$scissorY, metalmc$scissorW, metalmc$scissorH);
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
             com.metalmc.render.MCommandEncoder.recordScissor(ctx, false, metalmc$scissorX, metalmc$scissorY, metalmc$scissorW, metalmc$scissorH);
@@ -44,6 +45,7 @@ public final class GlStateManagerMixin {
     private static void metalmc$enableScissor(CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
         metalmc$scissorEnabled = true;
+        MRenderSystem.diagRecordScissor(true, metalmc$scissorX, metalmc$scissorY, metalmc$scissorW, metalmc$scissorH);
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
             com.metalmc.render.MCommandEncoder.recordScissor(ctx, true, metalmc$scissorX, metalmc$scissorY, metalmc$scissorW, metalmc$scissorH);
@@ -58,6 +60,7 @@ public final class GlStateManagerMixin {
         metalmc$scissorY = y;
         metalmc$scissorW = w;
         metalmc$scissorH = h;
+        MRenderSystem.diagRecordScissor(metalmc$scissorEnabled, x, y, w, h);
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
             com.metalmc.render.MCommandEncoder.recordScissor(ctx, metalmc$scissorEnabled, x, y, w, h);
@@ -187,6 +190,7 @@ public final class GlStateManagerMixin {
     @Inject(method = "_viewport", at = @At("HEAD"), cancellable = true)
     private static void metalmc$viewport(int x, int y, int w, int h, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
+        MRenderSystem.diagRecordViewport(x, y, w, h);
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
             com.metalmc.render.MCommandEncoder.recordViewport(ctx, x, y, w, h);
@@ -213,9 +217,14 @@ public final class GlStateManagerMixin {
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L) {
             com.metalmc.render.MCommandEncoder.flush(ctx);
-            MetalNative.clearRenderTarget(ctx, MRenderSystem.getBoundFboId(),
+            int mMask = com.metalmc.render.MClearMask.fromGlMask(mask);
+            int fboId = MRenderSystem.getBoundFboId();
+            MRenderSystem.diagLogClear("GSM", fboId, mMask,
                 MRenderSystem.getClearR(), MRenderSystem.getClearG(), MRenderSystem.getClearB(), MRenderSystem.getClearA(),
-                MRenderSystem.getClearDepth(), com.metalmc.render.MClearMask.fromGlMask(mask));
+                MRenderSystem.getClearDepth());
+            MetalNative.clearRenderTarget(ctx, fboId,
+                MRenderSystem.getClearR(), MRenderSystem.getClearG(), MRenderSystem.getClearB(), MRenderSystem.getClearA(),
+                MRenderSystem.getClearDepth(), mMask);
         }
         ci.cancel();
     }

@@ -398,6 +398,7 @@ public final class MWorldRenderer {
         long ringBase = ring.baseAddress(slot);
         if (ringBase == 0L) return;
 
+        int drawnSections = 0;
         for (int a = 0; a < this.frameAreas.size(); a++) {
             ChunkArea area = this.frameAreas.get(a);
             StaticQueue<RenderSection> q = area.sectionQueue();
@@ -416,6 +417,7 @@ public final class MWorldRenderer {
 
             int count = this.sectionOrder.size();
             if (count == 0 || areaBuf == null) continue;
+            drawnSections += count;
 
             if (translucent && count > 1) {
                 this.sectionOrder.sort(Comparator.comparingDouble(s -> -s.distSqToCamera(camX, camY, camZ)));
@@ -452,6 +454,7 @@ public final class MWorldRenderer {
             );
         }
 
+        MRenderSystem.diagRecordTerrain(areaCount, drawnSections);
         MCommandEncoder.flush(ctx);
     }
 

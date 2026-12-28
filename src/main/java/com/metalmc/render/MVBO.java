@@ -95,6 +95,7 @@ public final class MVBO {
         MPipeline pipeline = MPipeline.from(shader, this.format);
         int shaderKind = pipeline.shaderProgramId();
         int slot = MDrawer.ensureActiveSlot(ctx);
+        MRenderSystem.diagRecordVboDraw();
 
         MRenderSystem.syncDrawStateQueued(
             modelView, projection, shader, pipeline, useShaderMatrices,

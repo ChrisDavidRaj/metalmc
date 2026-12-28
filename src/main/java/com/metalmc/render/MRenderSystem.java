@@ -143,7 +143,128 @@ public final class MRenderSystem {
 
     private static MPipeline boundPipeline = null;
 
+    // Capped first-world-frame diagnostics (written to latest.log, zero steady-state overhead)
+    private static int diagWorldFramesLogged = 0;
+    private static int diagWorldClearLogs = 0;
+    private static int diagWorldBlitLogs = 0;
+    private static int diagPostPassLogs = 0;
+    private static boolean diagWorldSeen = false;
+    private static int diagFrameImmDraws = 0;
+    private static int diagFrameVboDraws = 0;
+    private static int diagFrameTerrainAreas = 0;
+    private static int diagFrameTerrainSections = 0;
+    private static int diagFrameColorClears = 0;
+    private static int diagFrameOffscreenBlits = 0;
+    private static int diagLastVpX = 0, diagLastVpY = 0, diagLastVpW = 0, diagLastVpH = 0;
+    private static boolean diagLastScissor = false;
+    private static int diagLastScX = 0, diagLastScY = 0, diagLastScW = 0, diagLastScH = 0;
+    private static final float[] diagP0 = new float[16];
+    private static final float[] diagM0 = new float[16];
+
     private MRenderSystem() {}
+
+    public static void diagOnWorldFrameStart(String graphicsMode) {
+        diagWorldSeen = true;
+        diagFrameImmDraws = 0;
+        diagFrameVboDraws = 0;
+        diagFrameTerrainAreas = 0;
+        diagFrameTerrainSections = 0;
+        diagFrameColorClears = 0;
+        diagFrameOffscreenBlits = 0;
+        if (diagWorldFramesLogged < 3) {
+            MetalMCMod.LOGGER.info(
+                "[MetalMC-WorldDiag] start frame={} fbo={} graphics={} vp=({},{},{},{}) scissor={} clearColor=({},{},{},{})",
+                frameCounter, boundFboId, graphicsMode,
+                diagLastVpX, diagLastVpY, diagLastVpW, diagLastVpH, diagLastScissor,
+                clearR, clearG, clearB, clearA
+            );
+        }
+    }
+
+    public static void diagOnWorldFrameEnd() {
+        if (diagWorldFramesLogged < 3) {
+            diagWorldFramesLogged++;
+            projectionMatrix.getMatrix4f(SCRATCH_PROJ).get(diagP0);
+            modelViewMatrix.getMatrix4f(SCRATCH_MV).get(diagM0);
+            MetalMCMod.LOGGER.info(
+                "[MetalMC-WorldDiag] end frame={} imm={} vbo={} terrainAreas={} terrainSecs={} colorClears={} fboBlits={} fbo={} vp=({},{},{},{}) scissor={}({},{},{},{}) depth=(test={},write={},func={}) cull={} mask=0x{} fog=(s={},e={},sh={},rgba=({},{},{},{})) tex=({},{},{}) proj[0,5,10,14]=({},{},{},{}) mv[12,13,14,15]=({},{},{},{})",
+                frameCounter, diagFrameImmDraws, diagFrameVboDraws, diagFrameTerrainAreas, diagFrameTerrainSections,
+                diagFrameColorClears, diagFrameOffscreenBlits, boundFboId,
+                diagLastVpX, diagLastVpY, diagLastVpW, diagLastVpH,
+                diagLastScissor, diagLastScX, diagLastScY, diagLastScW, diagLastScH,
+                depthTest, depthWrite, depthFunc, cullEnabled, Integer.toHexString(colorMask),
+                fogStart, fogEnd, fogShape,
+                shaderFogColor.getFloat(0), shaderFogColor.getFloat(4), shaderFogColor.getFloat(8), shaderFogColor.getFloat(12),
+                MTextureSelector.getBoundId(0), MTextureSelector.getBoundId(1), MTextureSelector.getBoundId(2),
+                diagP0[0], diagP0[5], diagP0[10], diagP0[14],
+                diagM0[12], diagM0[13], diagM0[14], diagM0[15]
+            );
+        }
+    }
+
+    public static void diagRecordImmDraw() { if (!guiRenderPass) diagFrameImmDraws++; }
+    public static void diagRecordVboDraw() { if (!guiRenderPass) diagFrameVboDraws++; }
+    public static void diagRecordTerrain(int areas, int sections) {
+        diagFrameTerrainAreas += areas;
+        diagFrameTerrainSections += sections;
+    }
+    public static void diagRecordViewport(int x, int y, int w, int h) {
+        diagLastVpX = x; diagLastVpY = y; diagLastVpW = w; diagLastVpH = h;
+    }
+    public static void diagRecordScissor(boolean en, int x, int y, int w, int h) {
+        diagLastScissor = en; diagLastScX = x; diagLastScY = y; diagLastScW = w; diagLastScH = h;
+    }
+
+    public static void diagLogClear(String source, int fboId, int mask, float r, float g, float b, float a, float depth) {
+        if (!diagWorldSeen) return;
+        boolean clrColor = (mask & MClearMask.COLOR) != 0;
+        if (clrColor && fboId == 0) diagFrameColorClears++;
+        if (clrColor && fboId == 0 && diagWorldClearLogs < 12) {
+            diagWorldClearLogs++;
+            MetalMCMod.LOGGER.info(
+                "[MetalMC-WorldDiag] clear[{}] frame={} gui={} fbo={} mask=0x{} rgba=({},{},{},{}) depth={} caller={}",
+                source, frameCounter, guiRenderPass, fboId, Integer.toHexString(mask),
+                r, g, b, a, depth, diagCaller()
+            );
+        }
+    }
+
+    public static void diagLogOffscreenBlit(int fboId, int w, int h, boolean disableBlend) {
+        if (!diagWorldSeen) return;
+        diagFrameOffscreenBlits++;
+        if (diagWorldBlitLogs < 10) {
+            diagWorldBlitLogs++;
+            MetalMCMod.LOGGER.info(
+                "[MetalMC-WorldDiag] blitToScreen frame={} gui={} fbo={} size={}x{} disableBlend={} caller={}",
+                frameCounter, guiRenderPass, fboId, w, h, disableBlend, diagCaller()
+            );
+        }
+    }
+
+    public static boolean diagAllowPostPassLog() {
+        if (!diagWorldSeen || diagPostPassLogs >= 6) return false;
+        diagPostPassLogs++;
+        return true;
+    }
+
+    public static String diagCaller() {
+        StackTraceElement[] st = Thread.currentThread().getStackTrace();
+        StringBuilder sb = new StringBuilder();
+        int added = 0;
+        for (int i = 2; i < st.length && added < 3; i++) {
+            String cls = st[i].getClassName();
+            if (cls.startsWith("com.metalmc.")) continue;
+            if (added > 0) sb.append(" <- ");
+            sb.append(cls).append('.').append(st[i].getMethodName()).append(':').append(st[i].getLineNumber());
+            added++;
+        }
+        return sb.length() > 0 ? sb.toString() : "unknown";
+    }
+
+    public static boolean diagHasSeenWorld() { return diagWorldSeen; }
+    public static int diagWorldFramesLogged() { return diagWorldFramesLogged; }
+    public static int diagLastVpW() { return diagLastVpW; }
+    public static int diagLastVpH() { return diagLastVpH; }
 
     private static long parseAutoExitFrames() {
         String val = System.getProperty("metalmc.autoExitFrames", System.getenv("METALMC_AUTO_EXIT_FRAMES"));

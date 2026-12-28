@@ -80,6 +80,7 @@ public abstract class RenderTargetMixin {
             if (setViewport) {
                 int vw = (this.frameBufferId == 0) ? MRenderSystem.getScaledWidth() : this.viewWidth;
                 int vh = (this.frameBufferId == 0) ? MRenderSystem.getScaledHeight() : this.viewHeight;
+                MRenderSystem.diagRecordViewport(0, 0, vw, vh);
                 MetalNative.setViewport(ctx, 0, 0, vw, vh);
             }
         }
@@ -123,10 +124,13 @@ public abstract class RenderTargetMixin {
         long ctx = MRenderSystem.ctx();
         if (ctx != 0L && this.frameBufferId >= 0) {
             com.metalmc.render.MCommandEncoder.flush(ctx);
+            int mask = com.metalmc.render.MClearMask.COLOR | com.metalmc.render.MClearMask.DEPTH;
+            MRenderSystem.diagLogClear("RT", this.frameBufferId, mask,
+                this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3], 1.0f);
             MetalNative.clearRenderTarget(
                 ctx, this.frameBufferId,
                 this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3],
-                1.0f, com.metalmc.render.MClearMask.COLOR | com.metalmc.render.MClearMask.DEPTH
+                1.0f, mask
             );
         }
         ci.cancel();
@@ -139,6 +143,7 @@ public abstract class RenderTargetMixin {
         if (ctx != 0L) {
             if (this.frameBufferId > 0) {
                 com.metalmc.render.MCommandEncoder.flush(ctx);
+                MRenderSystem.diagLogOffscreenBlit(this.frameBufferId, w, h, disableBlend);
                 MetalNative.blitRenderTargetToScreen(
                     ctx, this.frameBufferId,
                     MRenderSystem.getScaledWidth(), MRenderSystem.getScaledHeight(),
