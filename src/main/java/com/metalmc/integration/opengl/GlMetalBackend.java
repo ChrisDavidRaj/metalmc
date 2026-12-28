@@ -534,8 +534,8 @@ public final class GlMetalBackend {
         meta.tboComps = componentsForInternalFormat(internalFormat);
         if (!diagTexBufLogged) {
             diagTexBufLogged = true;
-            MetalMCMod.LOGGER.info("[MetalMC-GL] First texBuffer(tex={}, fmt=0x{}, buf={}, comps={})",
-                texId, Integer.toHexString(internalFormat), bufId, meta.tboComps);
+            MetalMCMod.LOGGER.info("[MetalMC-GL] First texBuffer(tex={}, fmt=0x{}, buf={}, comps={}, caller={})",
+                texId, Integer.toHexString(internalFormat), bufId, meta.tboComps, MRenderSystem.diagCaller());
         }
     }
 
@@ -1496,16 +1496,39 @@ public final class GlMetalBackend {
                 int tfBuf0;
                 boolean tfOn;
                 boolean rdOn;
+                StringBuilder attrsDesc = new StringBuilder();
+                StringBuilder tbosDesc = new StringBuilder();
                 synchronized (STATE_LOCK) {
                     vaoId = activeVao;
                     tfBuf0 = TF_BINDINGS[0] != null ? TF_BINDINGS[0].bufferId : 0;
                     tfOn = tfActive;
                     rdOn = rasterizerDiscard;
+                    VaoState vao = currentVao();
+                    for (int ai = 0; ai < MAX_ATTRIBS; ai++) {
+                        AttribState as = vao.attribs[ai];
+                        if (as.enabled) {
+                            if (attrsDesc.length() > 0) attrsDesc.append(',');
+                            attrsDesc.append(ai).append(":b").append(as.bufferId)
+                                .append('/').append(as.size).append('x')
+                                .append(Integer.toHexString(as.glType))
+                                .append("/s").append(as.stride)
+                                .append("/o").append(as.offset);
+                        }
+                    }
+                    for (int u = 0; u < MAX_TEX_UNITS; u++) {
+                        int t = BOUND_TEX[u][4];
+                        if (t > 0) {
+                            TexMeta tm = TEX_META.get(t);
+                            if (tbosDesc.length() > 0) tbosDesc.append(',');
+                            tbosDesc.append(u).append(":t").append(t)
+                                .append("->b").append(tm != null ? tm.tboBufferId : 0);
+                        }
+                    }
                 }
                 MetalMCMod.LOGGER.warn(
-                    "[MetalMC-GL] draw skipped: no active program (mode={} count={} inst={} idxType={} ibo={} vao={} fbo={} tf={} tfBuf0={} discard={} lastProg={} boundPipeline={})",
+                    "[MetalMC-GL] draw skipped: no active program (mode={} count={} inst={} idxType={} ibo={} vao={} fbo={} tf={} tfBuf0={} discard={} lastProg={} boundPipeline={} attrs=[{}] tbos=[{}])",
                     glMode, count, instanceCount, indexType, indexBufId, vaoId, fboId, tfOn, tfBuf0, rdOn,
-                    GlProgramRuntime.lastNonZeroProgram(), bp != null ? bp.name() : "null"
+                    GlProgramRuntime.lastNonZeroProgram(), bp != null ? bp.name() : "null", attrsDesc, tbosDesc
                 );
                 if (diagSkipLogs == 1) {
                     StringBuilder sb = new StringBuilder();

@@ -27,6 +27,7 @@ public final class GlStateManagerMixin {
     @Unique private static int metalmc$unpackRowLength = 0;
     @Unique private static int metalmc$unpackSkipRows = 0;
     @Unique private static int metalmc$unpackSkipPixels = 0;
+    @Unique private static int metalmc$ignoredUseProgLogs = 0;
 
     // --- Scissor ---
     @Inject(method = "_disableScissorTest", at = @At("HEAD"), cancellable = true)
@@ -457,6 +458,11 @@ public final class GlStateManagerMixin {
         if (!MetalMCMod.isMacOS()) return;
         if (p == 0 || com.metalmc.integration.opengl.GlProgramRuntime.isProgram(p)) {
             com.metalmc.integration.opengl.GlProgramRuntime.useProgram(p, "GSM");
+        } else if (metalmc$ignoredUseProgLogs < 8) {
+            metalmc$ignoredUseProgLogs++;
+            com.metalmc.render.MPipeline bp = MRenderSystem.boundPipeline();
+            MetalMCMod.LOGGER.info("[MetalMC-GL] _glUseProgram ignored non-GL id={} boundPipeline={} caller={}",
+                p, bp != null ? bp.name() : "null", MRenderSystem.diagCaller());
         }
         ci.cancel();
     }
@@ -614,11 +620,6 @@ public final class GlStateManagerMixin {
     @Inject(method = "_getInteger", at = @At("HEAD"), cancellable = true)
     private static void metalmc$getInt(int pname, CallbackInfoReturnable<Integer> cir) {
         if (!MetalMCMod.isMacOS()) return;
-        cir.setReturnValue(switch (pname) {
-            case 3379 -> 16384; // GL_MAX_TEXTURE_SIZE
-            case 0x8B8D -> com.metalmc.integration.opengl.GlProgramRuntime.currentProgram(); // GL_CURRENT_PROGRAM
-            case 0x85B5 -> com.metalmc.integration.opengl.GlMetalBackend.activeVao(); // GL_VERTEX_ARRAY_BINDING
-            default -> 0;
-        });
+        cir.setReturnValue(com.metalmc.integration.opengl.GlCallsiteDispatch.glGetInteger(pname));
     }
 }

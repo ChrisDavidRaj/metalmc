@@ -163,9 +163,37 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
             case 0x85B5 -> GlMetalBackend.activeVao();            // GL_VERTEX_ARRAY_BINDING
             case 0x8CA6 -> drawFramebuffer;                       // GL_DRAW_FRAMEBUFFER_BINDING
             case 0x8CAA -> readFramebuffer;                       // GL_READ_FRAMEBUFFER_BINDING
+            case 0x8A2F -> 16;       // GL_MAX_UNIFORM_BUFFER_BINDINGS
+            case 0x8A30 -> 65536;    // GL_MAX_UNIFORM_BLOCK_SIZE
+            case 0x8A34 -> 256;      // GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT
+            case 0x8C2B -> 16777216; // GL_MAX_TEXTURE_BUFFER_SIZE
+            case 0x8C80 -> 4;        // GL_MAX_TRANSFORM_FEEDBACK_SEPARATE_COMPONENTS
+            case 0x8C8A -> 64;       // GL_MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS
+            case 0x8C8B -> 4;        // GL_MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS
+            case 0x90DD -> 12;       // GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS
+            case 0x90DF -> 256;      // GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT
             case 0x84E0 -> 0x84C0 + GlMetalBackend.getActiveTextureUnit(); // GL_ACTIVE_TEXTURE
-            default -> 0;
+            default -> {
+                if (LOGGED_UNKNOWN_GET_INTS.size() < 12 && LOGGED_UNKNOWN_GET_INTS.add(pname)) {
+                    LOGGER.info("[MetalMC-GL] glGetInteger unknown pname=0x{} (caller={})",
+                        Integer.toHexString(pname), firstExternalCaller());
+                }
+                yield 0;
+            }
         };
+    }
+
+    private static final Set<Integer> LOGGED_UNKNOWN_GET_INTS = ConcurrentHashMap.newKeySet();
+
+    private static String firstExternalCaller() {
+        StackTraceElement[] st = Thread.currentThread().getStackTrace();
+        for (int i = 2; i < st.length; i++) {
+            String cn = st[i].getClassName();
+            if (!cn.startsWith("com.metalmc.") && !cn.startsWith("java.lang.")) {
+                return cn + "." + st[i].getMethodName() + ":" + st[i].getLineNumber();
+            }
+        }
+        return "unknown";
     }
 
     public static void glGetIntegerv(int pname, int[] params) {
