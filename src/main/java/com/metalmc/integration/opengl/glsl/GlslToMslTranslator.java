@@ -358,15 +358,21 @@ public final class GlslToMslTranslator {
                     }
                 } else if (storage.equals("buffer")) {
                     unit.structs.add(new StructDecl(blockName, fields, inst, false, true, layoutBind));
-                } else if (storage.equals("out")) {
-                    for (VarDecl f : fields) {
-                        unit.outs.add(new VarDecl("out", f.glslType, f.name, f.arraySize, "", -1, -1, f.isFlat, f.isNoPerspective, f.isCentroid));
-                        if (!inst.isEmpty()) unit.blockFieldOwner.put(inst + "." + f.name, f.name);
-                    }
-                } else {
-                    for (VarDecl f : fields) {
-                        unit.ins.add(new VarDecl("in", f.glslType, f.name, f.arraySize, "", -1, -1, f.isFlat, f.isNoPerspective, f.isCentroid));
-                        if (!inst.isEmpty()) unit.blockFieldOwner.put(inst + "." + f.name, f.name);
+                } else if (!blockName.equals("gl_PerVertex")) {
+                    if (storage.equals("out")) {
+                        for (VarDecl f : fields) {
+                            if (!f.name.startsWith("gl_")) {
+                                unit.outs.add(new VarDecl("out", f.glslType, f.name, f.arraySize, "", -1, -1, f.isFlat, f.isNoPerspective, f.isCentroid));
+                            }
+                            if (!inst.isEmpty()) unit.blockFieldOwner.put(inst + "." + f.name, f.name);
+                        }
+                    } else {
+                        for (VarDecl f : fields) {
+                            if (!f.name.startsWith("gl_")) {
+                                unit.ins.add(new VarDecl("in", f.glslType, f.name, f.arraySize, "", -1, -1, f.isFlat, f.isNoPerspective, f.isCentroid));
+                            }
+                            if (!inst.isEmpty()) unit.blockFieldOwner.put(inst + "." + f.name, f.name);
+                        }
                     }
                 }
                 continue;
@@ -442,8 +448,8 @@ public final class GlslToMslTranslator {
 
                 VarDecl decl = new VarDecl(storage, typeName, vName, arrSize, init, layoutLoc, layoutBind, isFlat, isNoPersp, isCentroid);
                 switch (storage) {
-                    case "in" -> unit.ins.add(decl);
-                    case "out" -> unit.outs.add(decl);
+                    case "in" -> { if (!vName.startsWith("gl_")) unit.ins.add(decl); }
+                    case "out" -> { if (!vName.startsWith("gl_")) unit.outs.add(decl); }
                     case "uniform" -> unit.uniforms.add(decl);
                     case "const" -> unit.consts.add(decl);
                     case "shared" -> unit.shareds.add(decl);
@@ -611,9 +617,45 @@ public final class GlslToMslTranslator {
         final Map<String, Integer> texSlotByName = new HashMap<>();
         final Map<String, Integer> bufSlotByName = new HashMap<>();
         final Map<String, BindingKind> kindByName = new HashMap<>();
-        final Map<String, Set<String>> stageHelperTexDeps = new HashMap<>();
-        final Map<String, Set<String>> stageHelperBufDeps = new HashMap<>();
-        final Map<String, Boolean> stageHelperNeedsU = new HashMap<>();
+        final Map<String, HelperDeps> stageHelperDeps = new HashMap<>();
+
+        private static final class HelperDeps {
+            boolean needsU;
+            final Set<String> texDeps = new HashSet<>();
+            final Set<String> bufDeps = new HashSet<>();
+            boolean needsGlobals;
+            boolean needsVertIn;
+            boolean needsVertOut;
+            boolean needsVid;
+            boolean needsIid;
+            boolean needsFragIn;
+            boolean needsFragOut;
+            boolean needsFrontFacing;
+            boolean needsCsGid, needsCsLid, needsCsWgid, needsCsLidx, needsCsNwg;
+            final Set<String> sharedDeps = new HashSet<>();
+
+            boolean mergeFrom(HelperDeps o) {
+                boolean ch = false;
+                if (o.needsU && !needsU) { needsU = true; ch = true; }
+                if (texDeps.addAll(o.texDeps)) ch = true;
+                if (bufDeps.addAll(o.bufDeps)) ch = true;
+                if (o.needsGlobals && !needsGlobals) { needsGlobals = true; ch = true; }
+                if (o.needsVertIn && !needsVertIn) { needsVertIn = true; ch = true; }
+                if (o.needsVertOut && !needsVertOut) { needsVertOut = true; ch = true; }
+                if (o.needsVid && !needsVid) { needsVid = true; ch = true; }
+                if (o.needsIid && !needsIid) { needsIid = true; ch = true; }
+                if (o.needsFragIn && !needsFragIn) { needsFragIn = true; ch = true; }
+                if (o.needsFragOut && !needsFragOut) { needsFragOut = true; ch = true; }
+                if (o.needsFrontFacing && !needsFrontFacing) { needsFrontFacing = true; ch = true; }
+                if (o.needsCsGid && !needsCsGid) { needsCsGid = true; ch = true; }
+                if (o.needsCsLid && !needsCsLid) { needsCsLid = true; ch = true; }
+                if (o.needsCsWgid && !needsCsWgid) { needsCsWgid = true; ch = true; }
+                if (o.needsCsLidx && !needsCsLidx) { needsCsLidx = true; ch = true; }
+                if (o.needsCsNwg && !needsCsNwg) { needsCsNwg = true; ch = true; }
+                if (sharedDeps.addAll(o.sharedDeps)) ch = true;
+                return ch;
+            }
+        }
 
         int uniformBufferSize = 0;
         int tboCompsOffset = 0;
@@ -862,23 +904,29 @@ public final class GlslToMslTranslator {
                 msl.append("};\n\n");
             }
 
-            // Varyings struct
+            // Varyings struct(s), consts, mutable globals struct, and helper functions
             boolean emitPointSize = vs.usedBuiltins.contains("gl_PointSize") || tfList.stream().anyMatch(v -> v.name().equals("gl_PointSize"));
             boolean hasTf = !tfList.isEmpty();
-            // Emit VS consts and helper functions
+            boolean dualVertOutStructs = (fs != null && hasTf);
             emitConsts(msl, vs, "_vs_");
-            Map<String, String> vsHelperRename = emitHelpers(msl, vs, "_vs_", varyings, attrs, null);
-
             if (fs == null) {
                 // Metal 2.4 requires a void-returning vertex entry point when rasterizationEnabled = NO.
                 // Omit stage-out attributes ([[position]], [[user(locnN)]]) since GlVaryings is local-only here.
                 emitVaryingsStruct(msl, "GlVaryings", emitPointSize, varyings, false);
-                emitVertexMain(msl, vs, attrs, varyings, emitPointSize, tfList, vsHelperRename, "vs_main", "GlVaryings", true);
             } else {
                 emitVaryingsStruct(msl, "GlVaryings", emitPointSize, varyings, true);
-                emitVertexMain(msl, vs, attrs, varyings, emitPointSize, tfList, vsHelperRename, "vs_main", "GlVaryings", false);
                 if (hasTf) {
                     emitVaryingsStruct(msl, "GlVaryingsPlain", emitPointSize, varyings, false);
+                }
+            }
+            emitGlobalsStruct(msl, vs, "_vs_");
+            Map<String, String> vsHelperRename = emitHelpers(msl, vs, "_vs_", varyings, attrs, null, dualVertOutStructs);
+
+            if (fs == null) {
+                emitVertexMain(msl, vs, attrs, varyings, emitPointSize, tfList, vsHelperRename, "vs_main", "GlVaryings", true);
+            } else {
+                emitVertexMain(msl, vs, attrs, varyings, emitPointSize, tfList, vsHelperRename, "vs_main", "GlVaryings", false);
+                if (hasTf) {
                     emitVertexMain(msl, vs, attrs, varyings, emitPointSize, tfList, vsHelperRename, "vs_main_discard", "GlVaryingsPlain", true);
                 }
             }
@@ -896,7 +944,8 @@ public final class GlslToMslTranslator {
                     msl.append("    float _gl_frag_depth [[depth(any)]];\n");
                 }
                 msl.append("};\n\n");
-                Map<String, String> fsHelperRename = emitHelpers(msl, fs, "_fs_", varyings, attrs, fragOuts);
+                emitGlobalsStruct(msl, fs, "_fs_");
+                Map<String, String> fsHelperRename = emitHelpers(msl, fs, "_fs_", varyings, attrs, fragOuts, false);
                 emitFragmentMain(msl, fs, varyings, fragOuts, fsHelperRename);
             }
 
@@ -929,7 +978,8 @@ public final class GlslToMslTranslator {
             emitUserStructs(msl);
             emitUniformStruct(msl);
             emitConsts(msl, cs, "_cs_");
-            Map<String, String> csHelperRename = emitHelpers(msl, cs, "_cs_", Map.of(), List.of(), null);
+            emitGlobalsStruct(msl, cs, "_cs_");
+            Map<String, String> csHelperRename = emitHelpers(msl, cs, "_cs_", Map.of(), List.of(), null, false);
 
             FuncDecl mainFn = findMain(cs);
             msl.append("kernel void cs_main(\n");
@@ -946,14 +996,10 @@ public final class GlslToMslTranslator {
                 if (sh.arraySize > 0) msl.append('[').append(sh.arraySize).append(']');
                 msl.append(";\n");
             }
-            for (VarDecl g : cs.globals) {
-                msl.append("    ").append(toMslType(g.glslType)).append(' ').append(safeIdent(g.name));
-                if (g.arraySize > 0) msl.append('[').append(g.arraySize).append(']');
-                if (!g.initializer.isEmpty()) msl.append(" = ").append(translateExprString(g.initializer, cs, Map.of(), Map.of(), csHelperRename));
-                msl.append(";\n");
-            }
+            Map<String, String> csVarMap = buildVarMap(cs, List.of(), Map.of(), null, false);
+            emitGlobalsInit(msl, cs, "_cs_", csVarMap, csHelperRename);
             if (mainFn != null) {
-                emitBody(msl, mainFn.bodyTokens, cs, Map.of(), Map.of(), csHelperRename, "return;", false);
+                emitBody(msl, mainFn.bodyTokens, cs, csVarMap, Map.of(), csHelperRename, "return;", false);
             }
             msl.append("}\n");
 
@@ -1054,6 +1100,32 @@ public final class GlslToMslTranslator {
             msl.append("static inline float4x4 gl_mat4_diag(float d) { return float4x4(float4(d,0,0,0), float4(0,d,0,0), float4(0,0,d,0), float4(0,0,0,d)); }\n");
             msl.append("static inline float3x3 gl_mat3_from_mat4(float4x4 m) { return float3x3(m[0].xyz, m[1].xyz, m[2].xyz); }\n");
             msl.append("static inline float4x4 gl_mat4_from_mat3(float3x3 m) { return float4x4(float4(m[0],0), float4(m[1],0), float4(m[2],0), float4(0,0,0,1)); }\n");
+            msl.append("static inline float2x2 gl_mat2_c(float d) { return gl_mat2_diag(d); }\n");
+            msl.append("static inline float2x2 gl_mat2_c(float2x2 m) { return m; }\n");
+            msl.append("static inline float2x2 gl_mat2_c(float3x3 m) { return float2x2(m[0].xy, m[1].xy); }\n");
+            msl.append("static inline float2x2 gl_mat2_c(float4x4 m) { return float2x2(m[0].xy, m[1].xy); }\n");
+            msl.append("static inline float3x3 gl_mat3_c(float d) { return gl_mat3_diag(d); }\n");
+            msl.append("static inline float3x3 gl_mat3_c(float3x3 m) { return m; }\n");
+            msl.append("static inline float3x3 gl_mat3_c(float4x4 m) { return gl_mat3_from_mat4(m); }\n");
+            msl.append("static inline float4x4 gl_mat4_c(float d) { return gl_mat4_diag(d); }\n");
+            msl.append("static inline float4x4 gl_mat4_c(float4x4 m) { return m; }\n");
+            msl.append("static inline float4x4 gl_mat4_c(float3x3 m) { return gl_mat4_from_mat3(m); }\n");
+            msl.append("static inline int gl_floatBitsToInt(float v) { return as_type<int>(v); }\n");
+            msl.append("static inline int2 gl_floatBitsToInt(float2 v) { return as_type<int2>(v); }\n");
+            msl.append("static inline int3 gl_floatBitsToInt(float3 v) { return as_type<int3>(v); }\n");
+            msl.append("static inline int4 gl_floatBitsToInt(float4 v) { return as_type<int4>(v); }\n");
+            msl.append("static inline uint gl_floatBitsToUint(float v) { return as_type<uint>(v); }\n");
+            msl.append("static inline uint2 gl_floatBitsToUint(float2 v) { return as_type<uint2>(v); }\n");
+            msl.append("static inline uint3 gl_floatBitsToUint(float3 v) { return as_type<uint3>(v); }\n");
+            msl.append("static inline uint4 gl_floatBitsToUint(float4 v) { return as_type<uint4>(v); }\n");
+            msl.append("static inline float gl_intBitsToFloat(int v) { return as_type<float>(v); }\n");
+            msl.append("static inline float2 gl_intBitsToFloat(int2 v) { return as_type<float2>(v); }\n");
+            msl.append("static inline float3 gl_intBitsToFloat(int3 v) { return as_type<float3>(v); }\n");
+            msl.append("static inline float4 gl_intBitsToFloat(int4 v) { return as_type<float4>(v); }\n");
+            msl.append("static inline float gl_uintBitsToFloat(uint v) { return as_type<float>(v); }\n");
+            msl.append("static inline float2 gl_uintBitsToFloat(uint2 v) { return as_type<float2>(v); }\n");
+            msl.append("static inline float3 gl_uintBitsToFloat(uint3 v) { return as_type<float3>(v); }\n");
+            msl.append("static inline float4 gl_uintBitsToFloat(uint4 v) { return as_type<float4>(v); }\n");
             msl.append("static inline float2x2 gl_inverse(float2x2 m) { float d = m[0][0]*m[1][1] - m[1][0]*m[0][1]; float inv = (d != 0.0f) ? (1.0f/d) : 0.0f; return float2x2(float2(m[1][1]*inv, -m[0][1]*inv), float2(-m[1][0]*inv, m[0][0]*inv)); }\n");
             msl.append("static inline float3x3 gl_inverse(float3x3 m) {\n");
             msl.append("    float3 c0 = cross(m[1], m[2]); float3 c1 = cross(m[2], m[0]); float3 c2 = cross(m[0], m[1]);\n");
@@ -1200,13 +1272,110 @@ public final class GlslToMslTranslator {
             if (!stage.consts.isEmpty()) msl.append('\n');
         }
 
+        private void emitGlobalsStruct(StringBuilder msl, StageUnit stage, String prefix) {
+            if (stage.globals.isEmpty()) return;
+            msl.append("struct ").append(prefix).append("Globals {\n");
+            for (VarDecl g : stage.globals) {
+                msl.append("    ").append(toMslType(g.glslType)).append(' ').append(safeIdent(g.name));
+                if (g.arraySize > 0) msl.append('[').append(g.arraySize).append(']');
+                else if (g.arraySize < 0) msl.append("[1]");
+                msl.append(";\n");
+            }
+            msl.append("};\n\n");
+        }
+
+        private void emitGlobalsInit(
+            StringBuilder msl,
+            StageUnit stage,
+            String prefix,
+            Map<String, String> varMap,
+            Map<String, String> helperRename
+        ) {
+            if (stage.globals.isEmpty()) return;
+            msl.append("    ").append(prefix).append("Globals _gl_g = {};\n");
+            for (VarDecl g : stage.globals) {
+                if (g.initializer.isEmpty()) continue;
+                String lhs = "_gl_g." + safeIdent(g.name);
+                if (g.arraySize > 0) {
+                    List<List<Token>> elems = extractArrayInitElements(tokenize(g.initializer));
+                    for (int idx = 0; idx < elems.size() && idx < g.arraySize; idx++) {
+                        msl.append("    ").append(lhs).append('[').append(idx).append("] = ")
+                            .append(translateExprTokens(elems.get(idx), stage, varMap, Set.of(), helperRename))
+                            .append(";\n");
+                    }
+                } else {
+                    msl.append("    ").append(lhs).append(" = ")
+                        .append(translateExprString(g.initializer, stage, varMap, Map.of(), helperRename))
+                        .append(";\n");
+                }
+            }
+        }
+
+        private List<List<Token>> extractArrayInitElements(List<Token> toks) {
+            if (toks.size() >= 3 && toks.get(0).kind == TokKind.IDENT
+                && (isGlslTypeName(toks.get(0).text) || structs.containsKey(toks.get(0).text))
+                && toks.get(1).is("[")) {
+                int br = findMatching(toks, 1, "[", "]");
+                if (br >= 0 && br + 1 < toks.size() && toks.get(br + 1).is("(")) {
+                    int cp = findMatching(toks, br + 1, "(", ")");
+                    if (cp >= 0) {
+                        return splitCallArgs(toks, br + 2, cp);
+                    }
+                }
+            }
+            if (toks.size() >= 2 && toks.get(0).is("{")) {
+                int cb = findMatching(toks, 0, "{", "}");
+                if (cb >= 0) {
+                    return splitCallArgs(toks, 1, cb);
+                }
+            }
+            return List.of();
+        }
+
+        private Set<String> collectShadowNames(FuncDecl fn) {
+            Set<String> shadow = new HashSet<>();
+            for (FuncParam p : fn.params) {
+                shadow.add(p.name);
+            }
+            List<Token> body = fn.bodyTokens;
+            int n = body.size();
+            for (int i = 0; i < n; i++) {
+                Token t = body.get(i);
+                if (t.kind == TokKind.IDENT
+                    && (isGlslTypeName(t.text) || structs.containsKey(t.text))
+                    && i + 1 < n && body.get(i + 1).kind == TokKind.IDENT) {
+                    shadow.add(body.get(i + 1).text);
+                    int scan = i + 2;
+                    int dp = 0, db = 0, dc = 0;
+                    while (scan < n) {
+                        Token st = body.get(scan);
+                        if (st.is("(")) dp++;
+                        else if (st.is(")")) dp = Math.max(0, dp - 1);
+                        else if (st.is("[")) db++;
+                        else if (st.is("]")) db = Math.max(0, db - 1);
+                        else if (st.is("{")) dc++;
+                        else if (st.is("}")) dc = Math.max(0, dc - 1);
+                        else if (dp == 0 && db == 0 && dc == 0) {
+                            if (st.is(";")) break;
+                            if (st.is(",") && scan + 1 < n && body.get(scan + 1).kind == TokKind.IDENT) {
+                                shadow.add(body.get(scan + 1).text);
+                            }
+                        }
+                        scan++;
+                    }
+                }
+            }
+            return shadow;
+        }
+
         private Map<String, String> emitHelpers(
             StringBuilder msl,
             StageUnit stage,
             String prefix,
             Map<String, VaryingInfo> varyings,
             List<AttribInfo> attrs,
-            List<VarDecl> fragOuts
+            List<VarDecl> fragOuts,
+            boolean dualVertOutStructs
         ) {
             Map<String, String> rename = new HashMap<>();
             for (FuncDecl fn : stage.functions) {
@@ -1214,100 +1383,137 @@ public final class GlslToMslTranslator {
                     rename.put(fn.name, prefix + safeIdent(fn.name));
                 }
             }
-            // Compute transitive texture/buffer/uniform dependencies across helper calls (handles call chains & cycles)
-            stageHelperTexDeps.clear();
-            stageHelperBufDeps.clear();
-            stageHelperNeedsU.clear();
+            if (rename.isEmpty()) {
+                stageHelperDeps.clear();
+                return rename;
+            }
+
+            Set<String> globalNames = new HashSet<>();
+            for (VarDecl g : stage.globals) globalNames.add(g.name);
+            Set<String> attrNames = new HashSet<>();
+            for (AttribInfo a : attrs) attrNames.add(a.name());
+            Set<String> varyingNames = new HashSet<>(varyings.keySet());
+            Set<String> fragOutNames = new HashSet<>();
+            if (fragOuts != null) {
+                for (VarDecl fo : fragOuts) fragOutNames.add(fo.name);
+            }
+            Set<String> sharedNames = new HashSet<>();
+            for (VarDecl sh : stage.shareds) sharedNames.add(sh.name);
+            Set<String> blockInstances = new HashSet<>();
+            for (String dotted : stage.blockFieldOwner.keySet()) {
+                int dot = dotted.indexOf('.');
+                if (dot > 0) blockInstances.add(dotted.substring(0, dot));
+            }
+            Set<String> texNames = new HashSet<>();
+            for (TextureBindingInfo tb : textureBindings) texNames.add(tb.name());
+            Set<String> bufNames = new HashSet<>();
+            for (TextureBindingInfo bb : bufferBindings) bufNames.add(bb.name());
+
+            stageHelperDeps.clear();
             Map<String, Set<String>> directCalls = new HashMap<>();
             for (FuncDecl fn : stage.functions) {
                 if (fn.name.equals("main")) continue;
-                Set<String> tDeps = new HashSet<>();
-                for (TextureBindingInfo tb : textureBindings) {
-                    if (tokensContain(fn.bodyTokens, tb.name())) tDeps.add(tb.name());
-                }
-                Set<String> bDeps = new HashSet<>();
-                for (TextureBindingInfo bb : bufferBindings) {
-                    if (tokensContain(fn.bodyTokens, bb.name())) bDeps.add(bb.name());
-                }
-                boolean nU = tokensReferenceAny(fn.bodyTokens, allUniformDecls.keySet())
-                    || tokensReferenceAny(fn.bodyTokens, tboDecls.keySet());
-                stageHelperTexDeps.put(fn.name, tDeps);
-                stageHelperBufDeps.put(fn.name, bDeps);
-                stageHelperNeedsU.put(fn.name, nU);
-
+                HelperDeps d = new HelperDeps();
                 Set<String> calls = new HashSet<>();
+                Set<String> shadow = collectShadowNames(fn);
                 List<Token> body = fn.bodyTokens;
-                for (int ti = 0; ti + 1 < body.size(); ti++) {
+                int bn = body.size();
+                for (int ti = 0; ti < bn; ti++) {
                     Token tk = body.get(ti);
-                    if (tk.kind == TokKind.IDENT && rename.containsKey(tk.text) && body.get(ti + 1).is("(")) {
+                    if (tk.kind != TokKind.IDENT) continue;
+                    boolean isMember = (ti > 0 && body.get(ti - 1).is("."));
+                    boolean isCall = (ti + 1 < bn && body.get(ti + 1).is("("));
+                    if (!isMember && isCall && rename.containsKey(tk.text)) {
                         calls.add(tk.text);
                     }
+                    if (isMember || isCall || shadow.contains(tk.text)) continue;
+
+                    String id = tk.text;
+                    if (texNames.contains(id)) d.texDeps.add(id);
+                    if (bufNames.contains(id)) d.bufDeps.add(id);
+                    if (allUniformDecls.containsKey(id) || tboDecls.containsKey(id) || blockInstances.contains(id)) {
+                        d.needsU = true;
+                    }
+                    if (globalNames.contains(id)) d.needsGlobals = true;
+
+                    if (stage.kind == StageKind.VERTEX) {
+                        if (attrNames.contains(id)) d.needsVertIn = true;
+                        if (varyingNames.contains(id) || id.equals("gl_Position") || id.equals("gl_PointSize")) d.needsVertOut = true;
+                        if (id.equals("gl_VertexID")) d.needsVid = true;
+                        if (id.equals("gl_InstanceID")) d.needsIid = true;
+                    } else if (stage.kind == StageKind.FRAGMENT) {
+                        if (varyingNames.contains(id) || id.equals("gl_FragCoord")) d.needsFragIn = true;
+                        if (fragOutNames.contains(id) || id.equals("gl_FragColor") || id.equals("gl_FragData") || id.equals("gl_FragDepth")) {
+                            d.needsFragOut = true;
+                        }
+                        if (id.equals("gl_FrontFacing")) d.needsFrontFacing = true;
+                    } else {
+                        if (id.equals("gl_GlobalInvocationID")) d.needsCsGid = true;
+                        if (id.equals("gl_LocalInvocationID")) d.needsCsLid = true;
+                        if (id.equals("gl_WorkGroupID")) d.needsCsWgid = true;
+                        if (id.equals("gl_LocalInvocationIndex")) d.needsCsLidx = true;
+                        if (id.equals("gl_NumWorkGroups")) d.needsCsNwg = true;
+                        if (sharedNames.contains(id)) d.sharedDeps.add(id);
+                    }
                 }
+                stageHelperDeps.put(fn.name, d);
                 directCalls.put(fn.name, calls);
             }
+
             boolean changed = true;
             while (changed) {
                 changed = false;
                 for (Map.Entry<String, Set<String>> e : directCalls.entrySet()) {
-                    String fnName = e.getKey();
-                    Set<String> tDeps = stageHelperTexDeps.get(fnName);
-                    Set<String> bDeps = stageHelperBufDeps.get(fnName);
-                    boolean nU = Boolean.TRUE.equals(stageHelperNeedsU.get(fnName));
-                    for (String callee : e.getValue()) {
-                        Set<String> ct = stageHelperTexDeps.get(callee);
-                        if (ct != null && tDeps.addAll(ct)) changed = true;
-                        Set<String> cb = stageHelperBufDeps.get(callee);
-                        if (cb != null && bDeps.addAll(cb)) changed = true;
-                        if (!nU && Boolean.TRUE.equals(stageHelperNeedsU.get(callee))) {
-                            stageHelperNeedsU.put(fnName, true);
-                            nU = true;
+                    HelperDeps caller = stageHelperDeps.get(e.getKey());
+                    if (caller == null) continue;
+                    for (String calleeName : e.getValue()) {
+                        HelperDeps callee = stageHelperDeps.get(calleeName);
+                        if (callee != null && caller.mergeFrom(callee)) {
                             changed = true;
                         }
                     }
                 }
             }
 
-            // Build varMap for stage globals so helper functions receive _gl_u & textures/buffers
-            Map<String, String> globalMap = buildVarMap(stage, attrs, varyings, fragOuts, false);
+            // Build signatures once so forward declarations, definitions, and rewriteCall stay 1:1
+            Map<String, String> signatures = new LinkedHashMap<>();
             for (FuncDecl fn : stage.functions) {
                 if (fn.name.equals("main")) continue;
                 String mslName = rename.get(fn.name);
-                boolean needsU = Boolean.TRUE.equals(stageHelperNeedsU.get(fn.name));
-                Set<String> tDeps = stageHelperTexDeps.getOrDefault(fn.name, Set.of());
-                Set<String> bDeps = stageHelperBufDeps.getOrDefault(fn.name, Set.of());
-                msl.append("static ").append(toMslType(fn.returnType)).append(' ').append(mslName).append('(');
+                HelperDeps d = stageHelperDeps.getOrDefault(fn.name, new HelperDeps());
+                StringBuilder sig = new StringBuilder();
+                if (stage.kind == StageKind.VERTEX && dualVertOutStructs && d.needsVertOut) {
+                    sig.append("template <typename _GlVOut>\n");
+                }
+                sig.append("static ").append(toMslType(fn.returnType)).append(' ').append(mslName).append('(');
                 List<String> ps = new ArrayList<>();
                 for (FuncParam p : fn.params) {
                     String pt = toMslType(p.glslType);
                     String pn = safeIdent(p.name);
-                    if (p.qualifier.equals("out") || p.qualifier.equals("inout")) {
+                    boolean isOut = p.qualifier.equals("out") || p.qualifier.equals("inout");
+                    if (p.arraySize > 0) {
+                        ps.add((isOut ? "thread " : "thread const ") + pt + " (&" + pn + ")[" + p.arraySize + "]");
+                    } else if (isOut) {
                         ps.add("thread " + pt + "& " + pn);
-                    } else if (p.arraySize > 0) {
-                        ps.add("thread const " + pt + " (&" + pn + ")[" + p.arraySize + "]");
                     } else {
                         ps.add(pt + " " + pn);
                     }
                 }
-                if (needsU || !textureBindings.isEmpty() || !bufferBindings.isEmpty()) {
-                    ps.add("constant GlUniforms& _gl_u");
-                    for (TextureBindingInfo tb : textureBindings) {
-                        if (tDeps.contains(tb.name())) {
-                            ps.add(toMslTexType(tb.kind(), tb.samplerKind()) + " _t_" + safeIdent(tb.name()));
-                            ps.add("sampler _s_" + safeIdent(tb.name()));
-                        }
-                    }
-                    for (TextureBindingInfo bb : bufferBindings) {
-                        if (bDeps.contains(bb.name())) {
-                            String ptrType = switch (bb.samplerKind()) {
-                                case INT -> "device const int*";
-                                case UINT -> "device const uint*";
-                                default -> "device const float*";
-                            };
-                            ps.add(ptrType + " _b_" + safeIdent(bb.name()));
-                        }
-                    }
-                }
-                msl.append(String.join(", ", ps)).append(") {\n");
+                ps.addAll(buildHelperExtraParams(stage, d, prefix, attrs, dualVertOutStructs));
+                sig.append(String.join(", ", ps)).append(')');
+                signatures.put(fn.name, sig.toString());
+            }
+
+            // Emit forward declarations so helpers calling helpers defined later compile cleanly
+            for (String sig : signatures.values()) {
+                msl.append(sig).append(";\n");
+            }
+            if (!signatures.isEmpty()) msl.append('\n');
+
+            Map<String, String> globalMap = buildVarMap(stage, attrs, varyings, fragOuts, stage.kind == StageKind.VERTEX);
+            for (FuncDecl fn : stage.functions) {
+                if (fn.name.equals("main")) continue;
+                msl.append(signatures.get(fn.name)).append(" {\n");
                 Map<String, String> localMap = new HashMap<>(globalMap);
                 for (FuncParam p : fn.params) {
                     localMap.remove(p.name); // parameter shadows global
@@ -1316,6 +1522,112 @@ public final class GlslToMslTranslator {
                 msl.append("}\n\n");
             }
             return rename;
+        }
+
+        private List<String> buildHelperExtraParams(
+            StageUnit stage,
+            HelperDeps d,
+            String prefix,
+            List<AttribInfo> attrs,
+            boolean dualVertOutStructs
+        ) {
+            List<String> ps = new ArrayList<>();
+            if (d.needsU) {
+                ps.add("constant GlUniforms& _gl_u");
+            }
+            for (TextureBindingInfo tb : textureBindings) {
+                if (d.texDeps.contains(tb.name())) {
+                    String sn = safeIdent(tb.name());
+                    ps.add(toMslTexType(tb.kind(), tb.samplerKind()) + " _t_" + sn);
+                    ps.add("sampler _s_" + sn);
+                }
+            }
+            for (TextureBindingInfo bb : bufferBindings) {
+                if (d.bufDeps.contains(bb.name())) {
+                    String ptrType = switch (bb.samplerKind()) {
+                        case INT -> "device const int*";
+                        case UINT -> "device const uint*";
+                        default -> "device const float*";
+                    };
+                    ps.add(ptrType + " _b_" + safeIdent(bb.name()));
+                }
+            }
+            if (d.needsGlobals && !stage.globals.isEmpty()) {
+                ps.add("thread " + prefix + "Globals& _gl_g");
+            }
+            if (stage.kind == StageKind.VERTEX) {
+                if (d.needsVertIn && !attrs.isEmpty()) ps.add("thread const GlVertIn& _gl_in");
+                if (d.needsVertOut) ps.add((dualVertOutStructs ? "thread _GlVOut& _gl_out" : "thread GlVaryings& _gl_out"));
+                if (d.needsVid) ps.add("uint _gl_logical_vid");
+                if (d.needsIid) ps.add("uint _gl_iid");
+            } else if (stage.kind == StageKind.FRAGMENT) {
+                if (d.needsFragIn) ps.add("thread const GlVaryings& _gl_in");
+                if (d.needsFragOut) ps.add("thread GlFragOut& _gl_fout");
+                if (d.needsFrontFacing) ps.add("bool _gl_front_facing");
+            } else {
+                if (d.needsCsGid) ps.add("uint3 _gl_gid");
+                if (d.needsCsLid) ps.add("uint3 _gl_lid");
+                if (d.needsCsWgid) ps.add("uint3 _gl_wgid");
+                if (d.needsCsLidx) ps.add("uint _gl_lidx");
+                if (d.needsCsNwg) ps.add("uint3 _gl_nwg");
+                for (VarDecl sh : stage.shareds) {
+                    if (d.sharedDeps.contains(sh.name)) {
+                        String st = toMslType(sh.glslType);
+                        String sn = safeIdent(sh.name);
+                        ps.add(sh.arraySize != 0 ? ("threadgroup " + st + "* " + sn) : ("threadgroup " + st + "& " + sn));
+                    }
+                }
+            }
+            return ps;
+        }
+
+        private List<String> buildHelperExtraArgs(StageUnit stage, String fnName) {
+            HelperDeps d = stageHelperDeps.get(fnName);
+            if (d == null) return List.of();
+            List<String> extra = new ArrayList<>();
+            if (d.needsU) {
+                extra.add("_gl_u");
+            }
+            for (TextureBindingInfo tb : textureBindings) {
+                if (d.texDeps.contains(tb.name())) {
+                    String sn = safeIdent(tb.name());
+                    extra.add("_t_" + sn);
+                    extra.add("_s_" + sn);
+                }
+            }
+            for (TextureBindingInfo bb : bufferBindings) {
+                if (d.bufDeps.contains(bb.name())) {
+                    extra.add("_b_" + safeIdent(bb.name()));
+                }
+            }
+            if (d.needsGlobals && !stage.globals.isEmpty()) {
+                extra.add("_gl_g");
+            }
+            if (stage.kind == StageKind.VERTEX) {
+                if (d.needsVertIn) {
+                    // Only added in buildHelperExtraParams when !attrs.isEmpty(); checking varMap or attrs at call site
+                    extra.add("_gl_in");
+                }
+                if (d.needsVertOut) extra.add("_gl_out");
+                if (d.needsVid) extra.add("_gl_logical_vid");
+                if (d.needsIid) extra.add("_gl_iid");
+            } else if (stage.kind == StageKind.FRAGMENT) {
+                if (d.needsFragIn) extra.add("_gl_in");
+                if (d.needsFragOut) extra.add("_gl_fout");
+                if (d.needsFrontFacing) extra.add("_gl_front_facing");
+            } else {
+                if (d.needsCsGid) extra.add("_gl_gid");
+                if (d.needsCsLid) extra.add("_gl_lid");
+                if (d.needsCsWgid) extra.add("_gl_wgid");
+                if (d.needsCsLidx) extra.add("_gl_lidx");
+                if (d.needsCsNwg) extra.add("_gl_nwg");
+                for (VarDecl sh : stage.shareds) {
+                    if (d.sharedDeps.contains(sh.name)) {
+                        extra.add(safeIdent(sh.name));
+                    }
+                }
+            }
+            return extra;
         }
 
         private void emitVaryingsStruct(
@@ -1397,12 +1709,7 @@ public final class GlslToMslTranslator {
             }
 
             Map<String, String> varMap = buildVarMap(vs, attrs, varyings, null, true);
-            for (VarDecl g : vs.globals) {
-                msl.append("    ").append(toMslType(g.glslType)).append(' ').append(safeIdent(g.name));
-                if (g.arraySize > 0) msl.append('[').append(g.arraySize).append(']');
-                if (!g.initializer.isEmpty()) msl.append(" = ").append(translateExprString(g.initializer, vs, varMap, Map.of(), helperRename));
-                msl.append(";\n");
-            }
+            emitGlobalsInit(msl, vs, "_vs_", varMap, helperRename);
 
             String tfEmit = "";
             if (hasTf) {
@@ -1475,12 +1782,7 @@ public final class GlslToMslTranslator {
             msl.append("    GlFragOut _gl_fout = {};\n");
 
             Map<String, String> varMap = buildVarMap(fs, List.of(), varyings, fragOuts, false);
-            for (VarDecl g : fs.globals) {
-                msl.append("    ").append(toMslType(g.glslType)).append(' ').append(safeIdent(g.name));
-                if (g.arraySize > 0) msl.append('[').append(g.arraySize).append(']');
-                if (!g.initializer.isEmpty()) msl.append(" = ").append(translateExprString(g.initializer, fs, varMap, Map.of(), helperRename));
-                msl.append(";\n");
-            }
+            emitGlobalsInit(msl, fs, "_fs_", varMap, helperRename);
 
             FuncDecl mainFn = findMain(fs);
             if (mainFn != null) {
@@ -1505,6 +1807,9 @@ public final class GlslToMslTranslator {
             };
             for (VarDecl c : stage.consts) {
                 m.put(c.name, cPrefix + safeIdent(c.name));
+            }
+            for (VarDecl g : stage.globals) {
+                m.put(g.name, "_gl_g." + safeIdent(g.name));
             }
             for (UniformInfo u : uniformsByName.values()) {
                 if (!u.isSampler() && !u.isBufferTexture()) {
@@ -1689,7 +1994,7 @@ public final class GlslToMslTranslator {
                 }
 
                 // Detect local variable declaration to avoid renaming locals that shadow globals
-                if (t.kind == TokKind.IDENT && isGlslTypeName(t.text) && i + 1 < n && body.get(i + 1).kind == TokKind.IDENT) {
+                if (t.kind == TokKind.IDENT && (isGlslTypeName(t.text) || structs.containsKey(t.text)) && i + 1 < n && body.get(i + 1).kind == TokKind.IDENT) {
                     locals.add(body.get(i + 1).text);
                     // Also record comma-separated declarators on the same statement (e.g. vec3 a, b, c;)
                     int scan = i + 2;
@@ -1757,17 +2062,15 @@ public final class GlslToMslTranslator {
             // Matrix diagonal / conversion constructors
             if ((name.equals("mat4") || name.equals("mat4x4")) && args.size() == 1) {
                 String a0 = translateExprTokens(args.get(0), stage, varMap, locals, helperRename);
-                return "gl_mat4_diag(" + a0 + ")";
+                return "gl_mat4_c(" + a0 + ")";
             }
             if ((name.equals("mat3") || name.equals("mat3x3")) && args.size() == 1) {
                 String a0 = translateExprTokens(args.get(0), stage, varMap, locals, helperRename);
-                // Heuristic: numeric literal or single scalar -> diag, otherwise mat4->mat3
-                if (a0.matches("[0-9.fF+-]+")) return "gl_mat3_diag(" + a0 + ")";
-                return "gl_mat3_from_mat4(" + a0 + ")";
+                return "gl_mat3_c(" + a0 + ")";
             }
             if ((name.equals("mat2") || name.equals("mat2x2")) && args.size() == 1) {
                 String a0 = translateExprTokens(args.get(0), stage, varMap, locals, helperRename);
-                return "gl_mat2_diag(" + a0 + ")";
+                return "gl_mat2_c(" + a0 + ")";
             }
 
             // Texture lookups
@@ -1847,10 +2150,10 @@ public final class GlslToMslTranslator {
                 case "dFdx", "dFdxFine", "dFdxCoarse" -> "dfdx";
                 case "dFdy", "dFdyFine", "dFdyCoarse" -> "dfdy";
                 case "roundEven" -> "rint";
-                case "floatBitsToInt" -> "as_type<int>";
-                case "floatBitsToUint" -> "as_type<uint>";
-                case "intBitsToFloat" -> "as_type<float>";
-                case "uintBitsToFloat" -> "as_type<float>";
+                case "floatBitsToInt" -> "gl_floatBitsToInt";
+                case "floatBitsToUint" -> "gl_floatBitsToUint";
+                case "intBitsToFloat" -> "gl_intBitsToFloat";
+                case "uintBitsToFloat" -> "gl_uintBitsToFloat";
                 default -> null;
             };
             if (mapped != null) {
@@ -1866,30 +2169,15 @@ public final class GlslToMslTranslator {
             if (name.equals("equal") && args.size() == 2) return "(" + translateArg(args, 0, stage, varMap, locals, helperRename) + " == " + translateArg(args, 1, stage, varMap, locals, helperRename) + ")";
             if (name.equals("notEqual") && args.size() == 2) return "(" + translateArg(args, 0, stage, varMap, locals, helperRename) + " != " + translateArg(args, 1, stage, varMap, locals, helperRename) + ")";
 
-            // User helper function call: pass _gl_u & any directly or transitively referenced textures/buffers
+            // User helper function call: pass all directly or transitively referenced stage state
             String renamedFn = helperRename.get(name);
             if (renamedFn != null) {
-                FuncDecl target = findFunc(stage, name);
                 StringBuilder call = new StringBuilder();
                 call.append(renamedFn).append('(').append(translateArgList(args, stage, varMap, locals, helperRename));
-                if (target != null) {
-                    boolean needsU = Boolean.TRUE.equals(stageHelperNeedsU.get(name));
-                    Set<String> tDeps = stageHelperTexDeps.getOrDefault(name, Set.of());
-                    Set<String> bDeps = stageHelperBufDeps.getOrDefault(name, Set.of());
-                    if (needsU || !textureBindings.isEmpty() || !bufferBindings.isEmpty()) {
-                        if (!args.isEmpty()) call.append(", ");
-                        call.append("_gl_u");
-                        for (TextureBindingInfo tb : textureBindings) {
-                            if (tDeps.contains(tb.name())) {
-                                call.append(", _t_").append(safeIdent(tb.name())).append(", _s_").append(safeIdent(tb.name()));
-                            }
-                        }
-                        for (TextureBindingInfo bb : bufferBindings) {
-                            if (bDeps.contains(bb.name())) {
-                                call.append(", _b_").append(safeIdent(bb.name()));
-                            }
-                        }
-                    }
+                List<String> extraArgs = buildHelperExtraArgs(stage, name);
+                for (int ei = 0; ei < extraArgs.size(); ei++) {
+                    if (!args.isEmpty() || ei > 0) call.append(", ");
+                    call.append(extraArgs.get(ei));
                 }
                 call.append(')');
                 return call.toString();
