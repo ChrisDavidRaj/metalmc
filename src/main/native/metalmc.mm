@@ -3057,8 +3057,39 @@ static void glSynchronizeManagedTexture(MetalContext *ctx, id<MTLTexture> tex) {
     }
 }
 
-static float glHalfToFloat(uint16_t h);
-static uint16_t glFloatToHalf(float f);
+static float glHalfToFloat(uint16_t h) {
+    uint32_t s = (static_cast<uint32_t>(h) & 0x8000u) << 16;
+    uint32_t e = (h >> 10) & 0x1Fu;
+    uint32_t m = h & 0x3FFu;
+    uint32_t out = 0;
+    if (e == 0) {
+        if (m == 0) { out = s; }
+        else {
+            e = 1;
+            while ((m & 0x400u) == 0) { m <<= 1; e--; }
+            m &= 0x3FFu;
+            out = s | ((e + 112) << 23) | (m << 13);
+        }
+    } else if (e == 31) {
+        out = s | 0x7F800000u | (m << 13);
+    } else {
+        out = s | ((e + 112) << 23) | (m << 13);
+    }
+    float f = 0.0f;
+    std::memcpy(&f, &out, 4);
+    return f;
+}
+
+static uint16_t glFloatToHalf(float f) {
+    uint32_t x = 0;
+    std::memcpy(&x, &f, 4);
+    uint32_t s = (x >> 16) & 0x8000u;
+    int32_t e = static_cast<int32_t>((x >> 23) & 0xFFu) - 127 + 15;
+    uint32_t m = x & 0x7FFFFFu;
+    if (e <= 0) return static_cast<uint16_t>(s);
+    if (e >= 31) return static_cast<uint16_t>(s | 0x7C00u);
+    return static_cast<uint16_t>(s | (static_cast<uint32_t>(e) << 10) | (m >> 13));
+}
 
 static bool glIsIntegerPixelFormat(MTLPixelFormat pf) {
     switch (pf) {
@@ -4182,40 +4213,6 @@ static id<MTLRenderPipelineState> getOrCreateGlBlitColorPipeline(MetalContext *c
     id<MTLRenderPipelineState> pso = [ctx->device newRenderPipelineStateWithDescriptor:desc error:&err];
     if (pso != nil) ctx->glBlitColorPipelines[key] = pso;
     return pso;
-}
-
-static float glHalfToFloat(uint16_t h) {
-    uint32_t s = (static_cast<uint32_t>(h) & 0x8000u) << 16;
-    uint32_t e = (h >> 10) & 0x1Fu;
-    uint32_t m = h & 0x3FFu;
-    uint32_t out = 0;
-    if (e == 0) {
-        if (m == 0) { out = s; }
-        else {
-            e = 1;
-            while ((m & 0x400u) == 0) { m <<= 1; e--; }
-            m &= 0x3FFu;
-            out = s | ((e + 112) << 23) | (m << 13);
-        }
-    } else if (e == 31) {
-        out = s | 0x7F800000u | (m << 13);
-    } else {
-        out = s | ((e + 112) << 23) | (m << 13);
-    }
-    float f = 0.0f;
-    std::memcpy(&f, &out, 4);
-    return f;
-}
-
-static uint16_t glFloatToHalf(float f) {
-    uint32_t x = 0;
-    std::memcpy(&x, &f, 4);
-    uint32_t s = (x >> 16) & 0x8000u;
-    int32_t e = static_cast<int32_t>((x >> 23) & 0xFFu) - 127 + 15;
-    uint32_t m = x & 0x7FFFFFu;
-    if (e <= 0) return static_cast<uint16_t>(s);
-    if (e >= 31) return static_cast<uint16_t>(s | 0x7C00u);
-    return static_cast<uint16_t>(s | (static_cast<uint32_t>(e) << 10) | (m >> 13));
 }
 
 static void glReadbackConvertRow(
