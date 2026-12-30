@@ -18,6 +18,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.nio.ShortBuffer;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -164,10 +165,13 @@ public final class GlMetalBackend {
     private static int diagModDrawLogs = 0;
     private static int diagDrawFailLogs = 0;
     private static int diagSkipLogs = 0;
-    private static volatile boolean diagTexBufLogged = false;
+    private static int diagTexBufLogs = 0;
+    private static int diagTexUploadLogs = 0;
+    private static int diagMslPreviewLogs = 0;
     private static int diagTfLogs = 0;
     private static int diagTfBindLogs = 0;
     private static int diagOtherBindLogs = 0;
+    private static final Set<Integer> DIAG_PROGS_LOGGED = ConcurrentHashMap.newKeySet();
 
     private GlMetalBackend() {}
 
@@ -576,17 +580,25 @@ public final class GlMetalBackend {
         TexMeta meta = TEX_META.computeIfAbsent(texId, k -> new TexMeta(4));
         meta.slotType = 4;
         meta.tboBufferId = bufId;
-        meta.tboComps = componentsForInternalFormat(internalFormat);
-        if (!diagTexBufLogged) {
-            diagTexBufLogged = true;
-            MetalMCMod.LOGGER.info("[MetalMC-GL] First texBuffer(tex={}, fmt=0x{}, buf={}, comps={}, caller={})",
-                texId, Integer.toHexString(internalFormat), bufId, meta.tboComps, MRenderSystem.diagCaller());
+        meta.tboComps = encodeTboFormat(internalFormat);
+        if (diagTexBufLogs < 16) {
+            diagTexBufLogs++;
+            int bufSize = BUF_SIZES.getOrDefault(bufId, 0);
+            MetalMCMod.LOGGER.info("[MetalMC-GL] texBuffer(tex={}, fmt=0x{}, buf={}, bufBytes={}, comps={}, kind={}, caller={})",
+                texId, Integer.toHexString(internalFormat), bufId, bufSize,
+                meta.tboComps & 0xFF, (meta.tboComps >> 8) & 0xFF, MRenderSystem.diagCaller());
         }
     }
 
     public static void texImage2D(int target, int level, int internalFmt, int w, int h, int glFmt, int glType, long pixelsPtr) {
         int texId = getBoundTexture(target);
         if (texId <= 0 || !metalReady()) return;
+        if (diagTexUploadLogs < 12) {
+            diagTexUploadLogs++;
+            MetalMCMod.LOGGER.info("[MetalMC-GL] texImage2D(tex={}, tgt=0x{}, lvl={}, {}x{}, intFmt=0x{}, fmt=0x{}, type=0x{}, ptr={}, caller={})",
+                texId, Integer.toHexString(target), level, w, h, Integer.toHexString(internalFmt),
+                Integer.toHexString(glFmt), Integer.toHexString(glType), pixelsPtr != 0L, MRenderSystem.diagCaller());
+        }
         TexMeta meta = TEX_META.computeIfAbsent(texId, k -> new TexMeta(slotForTarget(target)));
         meta.slotType = slotForTarget(target);
         MetalNative.glUploadTexture2D(ctx(), texId, target, level, 0, 0, w, h, internalFmt, glFmt, glType, pixelsPtr, 1, w, h);
@@ -649,6 +661,12 @@ public final class GlMetalBackend {
     public static void texSubImage2D(int target, int level, int x, int y, int w, int h, int glFmt, int glType, long pixelsPtr) {
         int texId = getBoundTexture(target);
         if (texId <= 0 || pixelsPtr == 0L || !metalReady()) return;
+        if (diagTexUploadLogs < 12) {
+            diagTexUploadLogs++;
+            MetalMCMod.LOGGER.info("[MetalMC-GL] texSubImage2D(tex={}, tgt=0x{}, lvl={}, rect={},{}+{}x{}, fmt=0x{}, type=0x{}, caller={})",
+                texId, Integer.toHexString(target), level, x, y, w, h,
+                Integer.toHexString(glFmt), Integer.toHexString(glType), MRenderSystem.diagCaller());
+        }
         MetalNative.glUploadTexture2D(ctx(), texId, target, level, x, y, w, h, 0, glFmt, glType, pixelsPtr, 0, w, h);
     }
 
@@ -1861,21 +1879,67 @@ public final class GlMetalBackend {
                 );
             } else if (ok) {
                 boolean isTf = (tfFlag != 0);
-                boolean isModProg = (progId < 0x4000_0000);
-                boolean shouldLog = (diagDrawLogs < 8)
-                    || (isTf && diagTfDrawLogs < 8)
-                    || (!isTf && isModProg && diagModDrawLogs < 8);
+                boolean firstForMetalProg = DIAG_PROGS_LOGGED.size() < 6 && DIAG_PROGS_LOGGED.add(metalProgId);
+                boolean shouldLog = firstForMetalProg
+                    || (diagDrawLogs < 6)
+                    || (isTf && diagTfDrawLogs < 6);
                 if (shouldLog) {
                     diagDrawLogs++;
                     if (isTf) diagTfDrawLogs++;
-                    else if (isModProg) diagModDrawLogs++;
                     MetalMCMod.LOGGER.info(
-                        "[MetalMC-GL] draw OK: prog={} metal={} fbo={} boundRtFbo={} mode={} count={} inst={} idxType={} ibo={} attribs={} tf={} tfFlag={} sep={} discard={} tfBuf0={} tfStride0={} tex=({},{},{},{}) tbo=({},{},{},{})",
-                        progId, metalProgId, fboId, MRenderSystem.getBoundFboId(), glMode, count, instanceCount,
-                        indexType, indexBufId, packedCount, tfActive, tfFlag, tfSeparate, rasterizerDiscard, TF_BUF_IDS[0], TF_STRIDES[0],
+                        "[MetalMC-GL] draw OK: prog={} metal={} fbo={} boundRtFbo={} mode={} first={} count={} inst={} idxType={} ibo={}({}) attribs={} tf={} tfFlag={} sep={} discard={} tfBuf0={} tfStride0={} tex=({},{},{},{}) tbo=({},{},{},{})",
+                        progId, metalProgId, fboId, MRenderSystem.getBoundFboId(), glMode, firstOrBaseVertex, count, instanceCount,
+                        indexType, indexBufId, BUF_SIZES.getOrDefault(indexBufId, 0), packedCount, tfActive, tfFlag, tfSeparate, rasterizerDiscard, TF_BUF_IDS[0], TF_STRIDES[0],
                         DRAW_TEX_IDS[0], DRAW_TEX_IDS[1], DRAW_TEX_IDS[2], DRAW_TEX_IDS[3],
                         DRAW_TBO_IDS[0], DRAW_TBO_IDS[1], DRAW_TBO_IDS[2], DRAW_TBO_IDS[3]
                     );
+                    if (firstForMetalProg) {
+                        StringBuilder attrStr = new StringBuilder();
+                        for (int pi = 0; pi < packedCount; pi++) {
+                            int base = pi * 32;
+                            int loc = ATTRIB_PACK.getInt(base);
+                            int buf = ATTRIB_PACK.getInt(base + 4);
+                            int sz = ATTRIB_PACK.getInt(base + 8);
+                            int tp = ATTRIB_PACK.getInt(base + 12);
+                            int fl = ATTRIB_PACK.getInt(base + 16);
+                            int st = ATTRIB_PACK.getInt(base + 20);
+                            int off = ATTRIB_PACK.getInt(base + 24);
+                            int div = ATTRIB_PACK.getInt(base + 28);
+                            if (pi > 0) attrStr.append(", ");
+                            attrStr.append(loc).append(":b").append(buf).append('(').append(BUF_SIZES.getOrDefault(buf, 0)).append("B)/")
+                                .append(sz).append('x').append(Integer.toHexString(tp)).append("/f").append(fl)
+                                .append("/s").append(st).append("/o").append(off).append("/d").append(div);
+                        }
+                        StringBuilder tboStr = new StringBuilder();
+                        for (TextureBindingInfo bb : layout.bufferBindings()) {
+                            int s = bb.slot();
+                            if (s < 0 || s >= 12) continue;
+                            int bid = DRAW_TBO_IDS[s];
+                            int unit = (tboUnits != null && s < tboUnits.length) ? tboUnits[s] : s;
+                            int tId = (unit >= 0 && unit < MAX_TEX_UNITS) ? BOUND_TEX[unit][4] : 0;
+                            TexMeta tm = tId > 0 ? TEX_META.get(tId) : null;
+                            if (tboStr.length() > 0) tboStr.append(", ");
+                            tboStr.append(s).append(':').append(bb.name()).append("(u=").append(unit).append(")->b").append(bid)
+                                .append('(').append(BUF_SIZES.getOrDefault(bid, 0)).append("B,c=").append(tm != null ? (tm.tboComps & 0xFF) : -1)
+                                .append(",k=").append(tm != null ? ((tm.tboComps >> 8) & 0xFF) : -1).append(')');
+                        }
+                        String uniStr = formatUniformSample(layout, uniformBuf);
+                        MetalMCMod.LOGGER.info(
+                            "[MetalMC-GL] prog={} diag: vp=({},{},{}x{}) sc=({},{},{},{}x{}) cull={} ccw={} depth={}/{}/{} blend={}[{}:{}->{}:{}] mask=0x{} | attribs=[{}] | tbo=[{}] | uniforms=[{}]",
+                            metalProgId, vpX, vpY, vpW, vpH, scissorEnabled ? 1 : 0, scX, scY, scW, scH,
+                            cullEnabled ? (cullFaceMode == GL_FRONT ? "FRONT" : "BACK") : "OFF", frontFaceCCW,
+                            depthTest, depthWrite, depthFunc, blendEnabled, blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha,
+                            Integer.toHexString(colorMask), attrStr, tboStr, uniStr
+                        );
+                        if (layout.hasFragment() && !isTf && diagMslPreviewLogs < 2) {
+                            diagMslPreviewLogs++;
+                            String msl = layout.mslSource();
+                            if (msl != null && msl.length() > 3500) {
+                                msl = msl.substring(0, 3500) + "...(truncated)";
+                            }
+                            MetalMCMod.LOGGER.info("[MetalMC-GL] prog={} MSL preview:\n{}", metalProgId, msl);
+                        }
+                    }
                 }
             }
             return ok;
@@ -2017,13 +2081,68 @@ public final class GlMetalBackend {
         };
     }
 
+    private static int encodeTboFormat(int fmt) {
+        return (tboKindForInternalFormat(fmt) << 8) | componentsForInternalFormat(fmt);
+    }
+
+    private static int tboKindForInternalFormat(int fmt) {
+        return switch (fmt) {
+            case 0x8229, 0x822B, 0x8051, 0x8058 -> 1; // R8/RG8/RGB8/RGBA8 unorm
+            case 0x8F94, 0x8F95, 0x8F96, 0x8F97 -> 2; // R8/RG8/RGB8/RGBA8 snorm
+            case 0x822A, 0x822C, 0x8054, 0x805B -> 3; // R16/RG16/RGB16/RGBA16 unorm
+            case 0x8F98, 0x8F99, 0x8F9A, 0x8F9B -> 4; // R16/RG16/RGB16/RGBA16 snorm
+            case 0x822D, 0x822F, 0x881B, 0x881A -> 5; // R16F/RG16F/RGB16F/RGBA16F
+            case 0x8232, 0x8238, 0x8D7D, 0x8D7C -> 6; // R8UI/RG8UI/RGB8UI/RGBA8UI
+            case 0x8231, 0x8237, 0x8D8F, 0x8D8E -> 7; // R8I/RG8I/RGB8I/RGBA8I
+            case 0x8234, 0x823A, 0x8D77, 0x8D76 -> 8; // R16UI/RG16UI/RGB16UI/RGBA16UI
+            case 0x8233, 0x8239, 0x8D89, 0x8D88 -> 9; // R16I/RG16I/RGB16I/RGBA16I
+            default -> 0; // 32-bit F32/I32/U32
+        };
+    }
+
     private static int componentsForInternalFormat(int fmt) {
         return switch (fmt) {
-            case 0x8229, 0x822D, 0x822E, 0x8231, 0x8232, 0x8233, 0x8234, 0x8235, 0x8236 -> 1; // R8/16F/32F/I/UI
-            case 0x822B, 0x822F, 0x8230, 0x8237, 0x8238, 0x8239, 0x823A, 0x823B, 0x823C -> 2; // RG8/16F/32F/I/UI
-            case 0x8051, 0x881B, 0x8815, 0x8D71, 0x8D77, 0x8D7D, 0x8D83, 0x8D89, 0x8D8F -> 3; // RGB*
-            default -> 4; // RGBA*
+            case 0x8229, 0x822A, 0x822D, 0x822E, 0x8231, 0x8232, 0x8233, 0x8234, 0x8235, 0x8236, 0x8F94, 0x8F98 -> 1;
+            case 0x822B, 0x822C, 0x822F, 0x8230, 0x8237, 0x8238, 0x8239, 0x823A, 0x823B, 0x823C, 0x8F95, 0x8F99 -> 2;
+            case 0x8051, 0x8054, 0x881B, 0x8815, 0x8D71, 0x8D77, 0x8D7D, 0x8D83, 0x8D89, 0x8D8F, 0x8F96, 0x8F9A -> 3;
+            default -> 4;
         };
+    }
+
+    private static String formatUniformSample(ProgramLayout layout, ByteBuffer buf) {
+        if (layout == null || buf == null) return "";
+        StringBuilder sb = new StringBuilder();
+        int shown = 0;
+        for (UniformInfo u : layout.uniformsByName().values()) {
+            if (u.isSampler() || u.isBufferTexture()) continue;
+            if (shown >= 12) { sb.append(", ..."); break; }
+            int off = u.offset();
+            if (off < 0 || off + 4 > buf.capacity()) continue;
+            if (shown > 0) sb.append(", ");
+            sb.append(u.name()).append('(').append(u.glslType()).append(")=");
+            if (u.isMatrix()) {
+                sb.append('[');
+                int maxF = Math.min(4, u.rows() * u.cols());
+                for (int k = 0; k < maxF && off + k * 4 + 4 <= buf.capacity(); k++) {
+                    if (k > 0) sb.append(',');
+                    sb.append(String.format("%.3f", buf.getFloat(off + k * 4)));
+                }
+                sb.append(']');
+            } else if (com.metalmc.integration.opengl.glsl.GlslReflection.isIntegerType(u.glslType())) {
+                sb.append(buf.getInt(off));
+            } else if (u.componentCount() > 1) {
+                sb.append('(');
+                for (int c = 0; c < Math.min(4, u.componentCount()) && off + c * 4 + 4 <= buf.capacity(); c++) {
+                    if (c > 0) sb.append(',');
+                    sb.append(String.format("%.3f", buf.getFloat(off + c * 4)));
+                }
+                sb.append(')');
+            } else {
+                sb.append(String.format("%.3f", buf.getFloat(off)));
+            }
+            shown++;
+        }
+        return sb.toString();
     }
 
     private record BufferRange(int bufferId, long offset, long size) {}

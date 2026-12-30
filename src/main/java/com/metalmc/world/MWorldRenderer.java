@@ -316,7 +316,6 @@ public final class MWorldRenderer {
             }
 
             sec.setCompiledSection(cr.compiledSection);
-            sec.setNotDirty();
 
             if (!cr.compiledSection.globalBlockEntities().isEmpty()) {
                 synchronized (this.globalBlockEntities) {
@@ -572,6 +571,10 @@ public final class MWorldRenderer {
     public void onChunkLoaded(int chunkX, int chunkZ) {
         if (this.sectionGrid != null) {
             this.sectionGrid.setColumnDirty(chunkX, chunkZ, false);
+            this.sectionGrid.setColumnDirty(chunkX - 1, chunkZ, false);
+            this.sectionGrid.setColumnDirty(chunkX + 1, chunkZ, false);
+            this.sectionGrid.setColumnDirty(chunkX, chunkZ - 1, false);
+            this.sectionGrid.setColumnDirty(chunkX, chunkZ + 1, false);
             this.graphNeedsUpdate = true;
         }
     }

@@ -37,7 +37,6 @@
     "debug.SystemReportMixin",
     "frame.MinecraftFrameMixin",
     "frame.RenderSystemFrameMixin",
-    "matrix.Matrix4fMixin",
     "render.EffectInstanceMixin",
     "render.ForgeGuiOverlayMixin",
     "render.PostPassMixin",

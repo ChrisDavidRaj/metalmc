@@ -2138,13 +2138,15 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_blitRenderTarge
         int srcH = static_cast<int>([srcTex height]);
         int vw = std::clamp(width, 1, std::max(1, ctx->drawableWidth));
         int vh = std::clamp(height, 1, std::max(1, ctx->drawableHeight));
-        bool needEasu = ctx->postFxFsrEnabled && ctx->blitFsrEasuPipeline != nil && (srcW != vw || srcH != vh);
-        bool usePostFx = (needEasu
-                          || (ctx->postFxFsrEnabled && ctx->postFxCasSharpness > 0.01f)
-                          || ctx->postFxSubtleEnhancements)
-                         && ((disableBlend == JNI_TRUE ? ctx->blitFsrPipeline : ctx->blitFsrBlendPipeline) != nil);
+        bool allowPostFx = (disableBlend == JNI_TRUE);
+        bool needEasu = allowPostFx && ctx->postFxFsrEnabled && ctx->blitFsrEasuPipeline != nil && (srcW != vw || srcH != vh);
+        bool usePostFx = allowPostFx
+                         && (needEasu
+                             || (ctx->postFxFsrEnabled && ctx->postFxCasSharpness > 0.01f)
+                             || ctx->postFxSubtleEnhancements)
+                         && (ctx->blitFsrPipeline != nil);
         id<MTLRenderPipelineState> pso = usePostFx
-            ? (disableBlend == JNI_TRUE ? ctx->blitFsrPipeline : ctx->blitFsrBlendPipeline)
+            ? ctx->blitFsrPipeline
             : (disableBlend == JNI_TRUE ? ctx->blitPipeline : ctx->blitBlendPipeline);
         if (pso == nil) return;
         endActiveEncoder(ctx);
@@ -3055,6 +3057,9 @@ static void glSynchronizeManagedTexture(MetalContext *ctx, id<MTLTexture> tex) {
     }
 }
 
+static float glHalfToFloat(uint16_t h);
+static uint16_t glFloatToHalf(float f);
+
 static bool glIsIntegerPixelFormat(MTLPixelFormat pf) {
     switch (pf) {
         case MTLPixelFormatR8Uint:
@@ -3086,10 +3091,12 @@ static size_t glPixelFormatBytesPerPixel(MTLPixelFormat pf) {
         case MTLPixelFormatR8Unorm:
         case MTLPixelFormatR8Uint:
         case MTLPixelFormatR8Sint:
+        case MTLPixelFormatStencil8:
             return 1;
         case MTLPixelFormatRG8Unorm:
         case MTLPixelFormatRG8Uint:
         case MTLPixelFormatRG8Sint:
+        case MTLPixelFormatR16Unorm:
         case MTLPixelFormatR16Float:
         case MTLPixelFormatR16Uint:
         case MTLPixelFormatR16Sint:
@@ -3098,6 +3105,7 @@ static size_t glPixelFormatBytesPerPixel(MTLPixelFormat pf) {
         case MTLPixelFormatBGRA8Unorm:
         case MTLPixelFormatRGBA8Uint:
         case MTLPixelFormatRGBA8Sint:
+        case MTLPixelFormatRG16Unorm:
         case MTLPixelFormatRG16Float:
         case MTLPixelFormatRG16Uint:
         case MTLPixelFormatRG16Sint:
@@ -3107,16 +3115,14 @@ static size_t glPixelFormatBytesPerPixel(MTLPixelFormat pf) {
         case MTLPixelFormatDepth32Float:
         case MTLPixelFormatDepth24Unorm_Stencil8:
             return 4;
-        case MTLPixelFormatStencil8:
-            return 1;
-        case MTLPixelFormatDepth32Float_Stencil8:
-            return 8;
+        case MTLPixelFormatRGBA16Unorm:
         case MTLPixelFormatRGBA16Float:
         case MTLPixelFormatRGBA16Uint:
         case MTLPixelFormatRGBA16Sint:
         case MTLPixelFormatRG32Float:
         case MTLPixelFormatRG32Uint:
         case MTLPixelFormatRG32Sint:
+        case MTLPixelFormatDepth32Float_Stencil8:
             return 8;
         case MTLPixelFormatRGBA32Float:
         case MTLPixelFormatRGBA32Uint:
@@ -3133,6 +3139,10 @@ static MTLPixelFormat glChooseMetalFormat(int internalFmt, int glFmt, int glType
         case 0x822B: /*GL_RG8*/    return MTLPixelFormatRG8Unorm;
         case 0x8051: /*GL_RGB8*/
         case 0x8058: /*GL_RGBA8*/  return MTLPixelFormatRGBA8Unorm;
+        case 0x822A: /*GL_R16*/    return MTLPixelFormatR16Unorm;
+        case 0x822C: /*GL_RG16*/   return MTLPixelFormatRG16Unorm;
+        case 0x8054: /*GL_RGB16*/
+        case 0x805B: /*GL_RGBA16*/ return MTLPixelFormatRGBA16Unorm;
         case 0x822D: /*GL_R16F*/   return MTLPixelFormatR16Float;
         case 0x822F: /*GL_RG16F*/  return MTLPixelFormatRG16Float;
         case 0x881B: /*GL_RGB16F*/
@@ -3143,15 +3153,27 @@ static MTLPixelFormat glChooseMetalFormat(int internalFmt, int glFmt, int glType
         case 0x8814: /*GL_RGBA32F*/return MTLPixelFormatRGBA32Float;
         case 0x8232: /*GL_R8UI*/   return MTLPixelFormatR8Uint;
         case 0x8231: /*GL_R8I*/    return MTLPixelFormatR8Sint;
+        case 0x8234: /*GL_R16UI*/  return MTLPixelFormatR16Uint;
+        case 0x8233: /*GL_R16I*/   return MTLPixelFormatR16Sint;
         case 0x8236: /*GL_R32UI*/  return MTLPixelFormatR32Uint;
         case 0x8235: /*GL_R32I*/   return MTLPixelFormatR32Sint;
+        case 0x8238: /*GL_RG8UI*/  return MTLPixelFormatRG8Uint;
+        case 0x8237: /*GL_RG8I*/   return MTLPixelFormatRG8Sint;
+        case 0x823A: /*GL_RG16UI*/ return MTLPixelFormatRG16Uint;
+        case 0x8239: /*GL_RG16I*/  return MTLPixelFormatRG16Sint;
         case 0x823C: /*GL_RG32UI*/ return MTLPixelFormatRG32Uint;
         case 0x823B: /*GL_RG32I*/  return MTLPixelFormatRG32Sint;
+        case 0x8D7D: /*GL_RGB8UI*/
         case 0x8D7C: /*GL_RGBA8UI*/return MTLPixelFormatRGBA8Uint;
+        case 0x8D8F: /*GL_RGB8I*/
         case 0x8D8E: /*GL_RGBA8I*/ return MTLPixelFormatRGBA8Sint;
+        case 0x8D77: /*GL_RGB16UI*/
         case 0x8D76: /*GL_RGBA16UI*/return MTLPixelFormatRGBA16Uint;
+        case 0x8D89: /*GL_RGB16I*/
         case 0x8D88: /*GL_RGBA16I*/return MTLPixelFormatRGBA16Sint;
+        case 0x8D71: /*GL_RGB32UI*/
         case 0x8D70: /*GL_RGBA32UI*/return MTLPixelFormatRGBA32Uint;
+        case 0x8D83: /*GL_RGB32I*/
         case 0x8D82: /*GL_RGBA32I*/return MTLPixelFormatRGBA32Sint;
         case 0x81A5: /*GL_DEPTH_COMPONENT16*/
         case 0x81A6: /*GL_DEPTH_COMPONENT24*/
@@ -3168,6 +3190,26 @@ static MTLPixelFormat glChooseMetalFormat(int internalFmt, int glFmt, int glType
             return MTLPixelFormatStencil8;
         default: break;
     }
+    if (glFmt == 0x8D94 /*GL_RED_INTEGER*/ || glFmt == 0x8228 /*GL_RG_INTEGER*/ ||
+        glFmt == 0x8D98 /*GL_RGB_INTEGER*/ || glFmt == 0x8D99 /*GL_RGBA_INTEGER*/ ||
+        glFmt == 0x8D9B /*GL_BGRA_INTEGER*/) {
+        bool isSigned = (glType == 0x1400 /*GL_BYTE*/ || glType == 0x1402 /*GL_SHORT*/ || glType == 0x1404 /*GL_INT*/);
+        int bits = (glType == 0x1400 || glType == 0x1401) ? 8
+                 : (glType == 0x1402 || glType == 0x1403) ? 16 : 32;
+        if (glFmt == 0x8D94) {
+            if (bits == 8) return isSigned ? MTLPixelFormatR8Sint : MTLPixelFormatR8Uint;
+            if (bits == 16) return isSigned ? MTLPixelFormatR16Sint : MTLPixelFormatR16Uint;
+            return isSigned ? MTLPixelFormatR32Sint : MTLPixelFormatR32Uint;
+        }
+        if (glFmt == 0x8228) {
+            if (bits == 8) return isSigned ? MTLPixelFormatRG8Sint : MTLPixelFormatRG8Uint;
+            if (bits == 16) return isSigned ? MTLPixelFormatRG16Sint : MTLPixelFormatRG16Uint;
+            return isSigned ? MTLPixelFormatRG32Sint : MTLPixelFormatRG32Uint;
+        }
+        if (bits == 8) return isSigned ? MTLPixelFormatRGBA8Sint : MTLPixelFormatRGBA8Uint;
+        if (bits == 16) return isSigned ? MTLPixelFormatRGBA16Sint : MTLPixelFormatRGBA16Uint;
+        return isSigned ? MTLPixelFormatRGBA32Sint : MTLPixelFormatRGBA32Uint;
+    }
     if (glType == 0x1406 /*GL_FLOAT*/) {
         if (glFmt == 0x1903 /*GL_RED*/) return MTLPixelFormatR32Float;
         if (glFmt == 0x8227 /*GL_RG*/)  return MTLPixelFormatRG32Float;
@@ -3177,6 +3219,11 @@ static MTLPixelFormat glChooseMetalFormat(int internalFmt, int glFmt, int glType
         if (glFmt == 0x1903) return MTLPixelFormatR16Float;
         if (glFmt == 0x8227) return MTLPixelFormatRG16Float;
         return MTLPixelFormatRGBA16Float;
+    }
+    if (glType == 0x1403 /*GL_UNSIGNED_SHORT*/) {
+        if (glFmt == 0x1903) return MTLPixelFormatR16Unorm;
+        if (glFmt == 0x8227) return MTLPixelFormatRG16Unorm;
+        return MTLPixelFormatRGBA16Unorm;
     }
     if (glFmt == 0x1903 || glFmt == 0x1906 || glFmt == 0x1909) return MTLPixelFormatR8Unorm;
     if (glFmt == 0x8227 || glFmt == 0x190A) return MTLPixelFormatRG8Unorm;
@@ -3197,15 +3244,23 @@ static void glConvertPixels(
     }
     int srcComps = 4;
     bool isBgra = (glFmt == 0x80E1 /*GL_BGRA*/ || glFmt == 0x8D9B /*GL_BGRA_INTEGER*/);
+    bool isBgr = (glFmt == 0x80E0 /*GL_BGR*/);
     if (glFmt == 0x1907 /*GL_RGB*/ || glFmt == 0x80E0 /*GL_BGR*/ || glFmt == 0x8D98 /*GL_RGB_INTEGER*/) srcComps = 3;
     else if (glFmt == 0x8227 /*GL_RG*/ || glFmt == 0x8228 /*GL_RG_INTEGER*/ || glFmt == 0x190A /*GL_LUMINANCE_ALPHA*/) srcComps = 2;
     else if (glFmt == 0x1903 /*GL_RED*/ || glFmt == 0x8D94 /*GL_RED_INTEGER*/ || glFmt == 0x1906 /*GL_ALPHA*/ || glFmt == 0x1909 /*GL_LUMINANCE*/ || glFmt == 0x1902 /*GL_DEPTH_COMPONENT*/) srcComps = 1;
 
-    // Fast path: RGBA32F -> RGBA32F, RGBA8 -> RGBA8, R8 -> R8, RG8 -> RG8, R32F -> R32F, RG32F -> RG32F, BGRA8 -> BGRA8
+    // Fast paths for exact memory matches
     if (glType == 0x1406 /*GL_FLOAT*/ && !isBgra &&
         ((srcComps == 4 && dstPf == MTLPixelFormatRGBA32Float) ||
          (srcComps == 2 && dstPf == MTLPixelFormatRG32Float) ||
          (srcComps == 1 && dstPf == MTLPixelFormatR32Float))) {
+        std::memcpy(out.data(), src, countPixels * dstBpp);
+        return;
+    }
+    if (glType == 0x140B /*GL_HALF_FLOAT*/ && !isBgra &&
+        ((srcComps == 4 && dstPf == MTLPixelFormatRGBA16Float) ||
+         (srcComps == 2 && dstPf == MTLPixelFormatRG16Float) ||
+         (srcComps == 1 && dstPf == MTLPixelFormatR16Float))) {
         std::memcpy(out.data(), src, countPixels * dstBpp);
         return;
     }
@@ -3217,6 +3272,13 @@ static void glConvertPixels(
         std::memcpy(out.data(), src, countPixels * dstBpp);
         return;
     }
+    if (glType == 0x1403 /*GL_UNSIGNED_SHORT*/ && !isBgra &&
+        ((srcComps == 4 && dstPf == MTLPixelFormatRGBA16Unorm) ||
+         (srcComps == 2 && dstPf == MTLPixelFormatRG16Unorm) ||
+         (srcComps == 1 && dstPf == MTLPixelFormatR16Unorm))) {
+        std::memcpy(out.data(), src, countPixels * dstBpp);
+        return;
+    }
     if ((glType == 0x1404 /*GL_INT*/ || glType == 0x1405 /*GL_UNSIGNED_INT*/) && !isBgra &&
         ((srcComps == 1 && (dstPf == MTLPixelFormatR32Sint || dstPf == MTLPixelFormatR32Uint)) ||
          (srcComps == 2 && (dstPf == MTLPixelFormatRG32Sint || dstPf == MTLPixelFormatRG32Uint)) ||
@@ -3224,8 +3286,21 @@ static void glConvertPixels(
         std::memcpy(out.data(), src, countPixels * dstBpp);
         return;
     }
+    if ((glType == 0x1402 /*GL_SHORT*/ || glType == 0x1403 /*GL_UNSIGNED_SHORT*/) && !isBgra &&
+        ((srcComps == 1 && (dstPf == MTLPixelFormatR16Sint || dstPf == MTLPixelFormatR16Uint)) ||
+         (srcComps == 2 && (dstPf == MTLPixelFormatRG16Sint || dstPf == MTLPixelFormatRG16Uint)) ||
+         (srcComps == 4 && (dstPf == MTLPixelFormatRGBA16Sint || dstPf == MTLPixelFormatRGBA16Uint)))) {
+        std::memcpy(out.data(), src, countPixels * dstBpp);
+        return;
+    }
+    if ((glType == 0x1400 /*GL_BYTE*/ || glType == 0x1401 /*GL_UNSIGNED_BYTE*/) && !isBgra &&
+        ((srcComps == 1 && (dstPf == MTLPixelFormatR8Sint || dstPf == MTLPixelFormatR8Uint)) ||
+         (srcComps == 2 && (dstPf == MTLPixelFormatRG8Sint || dstPf == MTLPixelFormatRG8Uint)) ||
+         (srcComps == 4 && (dstPf == MTLPixelFormatRGBA8Sint || dstPf == MTLPixelFormatRGBA8Uint)))) {
+        std::memcpy(out.data(), src, countPixels * dstBpp);
+        return;
+    }
     if (glType == 0x8033 /*GL_UNSIGNED_SHORT_4_4_4_4*/ || glType == 0x8367 /*GL_UNSIGNED_INT_8_8_8_8_REV*/) {
-        // GL_UNSIGNED_INT_8_8_8_8_REV with BGRA on little-endian macOS is B,G,R,A byte order in memory
         if (glType == 0x8367 && srcComps == 4 && dstPf == MTLPixelFormatRGBA8Unorm) {
             for (size_t i = 0; i < countPixels; ++i) {
                 out[i * 4 + 0] = src[i * 4 + (isBgra ? 2 : 0)];
@@ -3237,56 +3312,140 @@ static void glConvertPixels(
         }
     }
 
-    // Float destination conversion (handles RGB32F -> RGBA32F, RGBA8 -> RGBA32F, etc.)
+    // Integer destination conversion (8/16/32-bit signed/unsigned, handles 3-comp RGB_INTEGER -> RGBA*, width widening/narrowing)
+    if (glIsIntegerPixelFormat(dstPf)) {
+        bool dstSigned = (dstPf == MTLPixelFormatR8Sint || dstPf == MTLPixelFormatRG8Sint || dstPf == MTLPixelFormatRGBA8Sint ||
+                          dstPf == MTLPixelFormatR16Sint || dstPf == MTLPixelFormatRG16Sint || dstPf == MTLPixelFormatRGBA16Sint ||
+                          dstPf == MTLPixelFormatR32Sint || dstPf == MTLPixelFormatRG32Sint || dstPf == MTLPixelFormatRGBA32Sint);
+        int dstBits = (dstPf == MTLPixelFormatR8Uint || dstPf == MTLPixelFormatR8Sint || dstPf == MTLPixelFormatRG8Uint || dstPf == MTLPixelFormatRG8Sint || dstPf == MTLPixelFormatRGBA8Uint || dstPf == MTLPixelFormatRGBA8Sint) ? 8
+                    : (dstPf == MTLPixelFormatR16Uint || dstPf == MTLPixelFormatR16Sint || dstPf == MTLPixelFormatRG16Uint || dstPf == MTLPixelFormatRG16Sint || dstPf == MTLPixelFormatRGBA16Uint || dstPf == MTLPixelFormatRGBA16Sint) ? 16 : 32;
+        int dstComps = (dstPf == MTLPixelFormatR8Uint || dstPf == MTLPixelFormatR8Sint || dstPf == MTLPixelFormatR16Uint || dstPf == MTLPixelFormatR16Sint || dstPf == MTLPixelFormatR32Uint || dstPf == MTLPixelFormatR32Sint) ? 1
+                     : (dstPf == MTLPixelFormatRG8Uint || dstPf == MTLPixelFormatRG8Sint || dstPf == MTLPixelFormatRG16Uint || dstPf == MTLPixelFormatRG16Sint || dstPf == MTLPixelFormatRG32Uint || dstPf == MTLPixelFormatRG32Sint) ? 2 : 4;
+        for (size_t i = 0; i < countPixels; ++i) {
+            int64_t iv[4] = {0, 0, 0, 1};
+            for (int c = 0; c < srcComps && c < 4; ++c) {
+                size_t idx = i * static_cast<size_t>(srcComps) + static_cast<size_t>(c);
+                switch (glType) {
+                    case 0x1400: iv[c] = reinterpret_cast<const int8_t *>(src)[idx]; break;
+                    case 0x1401: iv[c] = src[idx]; break;
+                    case 0x1402: { int16_t v = 0; std::memcpy(&v, src + idx * 2, 2); iv[c] = v; break; }
+                    case 0x1403: { uint16_t v = 0; std::memcpy(&v, src + idx * 2, 2); iv[c] = v; break; }
+                    case 0x1404: { int32_t v = 0; std::memcpy(&v, src + idx * 4, 4); iv[c] = v; break; }
+                    case 0x1405: { uint32_t v = 0; std::memcpy(&v, src + idx * 4, 4); iv[c] = static_cast<int64_t>(v); break; }
+                    default: iv[c] = src[idx]; break;
+                }
+            }
+            if ((isBgra && srcComps == 4) || (isBgr && srcComps == 3)) std::swap(iv[0], iv[2]);
+            uint8_t *dp = out.data() + i * dstBpp;
+            for (int c = 0; c < dstComps; ++c) {
+                int64_t val = iv[c];
+                if (dstBits == 8) {
+                    if (dstSigned) reinterpret_cast<int8_t *>(dp)[c] = static_cast<int8_t>(std::clamp<int64_t>(val, -128, 127));
+                    else dp[c] = static_cast<uint8_t>(std::clamp<int64_t>(val, 0, 255));
+                } else if (dstBits == 16) {
+                    if (dstSigned) {
+                        int16_t s16 = static_cast<int16_t>(std::clamp<int64_t>(val, -32768, 32767));
+                        std::memcpy(dp + c * 2, &s16, 2);
+                    } else {
+                        uint16_t u16 = static_cast<uint16_t>(std::clamp<int64_t>(val, 0, 65535));
+                        std::memcpy(dp + c * 2, &u16, 2);
+                    }
+                } else {
+                    if (dstSigned) {
+                        int32_t s32 = static_cast<int32_t>(val);
+                        std::memcpy(dp + c * 4, &s32, 4);
+                    } else {
+                        uint32_t u32 = static_cast<uint32_t>(val);
+                        std::memcpy(dp + c * 4, &u32, 4);
+                    }
+                }
+            }
+        }
+        return;
+    }
+
+    auto readNormFloat = [&](size_t idx) -> float {
+        if (glType == 0x1406 /*GL_FLOAT*/) {
+            float fv = 0.0f; std::memcpy(&fv, src + idx * 4, 4); return fv;
+        } else if (glType == 0x140B /*GL_HALF_FLOAT*/) {
+            uint16_t hv = 0; std::memcpy(&hv, src + idx * 2, 2); return glHalfToFloat(hv);
+        } else if (glType == 0x1401 /*GL_UNSIGNED_BYTE*/) {
+            return src[idx] / 255.0f;
+        } else if (glType == 0x1403 /*GL_UNSIGNED_SHORT*/) {
+            uint16_t uv = 0; std::memcpy(&uv, src + idx * 2, 2); return uv / 65535.0f;
+        } else if (glType == 0x1400 /*GL_BYTE*/) {
+            return std::max(-1.0f, reinterpret_cast<const int8_t *>(src)[idx] / 127.0f);
+        } else if (glType == 0x1402 /*GL_SHORT*/) {
+            int16_t sv = 0; std::memcpy(&sv, src + idx * 2, 2); return std::max(-1.0f, sv / 32767.0f);
+        }
+        return 0.0f;
+    };
+
+    // Half-float destination conversion (RGBA16F/RG16F/R16F, including GL_FLOAT / RGB -> RGBA16F)
+    if (dstPf == MTLPixelFormatRGBA16Float || dstPf == MTLPixelFormatRG16Float || dstPf == MTLPixelFormatR16Float) {
+        int dstComps = (dstPf == MTLPixelFormatRGBA16Float) ? 4 : (dstPf == MTLPixelFormatRG16Float ? 2 : 1);
+        uint16_t *dh = reinterpret_cast<uint16_t *>(out.data());
+        for (size_t i = 0; i < countPixels; ++i) {
+            float v[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+            for (int c = 0; c < srcComps && c < 4; ++c) {
+                v[c] = readNormFloat(i * static_cast<size_t>(srcComps) + static_cast<size_t>(c));
+            }
+            if ((isBgra && srcComps == 4) || (isBgr && srcComps == 3)) std::swap(v[0], v[2]);
+            for (int c = 0; c < dstComps; ++c) dh[i * dstComps + c] = glFloatToHalf(v[c]);
+        }
+        return;
+    }
+
+    // 16-bit unorm destination conversion
+    if (dstPf == MTLPixelFormatRGBA16Unorm || dstPf == MTLPixelFormatRG16Unorm || dstPf == MTLPixelFormatR16Unorm) {
+        int dstComps = (dstPf == MTLPixelFormatRGBA16Unorm) ? 4 : (dstPf == MTLPixelFormatRG16Unorm ? 2 : 1);
+        uint16_t *du = reinterpret_cast<uint16_t *>(out.data());
+        for (size_t i = 0; i < countPixels; ++i) {
+            float v[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+            for (int c = 0; c < srcComps && c < 4; ++c) {
+                v[c] = readNormFloat(i * static_cast<size_t>(srcComps) + static_cast<size_t>(c));
+            }
+            if ((isBgra && srcComps == 4) || (isBgr && srcComps == 3)) std::swap(v[0], v[2]);
+            for (int c = 0; c < dstComps; ++c) du[i * dstComps + c] = static_cast<uint16_t>(std::clamp(v[c], 0.0f, 1.0f) * 65535.0f + 0.5f);
+        }
+        return;
+    }
+
+    // Float destination conversion (handles RGB32F -> RGBA32F, RGBA8 -> RGBA32F, HALF_FLOAT -> FLOAT, etc.)
     if (dstPf == MTLPixelFormatRGBA32Float || dstPf == MTLPixelFormatRG32Float || dstPf == MTLPixelFormatR32Float) {
         int dstComps = (dstPf == MTLPixelFormatRGBA32Float) ? 4 : (dstPf == MTLPixelFormatRG32Float ? 2 : 1);
         float *df = reinterpret_cast<float *>(out.data());
         for (size_t i = 0; i < countPixels; ++i) {
             float v[4] = {0.0f, 0.0f, 0.0f, 1.0f};
             for (int c = 0; c < srcComps && c < 4; ++c) {
-                if (glType == 0x1406 /*GL_FLOAT*/) {
-                    v[c] = reinterpret_cast<const float *>(src)[i * srcComps + c];
-                } else if (glType == 0x1401 /*GL_UNSIGNED_BYTE*/) {
-                    v[c] = src[i * srcComps + c] / 255.0f;
-                } else if (glType == 0x1403 /*GL_UNSIGNED_SHORT*/) {
-                    v[c] = reinterpret_cast<const uint16_t *>(src)[i * srcComps + c] / 65535.0f;
-                } else {
-                    v[c] = 0.0f;
-                }
+                v[c] = readNormFloat(i * static_cast<size_t>(srcComps) + static_cast<size_t>(c));
             }
-            if (isBgra && srcComps == 4) std::swap(v[0], v[2]);
+            if ((isBgra && srcComps == 4) || (isBgr && srcComps == 3)) std::swap(v[0], v[2]);
             for (int c = 0; c < dstComps; ++c) df[i * dstComps + c] = v[c];
         }
         return;
     }
 
-    // RGBA8 fallback conversion (handles RGB8 -> RGBA8, BGRA -> RGBA, ARGB, etc.)
-    if (dstPf == MTLPixelFormatRGBA8Unorm || dstPf == MTLPixelFormatBGRA8Unorm) {
+    // RGBA8 / BGRA8 / RG8 / R8 fallback conversion
+    if (dstPf == MTLPixelFormatRGBA8Unorm || dstPf == MTLPixelFormatBGRA8Unorm ||
+        dstPf == MTLPixelFormatRG8Unorm || dstPf == MTLPixelFormatR8Unorm) {
         bool wantBgra = (dstPf == MTLPixelFormatBGRA8Unorm);
+        int dstComps = (dstPf == MTLPixelFormatR8Unorm) ? 1 : (dstPf == MTLPixelFormatRG8Unorm ? 2 : 4);
         for (size_t i = 0; i < countPixels; ++i) {
             uint8_t v[4] = {0, 0, 0, 255};
             for (int c = 0; c < srcComps && c < 4; ++c) {
-                if (glType == 0x1401 /*GL_UNSIGNED_BYTE*/) {
-                    v[c] = src[i * srcComps + c];
-                } else if (glType == 0x1406 /*GL_FLOAT*/) {
-                    float fv = std::clamp(reinterpret_cast<const float *>(src)[i * srcComps + c], 0.0f, 1.0f);
-                    v[c] = static_cast<uint8_t>(fv * 255.0f + 0.5f);
-                } else if (glType == 0x1403 /*GL_UNSIGNED_SHORT*/) {
-                    v[c] = static_cast<uint8_t>(reinterpret_cast<const uint16_t *>(src)[i * srcComps + c] >> 8);
-                }
+                float fv = readNormFloat(i * static_cast<size_t>(srcComps) + static_cast<size_t>(c));
+                v[c] = static_cast<uint8_t>(std::clamp(fv, 0.0f, 1.0f) * 255.0f + 0.5f);
             }
-            if (srcComps == 1 && glFmt == 0x1906 /*GL_ALPHA*/) {
+            if (srcComps == 1 && glFmt == 0x1906 /*GL_ALPHA*/ && dstComps == 4) {
                 v[3] = v[0]; v[0] = v[1] = v[2] = 255;
-            } else if (srcComps == 1 && glFmt == 0x1909 /*GL_LUMINANCE*/) {
+            } else if (srcComps == 1 && glFmt == 0x1909 /*GL_LUMINANCE*/ && dstComps == 4) {
                 v[1] = v[2] = v[0];
-            } else if (srcComps == 2 && glFmt == 0x190A /*GL_LUMINANCE_ALPHA*/) {
+            } else if (srcComps == 2 && glFmt == 0x190A /*GL_LUMINANCE_ALPHA*/ && dstComps == 4) {
                 v[3] = v[1]; v[1] = v[2] = v[0];
             }
-            if (isBgra != wantBgra) std::swap(v[0], v[2]);
-            out[i * 4 + 0] = v[0];
-            out[i * 4 + 1] = v[1];
-            out[i * 4 + 2] = v[2];
-            out[i * 4 + 3] = v[3];
+            if ((isBgra != wantBgra) || isBgr) std::swap(v[0], v[2]);
+            for (int c = 0; c < dstComps; ++c) out[i * static_cast<size_t>(dstComps) + static_cast<size_t>(c)] = v[c];
         }
         return;
     }
@@ -3719,7 +3878,8 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture
                 ctx->pendingTextureDeletes[slot].push_back(entry.texture);
             }
             bool isDepthOrStencil = glIsDepthFormat(pf) || glIsStencilFormat(pf);
-            NSUInteger mips = (isCubeFace || isDepthOrStencil) ? 1 : static_cast<NSUInteger>(std::max(1, maxPossibleMipLevels(allocW, allocH)));
+            bool noMips = isCubeFace || isDepthOrStencil || glIsIntegerPixelFormat(pf);
+            NSUInteger mips = noMips ? 1 : static_cast<NSUInteger>(std::max(1, maxPossibleMipLevels(allocW, allocH)));
             MTLTextureDescriptor *td = isCubeFace
                 ? [MTLTextureDescriptor textureCubeDescriptorWithPixelFormat:pf size:static_cast<NSUInteger>(allocW) mipmapped:NO]
                 : [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:pf width:static_cast<NSUInteger>(allocW) height:static_cast<NSUInteger>(allocH) mipmapped:(mips > 1 ? YES : NO)];
@@ -3784,7 +3944,8 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture
                 int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
                 ctx->pendingTextureDeletes[slot].push_back(entry.texture);
             }
-            NSUInteger mips = static_cast<NSUInteger>(std::max(1, maxPossibleMipLevels(allocW, allocH)));
+            bool noMips = glIsDepthFormat(pf) || glIsStencilFormat(pf) || glIsIntegerPixelFormat(pf);
+            NSUInteger mips = noMips ? 1 : static_cast<NSUInteger>(std::max(1, maxPossibleMipLevels(allocW, allocH)));
             MTLTextureDescriptor *td = [[MTLTextureDescriptor alloc] init];
             td.textureType = ttype;
             td.pixelFormat = pf;

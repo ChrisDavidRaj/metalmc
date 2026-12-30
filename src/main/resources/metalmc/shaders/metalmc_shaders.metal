@@ -82,6 +82,10 @@ static inline float2 overlayUV(short2 uv1) {
     return clamp((float2(uv1) + 0.5) / 16.0, 0.5 / 16.0, 15.5 / 16.0);
 }
 
+static inline float4 toMetalClip(float4 p) {
+    return float4(p.x, p.y, p.z * 0.5f + p.w * 0.5f, p.w);
+}
+
 // ---------------------------------------------------------------------------
 // 0 & 1. Position only (0: fogged sky/horizon, 1: unfogged stars/silhouette)
 // ---------------------------------------------------------------------------
@@ -92,7 +96,7 @@ vertex MCVertexOut vs_position(
 ) {
     MCVertexOut out;
     float4 viewPos = d.modelViewMat * float4(in.position, 1.0);
-    out.position = d.mvpMat * float4(in.position, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(in.position, 1.0));
     out.color = d.colorModulator;
     out.uv0 = float2(0.0);
     out.uv1 = float2(0.0);
@@ -132,7 +136,7 @@ vertex MCVertexOut vs_position_color(
 ) {
     MCVertexOut out;
     float4 viewPos = d.modelViewMat * float4(in.position, 1.0);
-    out.position = d.mvpMat * float4(in.position, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(in.position, 1.0));
     out.color = in.color * d.colorModulator;
     out.uv0 = float2(0.0);
     out.uv1 = float2(0.0);
@@ -166,7 +170,7 @@ vertex MCVertexOut vs_position_tex(
 ) {
     MCVertexOut out;
     float4 viewPos = d.modelViewMat * float4(in.position, 1.0);
-    out.position = d.mvpMat * float4(in.position, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(in.position, 1.0));
     out.color = d.colorModulator;
     out.uv0 = (d.textureMat * float4(in.uv0, 0.0, 1.0)).xy;
     out.uv1 = float2(0.0);
@@ -202,7 +206,7 @@ vertex MCVertexOut vs_position_tex_color(
 ) {
     MCVertexOut out;
     float4 viewPos = d.modelViewMat * float4(in.position, 1.0);
-    out.position = d.mvpMat * float4(in.position, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(in.position, 1.0));
     out.color = in.color * d.colorModulator;
     out.uv0 = (d.textureMat * float4(in.uv0, 0.0, 1.0)).xy;
     out.uv1 = float2(0.0);
@@ -246,7 +250,7 @@ vertex MCVertexOut vs_terrain(
     MCVertexOut out;
     float3 worldPos = in.position + chunkOffsets[iid].xyz;
     float4 viewPos = d.modelViewMat * float4(worldPos, 1.0);
-    out.position = d.mvpMat * float4(worldPos, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(worldPos, 1.0));
     out.color = in.color * d.colorModulator;
     out.uv0 = in.uv0;
     out.uv1 = float2(0.0);
@@ -268,7 +272,7 @@ vertex MCVertexOut vs_terrain_compact(
     float3 localPos = in.position * (32767.0 / 1024.0);
     float3 worldPos = localPos + chunkOffsets[iid].xyz;
     float4 viewPos = d.modelViewMat * float4(worldPos, 1.0);
-    out.position = d.mvpMat * float4(worldPos, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(worldPos, 1.0));
     out.color = in.color * d.colorModulator;
     out.uv0 = in.uv0;
     out.uv1 = float2(0.0);
@@ -308,7 +312,7 @@ vertex MCVertexOut vs_entity(
 ) {
     MCVertexOut out;
     float4 viewPos = d.modelViewMat * float4(in.position, 1.0);
-    out.position = d.mvpMat * float4(in.position, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(in.position, 1.0));
 
     float3 n = length_squared(in.normal) > 1e-12f ? normalize(in.normal) : float3(0.0, 1.0, 0.0);
     float3 l0 = length_squared(g.light0Dir.xyz) > 1e-12f ? normalize(g.light0Dir.xyz) : float3(0.2, 1.0, -0.7);
@@ -361,7 +365,7 @@ vertex MCVertexOut vs_entity_emissive(
 ) {
     MCVertexOut out;
     float4 viewPos = d.modelViewMat * float4(in.position, 1.0);
-    out.position = d.mvpMat * float4(in.position, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(in.position, 1.0));
     out.color = in.color * d.colorModulator;
     out.uv0 = (d.textureMat * float4(in.uv0, 0.0, 1.0)).xy;
     out.uv1 = overlayUV(in.uv1);
@@ -402,7 +406,7 @@ vertex MCVertexOut vs_glint(
 ) {
     MCVertexOut out;
     float4 viewPos = d.modelViewMat * float4(in.position, 1.0);
-    out.position = d.mvpMat * float4(in.position, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(in.position, 1.0));
     out.color = d.colorModulator;
     out.uv0 = (d.textureMat * float4(in.uv0, 0.0, 1.0)).xy;
     out.uv1 = float2(0.0);
@@ -438,7 +442,7 @@ vertex MCVertexOut vs_particle(
 ) {
     MCVertexOut out;
     float4 viewPos = d.modelViewMat * float4(in.position, 1.0);
-    out.position = d.mvpMat * float4(in.position, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(in.position, 1.0));
     out.color = in.color * d.colorModulator;
     out.uv0 = (d.textureMat * float4(in.uv0, 0.0, 1.0)).xy;
     out.uv1 = float2(0.0);
@@ -477,7 +481,7 @@ vertex MCVertexOut vs_text(
 ) {
     MCVertexOut out;
     float4 viewPos = d.modelViewMat * float4(in.position, 1.0);
-    out.position = d.mvpMat * float4(in.position, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(in.position, 1.0));
     out.color = in.color * d.colorModulator;
     out.uv0 = (d.textureMat * float4(in.uv0, 0.0, 1.0)).xy;
     out.uv1 = float2(0.0);
@@ -541,7 +545,7 @@ vertex MCVertexOut vs_clouds(
 ) {
     MCVertexOut out;
     float4 viewPos = d.modelViewMat * float4(in.position, 1.0);
-    out.position = d.mvpMat * float4(in.position, 1.0);
+    out.position = toMetalClip(d.mvpMat * float4(in.position, 1.0));
     out.color = in.color * d.colorModulator;
     out.uv0 = (d.textureMat * float4(in.uv0, 0.0, 1.0)).xy;
     out.uv1 = float2(0.0);
@@ -619,7 +623,7 @@ vertex MCVertexOut vs_lines(
         pos.xy -= lineOffset * pos.w;
     }
 
-    out.position = pos;
+    out.position = toMetalClip(pos);
     out.color = in.color * d.colorModulator;
     out.uv0 = float2(0.0);
     out.uv1 = float2(0.0);
@@ -672,7 +676,7 @@ vertex MCVertexOut vs_end_portal(
 ) {
     MCVertexOut out;
     float4 pos = d.mvpMat * float4(in.position, 1.0);
-    out.position = pos;
+    out.position = toMetalClip(pos);
     out.color = d.colorModulator;
     out.uv0 = in.uv0;
     out.uv1 = float2(0.0);

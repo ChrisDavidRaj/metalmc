@@ -605,6 +605,12 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static void glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, long pixels) {
+        int pbo = BOUND_BUFFERS.getOrDefault(0x88EC, 0); // GL_PIXEL_UNPACK_BUFFER
+        if (pbo > 0) {
+            ByteBuffer view = getBufferDataView(0x88EC, pixels, Math.max(0L, BUFFER_SIZES.getOrDefault(pbo, 0L) - Math.max(0L, pixels)));
+            GlMetalBackend.texImage2D(target, level, internalformat, width, height, format, type, view);
+            return;
+        }
         GlMetalBackend.texImage2D(target, level, internalformat, width, height, format, type, pixels);
     }
 
@@ -621,6 +627,12 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static void glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type, long pixels) {
+        int pbo = BOUND_BUFFERS.getOrDefault(0x88EC, 0); // GL_PIXEL_UNPACK_BUFFER
+        if (pbo > 0) {
+            ByteBuffer view = getBufferDataView(0x88EC, pixels, Math.max(0L, BUFFER_SIZES.getOrDefault(pbo, 0L) - Math.max(0L, pixels)));
+            GlMetalBackend.texSubImage2D(target, level, xoffset, yoffset, width, height, format, type, view);
+            return;
+        }
         GlMetalBackend.texSubImage2D(target, level, xoffset, yoffset, width, height, format, type, pixels);
     }
 
@@ -629,6 +641,12 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static void glTexImage3D(int target, int level, int internalformat, int width, int height, int depth, int border, int format, int type, long pixels) {
+        int pbo = BOUND_BUFFERS.getOrDefault(0x88EC, 0); // GL_PIXEL_UNPACK_BUFFER
+        if (pbo > 0) {
+            ByteBuffer view = getBufferDataView(0x88EC, pixels, Math.max(0L, BUFFER_SIZES.getOrDefault(pbo, 0L) - Math.max(0L, pixels)));
+            GlMetalBackend.texImage3D(target, level, internalformat, width, height, depth, format, type, view);
+            return;
+        }
         GlMetalBackend.texImage3D(target, level, internalformat, width, height, depth, format, type, pixels);
     }
 
@@ -641,6 +659,12 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     }
 
     public static void glTexSubImage3D(int target, int level, int xoffset, int yoffset, int zoffset, int width, int height, int depth, int format, int type, long pixels) {
+        int pbo = BOUND_BUFFERS.getOrDefault(0x88EC, 0); // GL_PIXEL_UNPACK_BUFFER
+        if (pbo > 0) {
+            ByteBuffer view = getBufferDataView(0x88EC, pixels, Math.max(0L, BUFFER_SIZES.getOrDefault(pbo, 0L) - Math.max(0L, pixels)));
+            GlMetalBackend.texSubImage3D(target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, view);
+            return;
+        }
         GlMetalBackend.texSubImage3D(target, level, xoffset, yoffset, zoffset, width, height, depth, format, type, pixels);
     }
 
@@ -1339,6 +1363,10 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
 
     public static void glUniform3i(int location, int v0, int v1, int v2) {
         GlMetalBackend.uniform3i(location, v0, v1, v2);
+    }
+
+    public static void glUniform4i(int location, int v0, int v1, int v2, int v3) {
+        GlMetalBackend.uniform4i(location, v0, v1, v2, v3);
     }
 
     public static void glUniform1f(int location, float v0) {

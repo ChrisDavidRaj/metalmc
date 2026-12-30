@@ -1150,16 +1150,29 @@ public final class GlslToMslTranslator {
             msl.append("    float det = dot(m[0], float4(inv[0][0], inv[1][0], inv[2][0], inv[3][0]));\n");
             msl.append("    return (det != 0.0f) ? (inv * (1.0f / det)) : gl_mat4_diag(1.0f);\n");
             msl.append("}\n");
-            msl.append("static inline float4 gl_tbo_fetch_f4(device const float* b, int idx, int comps) {\n");
-            msl.append("    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;\n");
-            msl.append("    return float4(b[o], c>1 ? b[o+1] : 0.0f, c>2 ? b[o+2] : 0.0f, c>3 ? b[o+3] : 1.0f);\n");
+            msl.append("static inline float4 gl_tbo_fetch_f4(device const float* b, int idx, int packed) {\n");
+            msl.append("    int c = packed & 0xFF; if (c <= 0 || c > 4) c = 4;\n");
+            msl.append("    int k = (packed >> 8) & 0xFF; int o = max(idx, 0) * c;\n");
+            msl.append("    if (k == 0) return float4(b[o], c>1 ? b[o+1] : 0.0f, c>2 ? b[o+2] : 0.0f, c>3 ? b[o+3] : 1.0f);\n");
+            msl.append("    if (k == 1) { device const uchar* p = (device const uchar*)b; return float4(p[o]/255.0f, c>1 ? p[o+1]/255.0f : 0.0f, c>2 ? p[o+2]/255.0f : 0.0f, c>3 ? p[o+3]/255.0f : 1.0f); }\n");
+            msl.append("    if (k == 2) { device const char* p = (device const char*)b; return float4(max(-1.0f, p[o]/127.0f), c>1 ? max(-1.0f, p[o+1]/127.0f) : 0.0f, c>2 ? max(-1.0f, p[o+2]/127.0f) : 0.0f, c>3 ? max(-1.0f, p[o+3]/127.0f) : 1.0f); }\n");
+            msl.append("    if (k == 3) { device const ushort* p = (device const ushort*)b; return float4(p[o]/65535.0f, c>1 ? p[o+1]/65535.0f : 0.0f, c>2 ? p[o+2]/65535.0f : 0.0f, c>3 ? p[o+3]/65535.0f : 1.0f); }\n");
+            msl.append("    if (k == 4) { device const short* p = (device const short*)b; return float4(max(-1.0f, p[o]/32767.0f), c>1 ? max(-1.0f, p[o+1]/32767.0f) : 0.0f, c>2 ? max(-1.0f, p[o+2]/32767.0f) : 0.0f, c>3 ? max(-1.0f, p[o+3]/32767.0f) : 1.0f); }\n");
+            msl.append("    device const half* p = (device const half*)b;\n");
+            msl.append("    return float4(float(p[o]), c>1 ? float(p[o+1]) : 0.0f, c>2 ? float(p[o+2]) : 0.0f, c>3 ? float(p[o+3]) : 1.0f);\n");
             msl.append("}\n");
-            msl.append("static inline int4 gl_tbo_fetch_i4(device const int* b, int idx, int comps) {\n");
-            msl.append("    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;\n");
+            msl.append("static inline int4 gl_tbo_fetch_i4(device const int* b, int idx, int packed) {\n");
+            msl.append("    int c = packed & 0xFF; if (c <= 0 || c > 4) c = 4;\n");
+            msl.append("    int k = (packed >> 8) & 0xFF; int o = max(idx, 0) * c;\n");
+            msl.append("    if (k == 7) { device const char* p = (device const char*)b; return int4(p[o], c>1 ? p[o+1] : 0, c>2 ? p[o+2] : 0, c>3 ? p[o+3] : 1); }\n");
+            msl.append("    if (k == 9) { device const short* p = (device const short*)b; return int4(p[o], c>1 ? p[o+1] : 0, c>2 ? p[o+2] : 0, c>3 ? p[o+3] : 1); }\n");
             msl.append("    return int4(b[o], c>1 ? b[o+1] : 0, c>2 ? b[o+2] : 0, c>3 ? b[o+3] : 1);\n");
             msl.append("}\n");
-            msl.append("static inline uint4 gl_tbo_fetch_u4(device const uint* b, int idx, int comps) {\n");
-            msl.append("    int c = (comps > 0 && comps <= 4) ? comps : 4; int o = max(idx, 0) * c;\n");
+            msl.append("static inline uint4 gl_tbo_fetch_u4(device const uint* b, int idx, int packed) {\n");
+            msl.append("    int c = packed & 0xFF; if (c <= 0 || c > 4) c = 4;\n");
+            msl.append("    int k = (packed >> 8) & 0xFF; int o = max(idx, 0) * c;\n");
+            msl.append("    if (k == 6) { device const uchar* p = (device const uchar*)b; return uint4(p[o], c>1 ? p[o+1] : 0u, c>2 ? p[o+2] : 0u, c>3 ? p[o+3] : 1u); }\n");
+            msl.append("    if (k == 8) { device const ushort* p = (device const ushort*)b; return uint4(p[o], c>1 ? p[o+1] : 0u, c>2 ? p[o+2] : 0u, c>3 ? p[o+3] : 1u); }\n");
             msl.append("    return uint4(b[o], c>1 ? b[o+1] : 0u, c>2 ? b[o+2] : 0u, c>3 ? b[o+3] : 1u);\n");
             msl.append("}\n");
             // Texture sampling helpers
@@ -1185,7 +1198,11 @@ public final class GlslToMslTranslator {
             msl.append("static inline int2 gl_tex_size(texture2d<int> t, int l) { return int2(t.get_width(l), t.get_height(l)); }\n");
             msl.append("static inline int2 gl_tex_size(texture2d<uint> t, int l) { return int2(t.get_width(l), t.get_height(l)); }\n");
             msl.append("static inline int3 gl_tex_size(texture2d_array<float> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_array_size()); }\n");
+            msl.append("static inline int3 gl_tex_size(texture2d_array<int> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_array_size()); }\n");
+            msl.append("static inline int3 gl_tex_size(texture2d_array<uint> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_array_size()); }\n");
             msl.append("static inline int3 gl_tex_size(texture3d<float> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_depth(l)); }\n");
+            msl.append("static inline int3 gl_tex_size(texture3d<int> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_depth(l)); }\n");
+            msl.append("static inline int3 gl_tex_size(texture3d<uint> t, int l) { return int3(t.get_width(l), t.get_height(l), t.get_depth(l)); }\n");
             msl.append("static inline int2 gl_tex_size(texturecube<float> t, int l) { return int2(t.get_width(l), t.get_height(l)); }\n");
             // Transform Feedback write helpers (Metal requires explicit thread address-space qualifier on ref params)
             msl.append("static inline void gl_tf_w(device float* o, thread uint& p, float v) { o[p++] = v; }\n");
@@ -1221,12 +1238,34 @@ public final class GlslToMslTranslator {
             msl.append("struct GlUniforms {\n");
             for (UniformInfo u : uniformsByName.values()) {
                 if (u.isSampler() || u.isBufferTexture()) continue;
-                msl.append("    ").append(toMslType(u.glslType())).append(' ').append(safeIdent(u.name()));
+                String mslType = switch (u.glslType()) {
+                    case "bool" -> "int";
+                    case "bvec2" -> "int2";
+                    case "bvec3" -> "int3";
+                    case "bvec4" -> "int4";
+                    default -> toMslType(u.glslType());
+                };
+                msl.append("    ").append(mslType).append(' ').append(safeIdent(u.name()));
                 if (u.arraySize() > 1) msl.append('[').append(u.arraySize()).append(']');
                 msl.append(";\n");
             }
             msl.append("    int _gl_tbo_comps[12];\n");
             msl.append("};\n\n");
+        }
+
+        private String uniformExpr(String fieldName) {
+            UniformInfo u = uniformsByName.get(fieldName);
+            String raw = "_gl_u." + safeIdent(fieldName);
+            if (u != null && u.arraySize() <= 1) {
+                return switch (u.glslType()) {
+                    case "bool" -> "(" + raw + " != 0)";
+                    case "bvec2" -> "bool2(" + raw + ")";
+                    case "bvec3" -> "bool3(" + raw + ")";
+                    case "bvec4" -> "bool4(" + raw + ")";
+                    default -> raw;
+                };
+            }
+            return raw;
         }
 
         private void emitTextureAndBufferParams(StringBuilder msl, boolean trailingComma) {
@@ -1813,7 +1852,7 @@ public final class GlslToMslTranslator {
             }
             for (UniformInfo u : uniformsByName.values()) {
                 if (!u.isSampler() && !u.isBufferTexture()) {
-                    m.put(u.name(), "_gl_u." + safeIdent(u.name()));
+                    m.put(u.name(), uniformExpr(u.name()));
                 }
             }
             if (isVertex) {
@@ -1959,7 +1998,7 @@ public final class GlslToMslTranslator {
                     String dotted = t.text + "." + body.get(i + 2).text;
                     String ownerField = stage.blockFieldOwner.get(dotted);
                     if (ownerField != null) {
-                        appendWithSpace(out, "_gl_u." + safeIdent(ownerField));
+                        appendWithSpace(out, uniformExpr(ownerField));
                         i += 3;
                         continue;
                     }
@@ -2236,7 +2275,7 @@ public final class GlslToMslTranslator {
                 if (t.kind == TokKind.IDENT && i + 2 < n && toks.get(i + 1).is(".") && toks.get(i + 2).kind == TokKind.IDENT) {
                     String owner = stage.blockFieldOwner.get(t.text + "." + toks.get(i + 2).text);
                     if (owner != null) {
-                        appendWithSpace(sb, "_gl_u." + safeIdent(owner));
+                        appendWithSpace(sb, uniformExpr(owner));
                         i += 3;
                         continue;
                     }
