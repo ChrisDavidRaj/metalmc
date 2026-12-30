@@ -160,6 +160,8 @@ public final class GlMetalBackend {
     private static final long[] TF_BUF_OFFSETS = new long[MAX_TF_BUFFERS];
     private static final int[] TF_STRIDES = new int[MAX_TF_BUFFERS];
     private static int diagDrawLogs = 0;
+    private static int diagTfDrawLogs = 0;
+    private static int diagModDrawLogs = 0;
     private static int diagDrawFailLogs = 0;
     private static int diagSkipLogs = 0;
     private static volatile boolean diagTexBufLogged = false;
@@ -536,11 +538,18 @@ public final class GlMetalBackend {
     public static void setBoundTexture2D(int unit, int texId) {
         if (unit < 0 || unit >= MAX_TEX_UNITS) return;
         int id = Math.max(0, texId);
+        if (id > 0) {
+            TexMeta meta = TEX_META.get(id);
+            if (meta != null && (meta.slotType == 4 || meta.tboBufferId > 0)) {
+                synchronized (STATE_LOCK) {
+                    BOUND_TEX[unit][4] = id;
+                }
+                return;
+            }
+            TEX_META.computeIfAbsent(id, k -> new TexMeta(0));
+        }
         synchronized (STATE_LOCK) {
             BOUND_TEX[unit][0] = id;
-        }
-        if (id > 0) {
-            TEX_META.computeIfAbsent(id, k -> new TexMeta(0));
         }
     }
 
@@ -549,6 +558,7 @@ public final class GlMetalBackend {
         synchronized (STATE_LOCK) {
             for (int u = 0; u < MAX_TEX_UNITS; u++) {
                 if (BOUND_TEX[u][0] == texId) BOUND_TEX[u][0] = 0;
+                if (BOUND_TEX[u][4] == texId) BOUND_TEX[u][4] = 0;
             }
         }
     }
@@ -1746,6 +1756,14 @@ public final class GlMetalBackend {
                     unit = Math.max(0, Math.min(MAX_TEX_UNITS - 1, unit));
                     int tboTexId = BOUND_TEX[unit][4];
                     TexMeta meta = tboTexId > 0 ? TEX_META.get(tboTexId) : null;
+                    if (meta == null || meta.tboBufferId <= 0) {
+                        int tex2d = BOUND_TEX[unit][0];
+                        if (tex2d == 0 && unit < 3) tex2d = MTextureSelector.getBoundId(unit);
+                        TexMeta alt = tex2d > 0 ? TEX_META.get(tex2d) : null;
+                        if (alt != null && alt.tboBufferId > 0) {
+                            meta = alt;
+                        }
+                    }
                     if (meta != null && meta.tboBufferId > 0) {
                         DRAW_TBO_IDS[slot] = meta.tboBufferId;
                         DRAW_TBO_OFFSETS[slot] = 0L;
@@ -1841,13 +1859,24 @@ public final class GlMetalBackend {
                     TF_BUF_IDS[0], GlCallsiteDispatch.getBoundBuffer(GL_TRANSFORM_FEEDBACK_BUFFER), TF_STRIDES[0],
                     (err != null && !err.isEmpty()) ? err : "<empty>"
                 );
-            } else if (ok && diagDrawLogs < 12) {
-                diagDrawLogs++;
-                MetalMCMod.LOGGER.info(
-                    "[MetalMC-GL] draw OK: prog={} metal={} fbo={} boundRtFbo={} mode={} count={} inst={} idxType={} ibo={} attribs={} tf={} tfFlag={} sep={} discard={} tfBuf0={} tfStride0={}",
-                    progId, metalProgId, fboId, MRenderSystem.getBoundFboId(), glMode, count, instanceCount,
-                    indexType, indexBufId, packedCount, tfActive, tfFlag, tfSeparate, rasterizerDiscard, TF_BUF_IDS[0], TF_STRIDES[0]
-                );
+            } else if (ok) {
+                boolean isTf = (tfFlag != 0);
+                boolean isModProg = (progId < 0x4000_0000);
+                boolean shouldLog = (diagDrawLogs < 8)
+                    || (isTf && diagTfDrawLogs < 8)
+                    || (!isTf && isModProg && diagModDrawLogs < 8);
+                if (shouldLog) {
+                    diagDrawLogs++;
+                    if (isTf) diagTfDrawLogs++;
+                    else if (isModProg) diagModDrawLogs++;
+                    MetalMCMod.LOGGER.info(
+                        "[MetalMC-GL] draw OK: prog={} metal={} fbo={} boundRtFbo={} mode={} count={} inst={} idxType={} ibo={} attribs={} tf={} tfFlag={} sep={} discard={} tfBuf0={} tfStride0={} tex=({},{},{},{}) tbo=({},{},{},{})",
+                        progId, metalProgId, fboId, MRenderSystem.getBoundFboId(), glMode, count, instanceCount,
+                        indexType, indexBufId, packedCount, tfActive, tfFlag, tfSeparate, rasterizerDiscard, TF_BUF_IDS[0], TF_STRIDES[0],
+                        DRAW_TEX_IDS[0], DRAW_TEX_IDS[1], DRAW_TEX_IDS[2], DRAW_TEX_IDS[3],
+                        DRAW_TBO_IDS[0], DRAW_TBO_IDS[1], DRAW_TBO_IDS[2], DRAW_TBO_IDS[3]
+                    );
+                }
             }
             return ok;
         }
@@ -1891,9 +1920,17 @@ public final class GlMetalBackend {
                     unit = Math.max(0, Math.min(MAX_TEX_UNITS - 1, unit));
                     int tboTexId = BOUND_TEX[unit][4];
                     TexMeta meta = tboTexId > 0 ? TEX_META.get(tboTexId) : null;
+                    if (meta == null || meta.tboBufferId <= 0) {
+                        int tex2d = BOUND_TEX[unit][0];
+                        if (tex2d == 0 && unit < 3) tex2d = MTextureSelector.getBoundId(unit);
+                        TexMeta alt = tex2d > 0 ? TEX_META.get(tex2d) : null;
+                        if (alt != null && alt.tboBufferId > 0) {
+                            meta = alt;
+                        }
+                    }
                     if (meta != null && meta.tboBufferId > 0) {
                         DRAW_TBO_IDS[slot] = meta.tboBufferId;
-                        if (uniformBuf != null && layout.tboCompsOffset() + slot * 4 + 4 <= uniformBuf.capacity()) {
+                        if (uniformBuf != null && layout.tboCompsOffset() >= 0 && layout.tboCompsOffset() + slot * 4 + 4 <= uniformBuf.capacity()) {
                             uniformBuf.putInt(layout.tboCompsOffset() + slot * 4, meta.tboComps);
                         }
                     }

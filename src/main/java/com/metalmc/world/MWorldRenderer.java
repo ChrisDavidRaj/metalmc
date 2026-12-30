@@ -76,6 +76,7 @@ public final class MWorldRenderer {
     }
 
     private static volatile MWorldRenderer INSTANCE;
+    private static int ringOverflowLogs = 0;
 
     private final Minecraft minecraft;
     private final EntityRenderDispatcherRef entityDispatcherRef;
@@ -427,7 +428,16 @@ public final class MWorldRenderer {
             int cmdsBytes = count * CMD_STRIDE_BYTES;
             int offsetsOff = ring.allocate(slot, offsetsBytes, 16);
             int cmdsOff = ring.allocate(slot, cmdsBytes, 16);
-            if (offsetsOff < 0 || cmdsOff < 0) continue;
+            if (offsetsOff < 0 || cmdsOff < 0) {
+                if (ringOverflowLogs < 8) {
+                    ringOverflowLogs++;
+                    com.metalmc.MetalMCMod.LOGGER.warn(
+                        "[MetalMC-World] Terrain ring overflow dropping area ({},{},{}) count={} bytes={}+{}",
+                        area.areaX, area.areaY, area.areaZ, count, offsetsBytes, cmdsBytes
+                    );
+                }
+                continue;
+            }
 
             for (int i = 0; i < count; i++) {
                 RenderSection sec = this.sectionOrder.get(i);

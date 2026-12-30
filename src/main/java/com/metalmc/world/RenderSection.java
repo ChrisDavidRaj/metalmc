@@ -28,8 +28,12 @@ public final class RenderSection {
 
     // BFS traversal state (main thread only)
     public int lastFrame = -1;
+    public int listedFrame = -1;
+    public int culledFrame = -1;
     public byte entryDirs = 0;
+    public byte traversedDirs = 0;
     public byte dirs = 0;
+    public boolean inQueue = false;
     public ChunkTask runningTask;
 
     public RenderSection(int gridIndex) {
@@ -53,6 +57,11 @@ public final class RenderSection {
         this.compiled = false;
         this.disposed = false;
         this.lastFrame = -1;
+        this.listedFrame = -1;
+        this.culledFrame = -1;
+        this.entryDirs = 0;
+        this.traversedDirs = 0;
+        this.inQueue = false;
     }
 
     public int chunkX() { return chunkX; }

@@ -51,6 +51,7 @@ public final class SectionGraph {
         this.blockEntitySections.clear();
         this.sectionsToCompile.clear();
         this.renderedSections = 0;
+        this.totalVisibleSections = 0;
 
         BlockPos camBlock = camera.getBlockPosition();
         int camSecX = SectionPos.blockToSectionCoord(camBlock.getX());
@@ -63,42 +64,55 @@ public final class SectionGraph {
 
         RenderSection start = this.grid.getSectionAtSectionPos(camSecX, camSecY, camSecZ);
         if (start == null) {
-            this.totalVisibleSections = 0;
             return;
         }
 
         start.lastFrame = this.frameId;
+        start.culledFrame = -1;
         start.entryDirs = 0x3F;
+        start.traversedDirs = 0;
         start.dirs = 0;
+        start.inQueue = true;
         this.bfsQueue.add(start);
 
         while (this.bfsQueue.hasNext()) {
             RenderSection section = this.bfsQueue.poll();
+            section.inQueue = false;
 
-            if (!section.isCompiled() || section.isDirty()) {
-                this.sectionsToCompile.add(section);
-            }
+            if (section.listedFrame != this.frameId) {
+                section.listedFrame = this.frameId;
+                this.totalVisibleSections++;
 
-            if (!section.isCompletelyEmpty()) {
-                ChunkArea area = section.chunkArea();
-                if (area != null) {
-                    this.visibleAreas.add(area);
-                    area.addSection(section);
-                    this.renderedSections++;
+                if (!section.isCompiled() || section.isDirty()) {
+                    this.sectionsToCompile.add(section);
+                }
+
+                if (!section.isCompletelyEmpty()) {
+                    ChunkArea area = section.chunkArea();
+                    if (area != null) {
+                        this.visibleAreas.add(area);
+                        area.addSection(section);
+                        this.renderedSections++;
+                    }
+                }
+
+                if (section.hasBlockEntities()) {
+                    this.blockEntitySections.add(section);
                 }
             }
 
-            if (section.hasBlockEntities()) {
-                this.blockEntitySections.add(section);
+            int newEntries = (section.entryDirs & ~section.traversedDirs) & 0x3F;
+            if (newEntries == 0) {
+                continue;
             }
+            section.traversedDirs |= (byte) newEntries;
 
             int allowedOutMask = 0x3F;
             if (!spectator && section != start) {
                 long visMask = section.visibilityMask();
-                int entryMask = section.entryDirs & 0x3F;
                 allowedOutMask = 0;
                 for (int e = 0; e < 6; e++) {
-                    if ((entryMask & (1 << e)) != 0) {
+                    if ((newEntries & (1 << e)) != 0) {
                         allowedOutMask |= (int) ((visMask >>> (e * 6)) & 0x3FL);
                     }
                 }
@@ -108,14 +122,17 @@ public final class SectionGraph {
                 if ((allowedOutMask & (1 << d)) == 0) continue;
 
                 RenderSection adj = section.adjDirs[d];
-                if (adj == null) continue;
+                if (adj == null || adj.culledFrame == this.frameId) continue;
 
                 int oppOrd = DIRECTIONS[d].getOpposite().ordinal();
-                if ((section.dirs & (1 << oppOrd)) != 0) continue;
-
                 byte entryBit = (byte) (1 << oppOrd);
+
                 if (adj.lastFrame == this.frameId) {
                     adj.entryDirs |= entryBit;
+                    if ((adj.entryDirs & ~adj.traversedDirs) != 0 && !adj.inQueue) {
+                        adj.inQueue = true;
+                        this.bfsQueue.add(adj);
+                    }
                     continue;
                 }
 
@@ -123,8 +140,7 @@ public final class SectionGraph {
                 if (adjArea != null && frustum != null) {
                     int areaState = adjArea.getOrComputeFrustumState(this.frameId, frustum);
                     if (areaState >= 0) {
-                        adj.lastFrame = this.frameId;
-                        adj.entryDirs = 0;
+                        adj.culledFrame = this.frameId;
                         continue;
                     }
                     if (areaState == -1) {
@@ -132,21 +148,20 @@ public final class SectionGraph {
                         float sy = adj.yOffset();
                         float sz = adj.zOffset();
                         if (!frustum.metalmc$testAabb(sx, sy, sz, sx + 16.0f, sy + 16.0f, sz + 16.0f)) {
-                            adj.lastFrame = this.frameId;
-                            adj.entryDirs = 0;
+                            adj.culledFrame = this.frameId;
                             continue;
                         }
                     }
                 }
 
                 adj.lastFrame = this.frameId;
+                adj.culledFrame = -1;
                 adj.entryDirs = entryBit;
-                adj.dirs = (byte) (section.dirs | (1 << d));
+                adj.traversedDirs = 0;
+                adj.inQueue = true;
                 this.bfsQueue.add(adj);
             }
         }
-
-        this.totalVisibleSections = this.bfsQueue.size();
     }
 
     public AreaSetQueue visibleAreas() {

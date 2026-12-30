@@ -34,7 +34,7 @@ public final class GlCallsiteDispatch extends GlDispatchSupport {
     private static final int GL_NICEST = 0x1102;
 
     private static final AtomicInteger NEXT_BUFFER = new AtomicInteger(1);
-    private static final AtomicInteger NEXT_TEXTURE = new AtomicInteger(1);
+    private static final AtomicInteger NEXT_TEXTURE = new AtomicInteger(0x2000_0000);
     private static final AtomicInteger NEXT_FRAMEBUFFER = new AtomicInteger(1);
     private static final AtomicInteger NEXT_RENDERBUFFER = new AtomicInteger(1);
     private static final AtomicInteger NEXT_VAO = new AtomicInteger(1);

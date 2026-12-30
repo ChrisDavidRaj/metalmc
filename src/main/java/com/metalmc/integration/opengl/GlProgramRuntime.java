@@ -64,6 +64,7 @@ public final class GlProgramRuntime {
     private static volatile int currentProgram = 0;
     private static volatile int lastNonZeroProgram = 0;
     private static final Set<Integer> DIAG_UNKNOWN_PROGI = ConcurrentHashMap.newKeySet();
+    private static final Set<String> DIAG_MISSING_UNIFORMS = ConcurrentHashMap.newKeySet();
 
     private GlProgramRuntime() {
     }
@@ -653,7 +654,17 @@ public final class GlProgramRuntime {
         }
         synchronized (prog) {
             ensureLayoutLocked(prog);
-            return prog.layout == null ? -1 : prog.layout.findUniformLocation(name.toString());
+            int loc = prog.layout == null ? -1 : prog.layout.findUniformLocation(name.toString());
+            if (loc < 0 && prog.layout != null && DIAG_MISSING_UNIFORMS.size() < 16) {
+                String key = prog.id + ":" + name;
+                if (DIAG_MISSING_UNIFORMS.add(key)) {
+                    MetalMCMod.LOGGER.info(
+                        "[MetalMC-GL] Missing uniform '{}' in prog={} ext={} valid={} keys={}",
+                        name, prog.id, prog.id >= 0x4000_0000, prog.layout.isValid(), prog.layout.uniformsByName().keySet()
+                    );
+                }
+            }
+            return loc;
         }
     }
 

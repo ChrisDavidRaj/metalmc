@@ -694,25 +694,59 @@ public final class GlStateManagerMixin {
 
     // --- Buffers / VAOs / FBOs / Queries ---
     @Inject(method = "_glGenBuffers", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$genBuf(CallbackInfoReturnable<Integer> cir) { if (MetalMCMod.isMacOS()) cir.setReturnValue(1); }
+    private static void metalmc$genBuf(CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(com.metalmc.integration.opengl.GlCallsiteDispatch.glGenBuffers());
+    }
     @Inject(method = "_glGenVertexArrays", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$genVao(CallbackInfoReturnable<Integer> cir) { if (MetalMCMod.isMacOS()) cir.setReturnValue(1); }
+    private static void metalmc$genVao(CallbackInfoReturnable<Integer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(com.metalmc.integration.opengl.GlCallsiteDispatch.glGenVertexArrays());
+    }
     @Inject(method = "_glBindBuffer", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$bindBuf(int t, int b, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$bindBuf(int t, int b, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glBindBuffer(t, b);
+        ci.cancel();
+    }
     @Inject(method = "_glBindVertexArray", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$bindVao(int a, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$bindVao(int a, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glBindVertexArray(a);
+        ci.cancel();
+    }
     @Inject(method = "_glBufferData(ILjava/nio/ByteBuffer;I)V", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$bufDataB(int t, ByteBuffer d, int u, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$bufDataB(int t, ByteBuffer d, int u, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glBufferData(t, d, u);
+        ci.cancel();
+    }
     @Inject(method = "_glBufferData(IJI)V", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$bufDataL(int t, long s, int u, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$bufDataL(int t, long s, int u, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glBufferData(t, s, u);
+        ci.cancel();
+    }
     @Inject(method = "_glMapBuffer", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$mapBuf(int t, int a, CallbackInfoReturnable<ByteBuffer> cir) { if (MetalMCMod.isMacOS()) cir.setReturnValue(null); }
+    private static void metalmc$mapBuf(int t, int a, CallbackInfoReturnable<ByteBuffer> cir) {
+        if (MetalMCMod.isMacOS()) cir.setReturnValue(com.metalmc.integration.opengl.GlCallsiteDispatch.glMapBuffer(t, a));
+    }
     @Inject(method = "_glUnmapBuffer", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$unmapBuf(int t, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$unmapBuf(int t, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glUnmapBuffer(t);
+        ci.cancel();
+    }
     @Inject(method = "_glDeleteBuffers", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$delBuf(int b, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$delBuf(int b, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glDeleteBuffers(b);
+        ci.cancel();
+    }
     @Inject(method = "_glDeleteVertexArrays", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$delVao(int a, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$delVao(int a, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glDeleteVertexArrays(a);
+        ci.cancel();
+    }
 
     @Inject(method = "_glBindFramebuffer", at = @At("HEAD"), cancellable = true)
     private static void metalmc$bindFbo(int t, int fb, CallbackInfo ci) {
@@ -766,15 +800,35 @@ public final class GlStateManagerMixin {
     private static void metalmc$fboTex2D(int t, int a, int tt, int tex, int lvl, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
 
     @Inject(method = "_vertexAttribPointer", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$vap(int i, int s, int t, boolean n, int st, long p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$vap(int i, int s, int t, boolean n, int st, long p, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glVertexAttribPointer(i, s, t, n, st, p);
+        ci.cancel();
+    }
     @Inject(method = "_vertexAttribIPointer", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$vaip(int i, int s, int t, int st, long p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$vaip(int i, int s, int t, int st, long p, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glVertexAttribIPointer(i, s, t, st, p);
+        ci.cancel();
+    }
     @Inject(method = "_enableVertexAttribArray", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$evaa(int i, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$evaa(int i, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glEnableVertexAttribArray(i);
+        ci.cancel();
+    }
     @Inject(method = "_disableVertexAttribArray", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$dvaa(int i, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$dvaa(int i, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glDisableVertexAttribArray(i);
+        ci.cancel();
+    }
     @Inject(method = "_drawElements", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$drawElem(int m, int c, int t, long i, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
+    private static void metalmc$drawElem(int m, int c, int t, long i, CallbackInfo ci) {
+        if (!MetalMCMod.isMacOS()) return;
+        com.metalmc.integration.opengl.GlCallsiteDispatch.glDrawElements(m, c, t, i);
+        ci.cancel();
+    }
     @Inject(method = "_glDrawPixels", at = @At("HEAD"), cancellable = true)
     private static void metalmc$drawPix(int w, int h, int f, int t, long p, CallbackInfo ci) { if (MetalMCMod.isMacOS()) ci.cancel(); }
     @Inject(method = "_readPixels(IIIIIILjava/nio/ByteBuffer;)V", at = @At("HEAD"), cancellable = true)
