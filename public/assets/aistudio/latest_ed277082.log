@@ -1,0 +1,506 @@
+[18:18:13] [main/INFO]: ModLauncher running: args [--username, chris8427, --version, Forge 1.20.1 Metal, --gameDir, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal, --assetsDir, /Users/Chris David/Library/Application Support/minecraft/assets, --assetIndex, 5, --uuid, a24b387d-5d47-11eb-9b92-d45d64bce613, --accessToken, ❄❄❄❄❄❄❄❄, --clientId, null, --xuid, null, --userType, mojang, --versionType, modified, --width, 925, --height, 530, --launchTarget, forgeclient, --fml.forgeVersion, 47.4.28, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, -Dorg.lwjgl.vulkan.libname="/Users/Chris, David/Library/Application, Support/minecraft/versions/vulkan-BOD/moltenvk/libMoltenVK.dylib"]
+[18:18:13] [main/INFO]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.15 by Microsoft; OS Mac OS X arch x86_64 version 12.7.6
+[18:18:14] [main/INFO]: Loading ImmediateWindowProvider fmlearlywindow
+[18:18:14] [main/INFO]: Trying GL version 4.6
+[18:18:14] [main/INFO]: Trying GL version 4.5
+[18:18:14] [main/INFO]: Trying GL version 4.4
+[18:18:14] [main/INFO]: Trying GL version 4.3
+[18:18:14] [main/INFO]: Trying GL version 4.2
+[18:18:14] [main/INFO]: Trying GL version 4.1
+[18:18:14] [main/INFO]: Requested GL version 4.1 got version 4.1
+[18:18:14] [pool-2-thread-1/INFO]: GL info: Intel(R) Iris(TM) Plus Graphics 640 GL version 4.1 INTEL-18.8.16, Intel Inc.
+[18:18:14] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar%2394!/ Service=ModLauncher Env=CLIENT
+[18:18:15] [main/INFO]: Found mod file ce191889.jar of type MOD with provider com.metalmc.glredirect.EmbeddedModLocator@340b7ef6
+[18:18:15] [main/INFO]: Found mod file bookofdragons-1.4.2-1.20.1.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[18:18:15] [main/INFO]: Found mod file corpse-forge-1.20.1-1.0.23.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[18:18:15] [main/INFO]: Found mod file faunaengine-1.3-1.20.1-forge.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[18:18:15] [main/INFO]: Found mod file ferritecore-6.0.1-forge.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[18:18:15] [main/INFO]: Found mod file jei-1.20.1-forge-15.75.0.244.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[18:18:15] [main/INFO]: Found mod file mezz_config-1.20.1-forge-0.7.1.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[18:18:15] [main/INFO]: Found mod file tl_skin_cape_forge_1.20_1.20.1-1.32.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[18:18:15] [main/INFO]: Found mod file travelersbackpack-forge-1.20.1-9.1.61.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[18:18:15] [main/INFO]: Found mod file xaerominimap-forge-1.20.1-26.6.0.jar of type MOD with provider {mods folder locator at /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal/mods}
+[18:18:15] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/fmlcore/1.20.1-47.4.28/fmlcore-1.20.1-47.4.28.jar is missing mods.toml file
+[18:18:15] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/javafmllanguage/1.20.1-47.4.28/javafmllanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[18:18:15] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/lowcodelanguage/1.20.1-47.4.28/lowcodelanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[18:18:15] [main/WARN]: Mod file /Users/Chris David/Library/Application Support/minecraft/libraries/net/minecraftforge/mclanguage/1.20.1-47.4.28/mclanguage-1.20.1-47.4.28.jar is missing mods.toml file
+[18:18:15] [main/INFO]: Found mod file fmlcore-1.20.1-47.4.28.jar of type LIBRARY with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@878537d
+[18:18:15] [main/INFO]: Found mod file javafmllanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@878537d
+[18:18:15] [main/INFO]: Found mod file lowcodelanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@878537d
+[18:18:15] [main/INFO]: Found mod file mclanguage-1.20.1-47.4.28.jar of type LANGPROVIDER with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@878537d
+[18:18:15] [main/INFO]: Found mod file client-1.20.1-20230612.114412-srg.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@878537d
+[18:18:15] [main/INFO]: Found mod file forge-1.20.1-47.4.28-universal.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.MinecraftLocator@878537d
+[18:18:15] [main/INFO]: Found 1 dependencies adding them to mods collection
+[18:18:15] [main/INFO]: Found mod file xaerolib-forge-1.20.1-1.7.3.jar of type MOD with provider net.minecraftforge.fml.loading.moddiscovery.JarInJarDependencyLocator@3c904f1e
+[18:18:16] [main/INFO]: METALMC_GL_REDIRECT_SCAN classes=7744 candidates=31 typeCandidates=0 mixinExcluded=0 excluded=7 ({builtin=7}) incomplete=0 mappings=214 elapsedMs=104
+[18:18:18] [main/INFO]: Compatibility level set to JAVA_17
+[18:18:18] [main/INFO]: Successfully loaded Mixin Connector [org.tlauncher.MixinConnector]
+[18:18:18] [main/INFO]: Launching target 'forgeclient' with arguments [--version, Forge 1.20.1 Metal, --gameDir, /Users/Chris David/Library/Application Support/minecraft/versions/Forge 1.20.1 Metal, --assetsDir, /Users/Chris David/Library/Application Support/minecraft/assets, --uuid, a24b387d-5d47-11eb-9b92-d45d64bce613, --username, chris8427, --assetIndex, 5, --accessToken, ❄❄❄❄❄❄❄❄, --clientId, null, --xuid, null, --userType, mojang, --versionType, modified, --width, 925, --height, 530, -Dorg.lwjgl.vulkan.libname="/Users/Chris, David/Library/Application, Support/minecraft/versions/vulkan-BOD/moltenvk/libMoltenVK.dylib"]
+[18:18:19] [main/WARN]: Error loading class: dev/ryanhcode/sable/sublevel/entity_collision/SubLevelEntityCollision (java.lang.ClassNotFoundException: dev.ryanhcode.sable.sublevel.entity_collision.SubLevelEntityCollision)
+[18:18:26] [Datafixer Bootstrap/INFO]: 188 Datafixer optimizations took 303 milliseconds
+[18:18:29] [Render thread/WARN]: Assets URL 'union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar%23173!/assets/.mcassetsroot' uses unexpected schema
+[18:18:29] [Render thread/WARN]: Assets URL 'union:/Users/Chris%20David/Library/Application%20Support/minecraft/libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar%23173!/data/.mcassetsroot' uses unexpected schema
+[18:18:29] [Render thread/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[18:18:30] [Render thread/ERROR]: Failed to verify authentication
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:56) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:147) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.<init>(YggdrasilUserApiService.java:63) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService.createUserApiService(YggdrasilAuthenticationService.java:124) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at net.minecraft.client.Minecraft.m_193585_(Minecraft.java:649) ~[client-1.20.1-20230612.114412-srg.jar%23173!/:?]
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:413) ~[client-1.20.1-20230612.114412-srg.jar%23173!/:?]
+	at net.minecraft.client.main.Main.main(Main.java:182) ~[Forge%201.20.1%20Metal.jar:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?]
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?]
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?]
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?]
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:111) ~[fmlloader-1.20.1-47.4.28.jar:?]
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:99) ~[fmlloader-1.20.1-47.4.28.jar:?]
+	at net.minecraftforge.fml.loading.targets.CommonClientLaunchHandler.lambda$makeService$0(CommonClientLaunchHandler.java:25) ~[fmlloader-1.20.1-47.4.28.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.9.jar:?]
+	at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?]
+Caused by: com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 401
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:85) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:48) ~[authlib-4.0.43.1.jar%23106!/:?]
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:122) ~[authlib-4.0.43.1.jar%23106!/:?]
+	... 20 more
+[18:18:30] [Render thread/INFO]: Setting user: chris8427
+[18:18:30] [Render thread/INFO]: Backend library: Apple Metal (MetalMC 1.0.0)
+[18:18:31] [Render thread/INFO]: [MetalMC] Hardware profile: INTEL_IGPU (gpu='Intel(R) Iris(TM) Plus Graphics 640', renderScale=1.0, fsr=true, pacing=true, renaming=true, chunkBudget=6)
+[18:18:31] [Render thread/INFO]: [MetalMC] Apple Metal context initialized (fb=1850x1060, drawable=1850x1060, renderScale=1.0).
+[18:18:32] [modloading-worker-0/INFO]: Forge mod loading, version 47.4.28, for MC 1.20.1 with MCP 20230612.114412
+[18:18:32] [modloading-worker-0/INFO]: MinecraftForge v47.4.28 Initialized
+[18:18:32] [modloading-worker-0/INFO]: Registering common data for channel xaerolib:main!
+[18:18:32] [modloading-worker-0/INFO]: Registering client data for channel xaerolib:main!
+[18:18:32] [modloading-worker-0/INFO]: No Optifine!
+[18:18:32] [modloading-worker-0/INFO]: Xaero's Minimap: No Vivecraft!
+[18:18:32] [modloading-worker-0/INFO]: Loading primary common config for channel xaerolib:main!
+[18:18:32] [modloading-worker-0/INFO]: Loading server config profiles for channel xaerolib:main!
+[18:18:32] [modloading-worker-0/INFO]: Loading primary client config for channel xaerolib:main!
+[18:18:32] [modloading-worker-0/INFO]: Loading client config profiles for channel xaerolib:main!
+[18:18:32] [modloading-worker-0/INFO]: Registering common data for channel xaerominimap:main!
+[18:18:32] [modloading-worker-0/INFO]: [MetalMC] macOS detected — Apple Metal backend armed for Vanilla 1.20.1.
+[18:18:32] [modloading-worker-0/INFO]: Registering client data for channel xaerominimap:main!
+[18:18:32] [modloading-worker-0/INFO]: Loading primary common config for channel xaerominimap:main!
+[18:18:32] [modloading-worker-0/INFO]: Loading server config profiles for channel xaerominimap:main!
+[18:18:32] [modloading-worker-0/INFO]: Loading primary client config for channel xaerominimap:main!
+[18:18:32] [modloading-worker-0/INFO]: Loading client config profiles for channel xaerominimap:main!
+[18:18:33] [modloading-worker-0/INFO]: Sending ConfigManager...
+[18:18:33] [modloading-worker-0/INFO]: Sending ConfigManager took 2.060 milliseconds
+[18:18:35] [Render thread/INFO]: [MetalMC-GL] First compileShader(id=1073741824, type=0x8b31, len=277, diags=0)
+[18:18:35] [Render thread/INFO]: Reloading ResourceManager: vanilla, mod_resources, bookofdragons_genetics_core
+[18:18:35] [Render thread/ERROR]: Invalid path in pack: bookofdragons:font/CREDITS.txt, ignoring
+[18:18:35] [Worker-Main-2/INFO]: Found unifont_all_no_pua-15.0.06.hex, loading
+[18:18:39] [Worker-Main-1/INFO]: Loading XaeroLib common 1/2!
+[18:18:39] [Forge Version Check/INFO]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[18:18:39] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:water for Water (Fluid Amount Required: 1000) with the ID 0
+[18:18:39] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:lava for Lava (Fluid Amount Required: 1000) with the ID 1
+[18:18:39] [Render thread/INFO]: Registered the FluidEffect with Unique ID of travelersbackpack:potion for Uncraftable Potion (Fluid Amount Required: 250) with the ID 2
+[18:18:39] [Render thread/INFO]: Registered the FluidEffect with Unique ID of minecraft:milk for Milk (Fluid Amount Required: 1000) with the ID 3
+[18:18:39] [Worker-Main-1/INFO]: Loading Xaero's Minimap - Stage 1/2
+[18:18:39] [Worker-Main-2/INFO]: Loading XaeroLib client 1/2!
+[18:18:39] [Forge Version Check/INFO]: [forge] Found status: OUTDATED Current: 47.4.28 Target: 47.4.32
+[18:18:39] [Forge Version Check/INFO]: [corpse] Starting version check at https://update.maxhenkel.de/forge/corpse
+[18:18:40] [Forge Version Check/INFO]: [corpse] Found status: AHEAD Current: 1.20.1-1.0.23 Target: null
+[18:18:41] [Worker-Main-2/WARN]: io exception while checking patreon: Read timed out
+[18:18:41] [Render thread/INFO]: Loading Xaero's Minimap - Stage 2/2
+[18:18:43] [Render thread/WARN]: io exception while checking versions: Read timed out
+[18:18:43] [Render thread/INFO]: Registered player tracker system: minimap_synced
+[18:18:43] [Render thread/WARN]: Mod 'xaerominimap' took 1.316 s to run a deferred task.
+[18:18:43] [Render thread/INFO]: Loading XaeroLib common 2/2!
+[18:18:43] [Render thread/INFO]: Loading XaeroLib client 2/2!
+[18:18:45] [Render thread/WARN]: Missing sound for event: minecraft:item.goat_horn.play
+[18:18:45] [Render thread/WARN]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[18:18:45] [Render thread/INFO]: OpenAL initialized on device CoreAudio Default
+[18:18:45] [Render thread/INFO]: Sound engine started
+[18:18:46] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[18:18:46] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[18:18:46] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[18:18:46] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[18:18:46] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[18:18:46] [Render thread/INFO]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[18:18:46] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[18:18:46] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[18:18:46] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[18:18:46] [Render thread/INFO]: [MetalMC-GL] Missing uniform 'ModelViewMat' in prog=1073742036 ext=true valid=true keys=[Sampler1, Sampler2, Sampler3, Sampler0, ProjMat, IViewRotMat, FogShape, HeaderBase, Light0_Direction, Light1_Direction, ColorModulator, FogStart, FogEnd, FogColor]
+[18:18:46] [Render thread/WARN]: Shader faunaengine:fauna_instanced could not find uniform named ModelViewMat in the specified shader program.
+[18:18:46] [Render thread/INFO]: [MetalMC-GL] Missing uniform 'ModelViewMat' in prog=1073742037 ext=true valid=true keys=[Sampler1, Sampler2, Sampler3, Sampler0, ProjMat, IViewRotMat, FogShape, HeaderBase, Light0_Direction, Light1_Direction, ColorModulator, FogStart, FogEnd, FogColor]
+[18:18:46] [Render thread/WARN]: Shader faunaengine:fauna_instanced_cutout could not find uniform named ModelViewMat in the specified shader program.
+[18:18:46] [Render thread/INFO]: [MetalMC-GL] Missing uniform 'ModelViewMat' in prog=1073742042 ext=true valid=true keys=[Sampler1, Sampler2, Sampler3, Sampler0, CornerTable, CubeTable, FaceTable, ProfileTable, ProjMat, IViewRotMat, FogShape, HeaderBase, Range, CubeBase, RangeVertices, Light0_Direction, Light1_Direction, ColorModulator, FogStart, FogEnd, FogColor]
+[18:18:46] [Render thread/WARN]: Shader faunaengine:fauna_cubes could not find uniform named ModelViewMat in the specified shader program.
+[18:18:46] [Render thread/INFO]: [MetalMC-GL] Missing uniform 'ModelViewMat' in prog=1073742043 ext=true valid=true keys=[Sampler1, Sampler2, Sampler3, Sampler0, CornerTable, CubeTable, FaceTable, ProfileTable, ProjMat, IViewRotMat, FogShape, HeaderBase, Range, CubeBase, RangeVertices, Light0_Direction, Light1_Direction, ColorModulator, FogStart, FogEnd, FogColor]
+[18:18:46] [Render thread/WARN]: Shader faunaengine:fauna_cubes_cutout could not find uniform named ModelViewMat in the specified shader program.
+[18:18:46] [Render thread/INFO]: [MetalMC-GL] First createShader(type=0x8b31) -> id=1 (metalReady=true)
+[18:18:47] [Render thread/INFO]: [MetalMC-GL] Linked prog=1 metal=1 hasFrag=false compute=false attrs=7 uniforms=7 tex=1 tbo=0 tf=9(100B)
+[18:18:47] [Render thread/INFO]: [MetalMC-GL] Linked prog=2 metal=2 hasFrag=false compute=false attrs=0 uniforms=14 tex=1 tbo=4 tf=9(100B)
+[18:18:47] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 0 -> 2 (caller=net.magister.liberanimalium.render.gpu.ModelFeedback.compile:85)
+[18:18:47] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 2 -> 0 (caller=net.magister.liberanimalium.render.gpu.ModelFeedback.compile:91)
+[18:18:47] [Render thread/INFO]: [MetalMC-GL] Linked prog=3 metal=3 hasFrag=false compute=false attrs=0 uniforms=4 tex=0 tbo=1 tf=4(28B)
+[18:18:47] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[18:18:47] [Render thread/INFO]: Created: 256x256x0 minecraft:textures/atlas/paintings.png-atlas
+[18:18:47] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[18:18:47] [Render thread/INFO]: Successfully reloaded the XaeroLib shaders!
+[18:18:47] [Render thread/INFO]: Created: 256x256x0 jei:textures/atlas/gui.png-atlas
+[18:18:48] [Realms Notification Availability checker #1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: null
+[18:19:20] [Render thread/INFO]: Injecting existing registry data into this CLIENT instance
+[18:19:23] [Render thread/INFO]: Loaded 7 recipes
+[18:19:23] [Render thread/INFO]: Loaded 1471 advancements
+[18:19:24] [Server thread/INFO]: Starting integrated minecraft server version 1.20.1
+[18:19:24] [Server thread/INFO]: Generating keypair
+[18:19:30] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:36] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:37] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:37] [Render thread/INFO]: Preparing spawn area: 0%
+[18:19:38] [Render thread/INFO]: Preparing spawn area: 18%
+[18:19:38] [Render thread/INFO]: Preparing spawn area: 48%
+[18:19:39] [Render thread/INFO]: Preparing spawn area: 94%
+[18:19:40] [Server thread/INFO]: Successfully initialized permission handler forge:default_handler
+[18:19:40] [Render thread/INFO]: Time elapsed: 9932 ms
+[18:19:40] [Server thread/INFO]: Changing view distance to 8, from 10
+[18:19:40] [Server thread/INFO]: Changing simulation distance to 8, from 0
+[18:19:40] [Render thread/WARN]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[18:19:41] [Netty Local Client IO #0/INFO]: Connected to a modded server.
+[18:19:41] [Server thread/INFO]: chris8427[local:E:fb270337] logged in with entity id 294 at (-13.567014700222126, 120.0, 90.3252092315806)
+[18:19:41] [Render thread/INFO]: Minimap required item set to nothing.
+[18:19:41] [Render thread/INFO]: New Xaero hud session initialized!
+[18:19:42] [Server thread/INFO]: chris8427 joined the game
+[18:19:42] [Render thread/INFO]: Starting JEI...
+[18:19:42] [Render thread/INFO]: Configuring JEI...
+[18:19:42] [Render thread/INFO]: Configuring JEI took 1.884 milliseconds
+[18:19:42] [Render thread/INFO]: Registering item subtypes...
+[18:19:42] [Render thread/INFO]: Registering item subtypes took 5.143 milliseconds
+[18:19:42] [Render thread/INFO]: Registering fluid subtypes...
+[18:19:42] [Render thread/INFO]: Registering fluid subtypes took 292.2 microseconds
+[18:19:42] [Render thread/INFO]: Registering ingredients...
+[18:19:42] [Render thread/INFO]: Registering ingredients: jei:minecraft took 149.1 milliseconds
+[18:19:42] [Render thread/INFO]: Registering ingredients took 151.2 milliseconds
+[18:19:42] [Render thread/INFO]: Registering extra ingredients...
+[18:19:42] [Render thread/INFO]: Registering extra ingredients took 311.0 microseconds
+[18:19:42] [Render thread/INFO]: Registering search ingredient aliases...
+[18:19:42] [Render thread/INFO]: Registering search ingredient aliases took 368.5 microseconds
+[18:19:42] [Render thread/INFO]: Registering Mod Info...
+[18:19:42] [Render thread/INFO]: Registering Mod Info took 579.1 microseconds
+[18:19:42] [Render thread/INFO]: Registering categories...
+[18:19:42] [Render thread/INFO]: Registering categories: jei:minecraft took 42.72 milliseconds
+[18:19:42] [Render thread/INFO]: Registering categories: jei:internal took 16.44 milliseconds
+[18:19:42] [Render thread/INFO]: Registering categories took 60.88 milliseconds
+[18:19:42] [Render thread/INFO]: Registering vanilla category extensions...
+[18:19:42] [Render thread/INFO]: Registering vanilla category extensions took 7.510 milliseconds
+[18:19:42] [Render thread/INFO]: Registering recipe catalysts...
+[18:19:42] [Render thread/INFO]: Registering recipe catalysts took 2.711 milliseconds
+[18:19:42] [Render thread/INFO]: Building recipe registry...
+[18:19:42] [Render thread/INFO]: Building recipe registry took 20.58 milliseconds
+[18:19:42] [Render thread/INFO]: Registering advanced plugins...
+[18:19:42] [Render thread/INFO]: Added typed recipe manager plugin: class mezz.jei.library.plugins.vanilla.crafting.FireworkStarRecipeManagerPlugin
+[18:19:42] [Render thread/INFO]: Added typed recipe manager plugin: class mezz.jei.library.plugins.vanilla.crafting.FireworkRocketRecipeManagerPlugin
+[18:19:42] [Render thread/INFO]: Registering advanced plugins took 4.999 milliseconds
+[18:19:42] [Render thread/INFO]: Registering recipes...
+[18:19:44] [Render thread/INFO]: Registering recipes: jei:minecraft took 1.412 seconds
+[18:19:44] [Render thread/INFO]: Registering recipes: jei:internal took 70.76 milliseconds
+[18:19:44] [Render thread/INFO]: Registering recipes took 1.485 seconds
+[18:19:44] [Render thread/INFO]: Registering recipes transfer handlers...
+[18:19:44] [Render thread/INFO]: Registering recipes transfer handlers took 11.32 milliseconds
+[18:19:44] [Render thread/INFO]: Building runtime...
+[18:19:44] [Render thread/INFO]: Registering gui handlers...
+[18:19:44] [Render thread/INFO]: Registering gui handlers took 14.00 milliseconds
+[18:19:44] [Render thread/INFO]: Registering advanced search...
+[18:19:44] [Render thread/INFO]: Registering advanced search took 291.0 microseconds
+[18:19:44] [Render thread/INFO]: Registering Runtime...
+[18:19:44] [Render thread/INFO]: Starting JEI GUI
+[18:19:44] [Render thread/INFO]: Building ingredient list...
+[18:19:44] [Render thread/INFO]: Building ingredient list took 49.59 milliseconds
+[18:19:44] [Render thread/INFO]: Building ingredient filter...
+[18:19:45] [Render thread/INFO]: Adding 1687 ingredients
+[18:19:45] [Render thread/INFO]: Added 1687 ingredients
+[18:19:45] [Render thread/INFO]: Building ingredient filter took 878.3 milliseconds
+[18:19:45] [Render thread/INFO]: Registering Runtime: jei:forge_gui took 1.104 seconds
+[18:19:45] [Render thread/INFO]: Registering Runtime took 1.108 seconds
+[18:19:45] [Render thread/INFO]: Building runtime took 1.139 seconds
+[18:19:45] [Render thread/INFO]: Sending Runtime...
+[18:19:45] [Render thread/INFO]: Sending Runtime took 318.1 microseconds
+[18:19:45] [Render thread/INFO]: Starting JEI took 2.992 seconds
+[18:19:45] [Render thread/INFO]: Minimap updated server level id: -71963988 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[18:19:46] [Render thread/INFO]: [MetalMC-WorldDiag] start frame=2938 fbo=0 graphics=fast vp=(0,0,1152,720) scissor=false clearColor=(0.0,0.0,0.0,1.0)
+[18:19:46] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GSM] frame=2938 gui=false fbo=0 mask=0x3 rgba=(0.70020926,0.81119424,1.0,0.0) depth=1.0 caller=com.mojang.blaze3d.platform.GlStateManager.handler$zbn000$metalmc$clear:1096 <- com.mojang.blaze3d.platform.GlStateManager._clear:-1 <- com.mojang.blaze3d.systems.RenderSystem.clear:615
+[18:19:46] [Render thread/INFO]: [MetalMC-WorldDiag] end frame=2938 imm=2 vbo=2 terrainAreas=64 terrainSecs=0 colorClears=1 fboBlits=0 fbo=0 vp=(0,0,1152,720) scissor=false(0,192,1152,384) depth=(test=true,write=true,func=3) cull=true mask=0xf fog=(s=3.4028235E38,e=128.0,sh=1,rgba=(0.70020926,0.81119424,1.0,1.0)) tex=(46,0,0) proj[0,5,10,14]=(NaN,NaN,-1.0001953,-0.10000977) mv[12,13,14,15]=(0.0,0.0,0.0,1.0)
+[18:19:46] [Render thread/INFO]: [MetalMC-WorldDiag] blitToScreen frame=2938 gui=true fbo=4 size=1152x720 disableBlend=false caller=com.mojang.blaze3d.pipeline.RenderTarget.handler$zcc000$metalmc$blitToScreen:649 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83971_:-1 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83957_:238
+[18:19:46] [Render thread/INFO]: Reloading radar icon resources...
+[18:19:46] [Render thread/INFO]: Reloaded radar icon resources!
+[18:19:47] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GSM] frame=2939 gui=true fbo=0 mask=0x3 rgba=(1.0,1.0,1.0,0.0) depth=1.0 caller=com.mojang.blaze3d.platform.GlStateManager.handler$zbn000$metalmc$clear:1096 <- com.mojang.blaze3d.platform.GlStateManager._clear:-1 <- com.mojang.blaze3d.systems.RenderSystem.clear:615
+[18:19:47] [Render thread/INFO]: [MetalMC-WorldDiag] start frame=2939 fbo=0 graphics=fast vp=(0,0,1152,720) scissor=false clearColor=(1.0,1.0,1.0,0.0)
+[18:19:47] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GSM] frame=2939 gui=false fbo=0 mask=0x3 rgba=(0.70020926,0.81119424,1.0,0.0) depth=1.0 caller=com.mojang.blaze3d.platform.GlStateManager.handler$zbn000$metalmc$clear:1096 <- com.mojang.blaze3d.platform.GlStateManager._clear:-1 <- com.mojang.blaze3d.systems.RenderSystem.clear:615
+[18:19:48] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536870913, fmt=0x8814, buf=1, bufBytes=32000, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:85 <- java.util.Map.computeIfAbsent:1054)
+[18:19:48] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536870914, fmt=0x8d82, buf=2, bufBytes=31808, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:86 <- java.util.Map.computeIfAbsent:1054)
+[18:19:48] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536870915, fmt=0x8814, buf=3, bufBytes=81792, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:87 <- java.util.Map.computeIfAbsent:1054)
+[18:19:48] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536870916, fmt=0x8814, buf=4, bufBytes=960, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:88 <- java.util.Map.computeIfAbsent:1054)
+[18:19:48] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536870917, fmt=0x8814, buf=5, bufBytes=1280, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:85 <- java.util.Map.computeIfAbsent:1054)
+[18:19:48] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536870918, fmt=0x8d82, buf=6, bufBytes=1344, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:86 <- java.util.Map.computeIfAbsent:1054)
+[18:19:48] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536870919, fmt=0x8814, buf=7, bufBytes=3456, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:87 <- java.util.Map.computeIfAbsent:1054)
+[18:19:48] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536870920, fmt=0x8814, buf=8, bufBytes=32, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:88 <- java.util.Map.computeIfAbsent:1054)
+[18:19:48] [Render thread/INFO]: [MetalMC-GL] texImage2D(tex=55, tgt=0xde1, lvl=0, 8x256, intFmt=0x8814, fmt=0x1908, type=0x1406, ptr=false, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.ensure:143 <- net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:84 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189)
+[18:19:48] [Render thread/INFO]: [MetalMC-GL] texSubImage2D(tex=55, tgt=0xde1, lvl=0, rect=0,0+8x160, fmt=0x1908, type=0x1406, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:93 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189 <- net.magister.liberanimalium.render.gpu.ModelBatches.flush:164)
+[18:19:48] [Render thread/INFO]: [MetalMC-GL] Linked prog=1073742042 metal=4 hasFrag=true compute=false attrs=1 uniforms=21 tex=4 tbo=4 tf=0(0B)
+[18:19:49] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=1073742042 metal=4 fbo=0 boundRtFbo=0 mode=4 first=0 count=432 inst=1 idxType=0 ibo=0(0) attribs=1 tf=false tfFlag=0 sep=0 discard=false tfBuf0=0 tfStride0=0 tex=(2,3,55,536870912) tbo=(5,6,7,8)
+[18:19:49] [Render thread/INFO]: [MetalMC-GL] prog=4 diag: vp=(0,0,1152x720) sc=(0,0,192,1152x384) cull=OFF ccw=true depth=true/true/3 blend=true[4:5->1:5] mask=0xf | attribs=[0:b0(0B)/4x1406/f0/s0/o0/d0] | tbo=[0:CornerTable(u=4)->b5(1280B,c=4,k=0), 1:CubeTable(u=5)->b6(1344B,c=4,k=0), 2:FaceTable(u=6)->b7(3456B,c=4,k=0), 3:ProfileTable(u=7)->b8(32B,c=4,k=0)] | uniforms=[ProjMat(mat4)=[0.894,0.000,0.000,0.000], IViewRotMat(mat3)=[0.886,0.000,0.463,0.000], FogShape(int)=1, HeaderBase(int)=158, Range(int)=0, CubeBase(int)=0, RangeVertices(int)=432, Light0_Direction(vec3)=(-0.119,0.914,-0.389), Light1_Direction(vec3)=(0.119,0.665,0.737), ColorModulator(vec4)=(1.000,1.000,1.000,1.000), FogStart(float)=115.200, FogEnd(float)=128.000, ...]
+[18:19:49] [Render thread/INFO]: [MetalMC-GL] prog=4 MSL preview:
+#include <metal_stdlib>
+using namespace metal;
+
+struct GlTfMeta {
+    uint outOffsetFloats[4];
+    uint maxVerts[4];
+    uint strideFloats[4];
+    uint baseVertex;
+    uint bufCount;
+    uint _pad0;
+    uint useOrigVid;
+};
+
+static inline float gl_mod(float x, float y) { return x - y * floor(x / y); }
+static inline float2 gl_mod(float2 x, float2 y) { return x - y * floor(x / y); }
+static inline float2 gl_mod(float2 x, float y) { return x - y * floor(x / y); }
+static inline float3 gl_mod(float3 x, float3 y) { return x - y * floor(x / y); }
+static inline float3 gl_mod(float3 x, float y) { return x - y * floor(x / y); }
+static inline float4 gl_mod(float4 x, float4 y) { return x - y * floor(x / y); }
+static inline float4 gl_mod(float4 x, float y) { return x - y * floor(x / y); }
+static inline float2x2 gl_mat2_diag(float d) { return float2x2(float2(d,0), float2(0,d)); }
+static inline float3x3 gl_mat3_diag(float d) { return float3x3(float3(d,0,0), float3(0,d,0), float3(0,0,d)); }
+static inline float4x4 gl_mat4_diag(float d) { return float4x4(float4(d,0,0,0), float4(0,d,0,0), float4(0,0,d,0), float4(0,0,0,d)); }
+static inline float3x3 gl_mat3_from_mat4(float4x4 m) { return float3x3(m[0].xyz, m[1].xyz, m[2].xyz); }
+static inline float4x4 gl_mat4_from_mat3(float3x3 m) { return float4x4(float4(m[0],0), float4(m[1],0), float4(m[2],0), float4(0,0,0,1)); }
+static inline float2x2 gl_mat2_c(float d) { return gl_mat2_diag(d); }
+static inline float2x2 gl_mat2_c(float2x2 m) { return m; }
+static inline float2x2 gl_mat2_c(float3x3 m) { return float2x2(m[0].xy, m[1].xy); }
+static inline float2x2 gl_mat2_c(float4x4 m) { return float2x2(m[0].xy, m[1].xy); }
+static inline float3x3 gl_mat3_c(float d) { return gl_mat3_diag(d); }
+static inline float3x3 gl_mat3_c(float3x3 m) { return m; }
+static inline float3x3 gl_mat3_c(float4x4 m) { return gl_mat3_from_mat4(m); }
+static inline float4x4 gl_mat4_c(float d) { return gl_mat4_diag(d); }
+static inline float4x4 gl_mat4_c(float4x4 m) { return m; }
+static inline float4x4 gl_mat4_c(float3x3 m) { return gl_mat4_from_mat3(m); }
+static inline int gl_floatBitsToInt(float v) { return as_type<int>(v); }
+static inline int2 gl_floatBitsToInt(float2 v) { return as_type<int2>(v); }
+static inline int3 gl_floatBitsToInt(float3 v) { return as_type<int3>(v); }
+static inline int4 gl_floatBitsToInt(float4 v) { return as_type<int4>(v); }
+static inline uint gl_floatBitsToUint(float v) { return as_type<uint>(v); }
+static inline uint2 gl_floatBitsToUint(float2 v) { return as_type<uint2>(v); }
+static inline uint3 gl_floatBitsToUint(float3 v) { return as_type<uint3>(v); }
+static inline uint4 gl_floatBitsToUint(float4 v) { return as_type<uint4>(v); }
+static inline float gl_intBitsToFloat(int v) { return as_type<float>(v); }
+static inline float2 gl_intBitsToFloat(int2 v) { return as_type<float2>(v); }
+static inline float3 gl_intBitsToFloat(int3 v) { return as_type<float3>(v); }
+static inline float4 gl_intBitsToFloat(int4 v) { return as_type<float4>(v); }
+static inline float gl_uintBitsToFloat(uint v) { return as_type<float>(v); }
+static inline float2 gl_uintBitsToFloat(uint2 v) { return as_type<float2>(v); }
+static inline float3 gl_uintBitsToFloat(uint3 v) { return as_type<float3>(v); }
+static inline float4 gl_uintBitsToFloat(uint4 v) { return as_type<float4>(v); }
+static inline float2x2 gl_inverse(float2x2 m) { float d = m[0][0]*m[1][1] - m[1][0]*m[0][1]; float inv = (d != 0.0f) ? (1.0f/d) : 0.0f; return float2x2(float2(m[1][1]*inv, -m[0][1]*inv...(truncated)
+[18:19:49] [Render thread/INFO]: [MetalMC-GL] texSubImage2D(tex=55, tgt=0xde1, lvl=0, rect=0,0+8x161, fmt=0x1908, type=0x1406, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:93 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189 <- net.magister.liberanimalium.render.gpu.ModelBatches.flush:164)
+[18:19:49] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=1073742042 metal=4 fbo=0 boundRtFbo=0 mode=4 first=0 count=9144 inst=1 idxType=0 ibo=0(0) attribs=1 tf=false tfFlag=0 sep=0 discard=false tfBuf0=0 tfStride0=0 tex=(2,3,55,536870912) tbo=(1,2,3,4)
+[18:19:49] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=1073742042 metal=4 fbo=0 boundRtFbo=0 mode=4 first=0 count=2160 inst=1 idxType=0 ibo=0(0) attribs=1 tf=false tfFlag=0 sep=0 discard=false tfBuf0=0 tfStride0=0 tex=(2,3,55,536870912) tbo=(1,2,3,4)
+[18:19:49] [Render thread/INFO]: [MetalMC] Modded core shader 'faunaengine:fauna_membrane' mapped to ENTITY_LIT (uv0=true, uv2=true, color=true, normal=true)
+[18:19:49] [Render thread/INFO]: [MetalMC-WorldDiag] end frame=2939 imm=2 vbo=2 terrainAreas=64 terrainSecs=11 colorClears=1 fboBlits=0 fbo=0 vp=(0,0,1152,720) scissor=false(0,192,1152,384) depth=(test=true,write=true,func=3) cull=true mask=0xf fog=(s=3.4028235E38,e=128.0,sh=1,rgba=(0.70020926,0.81119424,1.0,1.0)) tex=(46,0,0) proj[0,5,10,14]=(0.8937722,1.4300356,-1.0001953,-0.10000977) mv[12,13,14,15]=(0.0,0.0,0.0,1.0)
+[18:19:49] [Render thread/INFO]: [MetalMC-WorldDiag] blitToScreen frame=2939 gui=true fbo=4 size=1152x720 disableBlend=false caller=com.mojang.blaze3d.pipeline.RenderTarget.handler$zcc000$metalmc$blitToScreen:649 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83971_:-1 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83957_:238
+[18:19:49] [Render thread/INFO]: Loaded 95 advancements
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GSM] frame=2940 gui=true fbo=0 mask=0x3 rgba=(0.0,0.0,0.0,0.0) depth=1.0 caller=com.mojang.blaze3d.platform.GlStateManager.handler$zbn000$metalmc$clear:1096 <- com.mojang.blaze3d.platform.GlStateManager._clear:-1 <- com.mojang.blaze3d.systems.RenderSystem.clear:615
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] start frame=2940 fbo=0 graphics=fast vp=(0,0,1152,720) scissor=false clearColor=(0.0,0.0,0.0,0.0)
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GSM] frame=2940 gui=false fbo=0 mask=0x3 rgba=(0.70020926,0.81119424,1.0,0.0) depth=1.0 caller=com.mojang.blaze3d.platform.GlStateManager.handler$zbn000$metalmc$clear:1096 <- com.mojang.blaze3d.platform.GlStateManager._clear:-1 <- com.mojang.blaze3d.systems.RenderSystem.clear:615
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] texSubImage2D(tex=55, tgt=0xde1, lvl=0, rect=0,0+8x160, fmt=0x1908, type=0x1406, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:93 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189 <- net.magister.liberanimalium.render.gpu.ModelBatches.flush:164)
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=1073742042 metal=4 fbo=0 boundRtFbo=0 mode=4 first=0 count=432 inst=1 idxType=0 ibo=0(0) attribs=1 tf=false tfFlag=0 sep=0 discard=false tfBuf0=0 tfStride0=0 tex=(2,3,55,536870912) tbo=(5,6,7,8)
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] texSubImage2D(tex=55, tgt=0xde1, lvl=0, rect=0,0+8x161, fmt=0x1908, type=0x1406, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:93 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189 <- net.magister.liberanimalium.render.gpu.ModelBatches.flush:164)
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=1073742042 metal=4 fbo=0 boundRtFbo=0 mode=4 first=0 count=9144 inst=1 idxType=0 ibo=0(0) attribs=1 tf=false tfFlag=0 sep=0 discard=false tfBuf0=0 tfStride0=0 tex=(2,3,55,536870912) tbo=(1,2,3,4)
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=1073742042 metal=4 fbo=0 boundRtFbo=0 mode=4 first=0 count=2160 inst=1 idxType=0 ibo=0(0) attribs=1 tf=false tfFlag=0 sep=0 discard=false tfBuf0=0 tfStride0=0 tex=(2,3,55,536870912) tbo=(1,2,3,4)
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] end frame=2940 imm=4 vbo=2 terrainAreas=64 terrainSecs=16 colorClears=1 fboBlits=0 fbo=0 vp=(0,0,1152,720) scissor=false(0,192,1152,384) depth=(test=true,write=true,func=3) cull=true mask=0xf fog=(s=3.4028235E38,e=128.0,sh=1,rgba=(0.70020926,0.81119424,1.0,1.0)) tex=(46,0,0) proj[0,5,10,14]=(0.89259416,1.4281507,-1.0001953,-0.10000977) mv[12,13,14,15]=(0.0,0.0,0.0,1.0)
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] blitToScreen frame=2940 gui=true fbo=4 size=1152x720 disableBlend=false caller=com.mojang.blaze3d.pipeline.RenderTarget.handler$zcc000$metalmc$blitToScreen:649 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83971_:-1 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83957_:238
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GL->RT] frame=2940 gui=true fbo=1 mask=0x3 rgba=(0.0,0.0,0.0,0.0) depth=1.0 caller=xaero.common.minimap.render.MinimapFBORenderer.renderChunksToFBO:139 <- xaero.common.minimap.render.MinimapFBORenderer.renderChunks:104 <- xaero.common.minimap.render.MinimapRenderer.renderMinimap:159
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GL->RT] frame=2940 gui=true fbo=1 mask=0x3 rgba=(0.0,0.0,0.0,0.0) depth=1.0 caller=xaero.common.minimap.render.MinimapFBORenderer.renderChunksToFBO:288 <- xaero.common.minimap.render.MinimapFBORenderer.renderChunks:104 <- xaero.common.minimap.render.MinimapRenderer.renderMinimap:159
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GSM] frame=2941 gui=true fbo=0 mask=0x3 rgba=(0.0,0.0,0.0,0.0) depth=1.0 caller=com.mojang.blaze3d.platform.GlStateManager.handler$zbn000$metalmc$clear:1096 <- com.mojang.blaze3d.platform.GlStateManager._clear:-1 <- com.mojang.blaze3d.systems.RenderSystem.clear:615
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GSM] frame=2941 gui=false fbo=0 mask=0x3 rgba=(0.70020926,0.81119424,1.0,0.0) depth=1.0 caller=com.mojang.blaze3d.platform.GlStateManager.handler$zbn000$metalmc$clear:1096 <- com.mojang.blaze3d.platform.GlStateManager._clear:-1 <- com.mojang.blaze3d.systems.RenderSystem.clear:615
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] texSubImage2D(tex=55, tgt=0xde1, lvl=0, rect=0,0+8x160, fmt=0x1908, type=0x1406, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:93 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189 <- net.magister.liberanimalium.render.gpu.ModelBatches.flush:164)
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] texSubImage2D(tex=55, tgt=0xde1, lvl=0, rect=0,0+8x161, fmt=0x1908, type=0x1406, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:93 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189 <- net.magister.liberanimalium.render.gpu.ModelBatches.flush:164)
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] blitToScreen frame=2941 gui=true fbo=4 size=1152x720 disableBlend=false caller=com.mojang.blaze3d.pipeline.RenderTarget.handler$zcc000$metalmc$blitToScreen:649 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83971_:-1 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83957_:238
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GL->RT] frame=2941 gui=true fbo=1 mask=0x3 rgba=(0.0,0.0,0.0,0.0) depth=1.0 caller=xaero.common.minimap.render.MinimapFBORenderer.renderChunksToFBO:139 <- xaero.common.minimap.render.MinimapFBORenderer.renderChunks:104 <- xaero.common.minimap.render.MinimapRenderer.renderMinimap:159
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GL->RT] frame=2941 gui=true fbo=1 mask=0x3 rgba=(0.0,0.0,0.0,0.0) depth=1.0 caller=xaero.common.minimap.render.MinimapFBORenderer.renderChunksToFBO:288 <- xaero.common.minimap.render.MinimapFBORenderer.renderChunks:104 <- xaero.common.minimap.render.MinimapRenderer.renderMinimap:159
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] clear[GSM] frame=2942 gui=true fbo=0 mask=0x3 rgba=(0.0,0.0,0.0,0.0) depth=1.0 caller=com.mojang.blaze3d.platform.GlStateManager.handler$zbn000$metalmc$clear:1096 <- com.mojang.blaze3d.platform.GlStateManager._clear:-1 <- com.mojang.blaze3d.systems.RenderSystem.clear:615
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] texSubImage2D(tex=55, tgt=0xde1, lvl=0, rect=0,0+8x160, fmt=0x1908, type=0x1406, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:93 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189 <- net.magister.liberanimalium.render.gpu.ModelBatches.flush:164)
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] texSubImage2D(tex=55, tgt=0xde1, lvl=0, rect=0,0+8x161, fmt=0x1908, type=0x1406, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:93 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189 <- net.magister.liberanimalium.render.gpu.ModelBatches.flush:164)
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] blitToScreen frame=2942 gui=true fbo=4 size=1152x720 disableBlend=false caller=com.mojang.blaze3d.pipeline.RenderTarget.handler$zcc000$metalmc$blitToScreen:649 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83971_:-1 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83957_:238
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] texSubImage2D(tex=55, tgt=0xde1, lvl=0, rect=0,0+8x160, fmt=0x1908, type=0x1406, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:93 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189 <- net.magister.liberanimalium.render.gpu.ModelBatches.flush:164)
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] texSubImage2D(tex=55, tgt=0xde1, lvl=0, rect=0,0+8x161, fmt=0x1908, type=0x1406, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:93 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189 <- net.magister.liberanimalium.render.gpu.ModelBatches.flush:164)
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] blitToScreen frame=2943 gui=true fbo=4 size=1152x720 disableBlend=false caller=com.mojang.blaze3d.pipeline.RenderTarget.handler$zcc000$metalmc$blitToScreen:649 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83971_:-1 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83957_:238
+[18:19:50] [Render thread/INFO]: [MetalMC-GL] texSubImage2D(tex=55, tgt=0xde1, lvl=0, rect=0,0+8x160, fmt=0x1908, type=0x1406, caller=net.magister.liberanimalium.render.gpu.BonePaletteTexture.uploadRows:93 <- net.magister.liberanimalium.render.gpu.ModelBatches.flushOne:189 <- net.magister.liberanimalium.render.gpu.ModelBatches.flush:164)
+[18:19:50] [Render thread/INFO]: [MetalMC-WorldDiag] blitToScreen frame=2944 gui=true fbo=4 size=1152x720 disableBlend=false caller=com.mojang.blaze3d.pipeline.RenderTarget.handler$zcc000$metalmc$blitToScreen:649 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83971_:-1 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83957_:238
+[18:19:51] [Render thread/INFO]: [MetalMC-WorldDiag] blitToScreen frame=2945 gui=true fbo=4 size=1152x720 disableBlend=false caller=com.mojang.blaze3d.pipeline.RenderTarget.handler$zcc000$metalmc$blitToScreen:649 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83971_:-1 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83957_:238
+[18:19:51] [Render thread/INFO]: [MetalMC-WorldDiag] blitToScreen frame=2946 gui=true fbo=4 size=1152x720 disableBlend=false caller=com.mojang.blaze3d.pipeline.RenderTarget.handler$zcc000$metalmc$blitToScreen:649 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83971_:-1 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83957_:238
+[18:19:51] [Render thread/INFO]: [MetalMC-WorldDiag] blitToScreen frame=2947 gui=true fbo=4 size=1152x720 disableBlend=false caller=com.mojang.blaze3d.pipeline.RenderTarget.handler$zcc000$metalmc$blitToScreen:649 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83971_:-1 <- com.mojang.blaze3d.pipeline.RenderTarget.m_83957_:238
+[18:19:54] [Render thread/INFO]: textures 'cape_test_272' was added, skin: false,cape: true, max waiting: 19 ,during : 65202 
+[18:19:54] [Render thread/INFO]: calculated cape performance:TEXTURE_272, middle time: 5.666666666666667
+[18:19:54] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2042ms or 40 ticks behind
+[18:19:55] [Render thread/INFO]: can use texture size:TEXTURE_272, middle time: 3.7
+[18:20:18] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 9038ms or 180 ticks behind
+[18:20:37] [Server thread/INFO]: Saving and pausing game...
+[18:20:38] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[18:20:48] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[18:20:48] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[18:20:48] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 11932ms or 238 ticks behind
+[18:21:06] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2970ms or 59 ticks behind
+[18:21:14] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536871127, fmt=0x8814, buf=51, bufBytes=20096, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:85 <- java.util.Map.computeIfAbsent:1054)
+[18:21:14] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536871128, fmt=0x8d82, buf=52, bufBytes=19488, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:86 <- java.util.Map.computeIfAbsent:1054)
+[18:21:14] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536871129, fmt=0x8814, buf=53, bufBytes=50112, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:87 <- java.util.Map.computeIfAbsent:1054)
+[18:21:14] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536871130, fmt=0x8814, buf=54, bufBytes=384, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:88 <- java.util.Map.computeIfAbsent:1054)
+[18:21:16] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536871135, fmt=0x8814, buf=55, bufBytes=30752, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:85 <- java.util.Map.computeIfAbsent:1054)
+[18:21:16] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536871136, fmt=0x8d82, buf=56, bufBytes=29456, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:86 <- java.util.Map.computeIfAbsent:1054)
+[18:21:16] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536871137, fmt=0x8814, buf=57, bufBytes=75744, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:87 <- java.util.Map.computeIfAbsent:1054)
+[18:21:16] [Render thread/INFO]: [MetalMC-GL] texBuffer(tex=536871138, fmt=0x8814, buf=58, bufBytes=704, comps=4, kind=0, caller=net.magister.liberanimalium.render.gpu.ModelTables.upload:107 <- net.magister.liberanimalium.render.gpu.ModelTables.<init>:88 <- java.util.Map.computeIfAbsent:1054)
+[18:21:17] [Render thread/INFO]: [MetalMC-GL] getCapabilities() queried (capsEnabled=66, extensions=53)
+[18:21:17] [Render thread/INFO]: [MetalMC-GL] Initialized GLCapabilities with 65 supported boolean flags (GL 4.1 Metal)
+[18:21:17] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 0 -> 2 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.useProgram:215)
+[18:21:17] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:293 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:17] [Render thread/INFO]: [MetalMC-GL] beginTransformFeedback(mode=0x0, tfBuf0=0, genericTfBuf=0, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:294 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=2 metal=2 fbo=0 boundRtFbo=0 mode=0 first=0 count=6096 inst=1 idxType=0 ibo=0(0) attribs=0 tf=true tfFlag=2 sep=0 discard=true tfBuf0=0 tfStride0=100 tex=(55,0,0,0) tbo=(1,2,3,4)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] prog=2 diag: vp=(0,0,1152x720) sc=(0,0,192,1152x384) cull=BACK ccw=true depth=false/true/3 blend=false[4:5->1:0] mask=0xf | attribs=[] | tbo=[0:CornerTable(u=4)->b1(32000B,c=4,k=0), 1:CubeTable(u=5)->b2(31808B,c=4,k=0), 2:FaceTable(u=6)->b3(81792B,c=4,k=0), 3:ProfileTable(u=7)->b4(960B,c=4,k=0)] | uniforms=[RootPose(mat4)=[0.985,-0.054,0.163,0.000], RootNormal(mat3)=[0.895,0.420,0.151,0.000], VertexColor(vec4)=(1.000,1.000,1.000,0.025), LightUV(ivec2)=240, OverlayUV(ivec2)=0, EntityInfo(ivec3)=0, ProfileRow(int)=158, Range(int)=0, CubeBase(int)=0]
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=2 metal=2 fbo=0 boundRtFbo=0 mode=0 first=0 count=1440 inst=1 idxType=0 ibo=0(0) attribs=0 tf=true tfFlag=2 sep=0 discard=true tfBuf0=0 tfStride0=100 tex=(55,0,0,0) tbo=(1,2,3,4)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:306 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 2 -> 0 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.releaseProgram:220)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 0 -> 2 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.useProgram:215)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:293 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] beginTransformFeedback(mode=0x0, tfBuf0=0, genericTfBuf=0, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:294 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=2 metal=2 fbo=0 boundRtFbo=0 mode=0 first=0 count=288 inst=1 idxType=0 ibo=0(0) attribs=0 tf=true tfFlag=2 sep=0 discard=true tfBuf0=0 tfStride0=100 tex=(55,0,0,0) tbo=(5,6,7,8)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:306 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 2 -> 0 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.releaseProgram:220)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 0 -> 2 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.useProgram:215)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:293 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] beginTransformFeedback(mode=0x0, tfBuf0=0, genericTfBuf=0, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:294 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=2 metal=2 fbo=0 boundRtFbo=0 mode=0 first=0 count=6096 inst=1 idxType=0 ibo=0(0) attribs=0 tf=true tfFlag=2 sep=0 discard=true tfBuf0=0 tfStride0=100 tex=(55,0,0,0) tbo=(1,2,3,4)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=2 metal=2 fbo=0 boundRtFbo=0 mode=0 first=0 count=1440 inst=1 idxType=0 ibo=0(0) attribs=0 tf=true tfFlag=2 sep=0 discard=true tfBuf0=0 tfStride0=100 tex=(55,0,0,0) tbo=(1,2,3,4)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:306 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 2 -> 0 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.releaseProgram:220)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 0 -> 2 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.useProgram:215)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:293 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] beginTransformFeedback(mode=0x0, tfBuf0=0, genericTfBuf=0, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:294 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=2 metal=2 fbo=0 boundRtFbo=0 mode=0 first=0 count=288 inst=1 idxType=0 ibo=0(0) attribs=0 tf=true tfFlag=2 sep=0 discard=true tfBuf0=0 tfStride0=100 tex=(55,0,0,0) tbo=(5,6,7,8)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:306 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 2 -> 0 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.releaseProgram:220)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 0 -> 2 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.useProgram:215)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:293 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:306 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 2 -> 0 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.releaseProgram:220)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 0 -> 2 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.useProgram:215)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:293 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] TF bind(idx=0, buf=0, off=0, size=-1, caller=net.magister.liberanimalium.render.gpu.ModelFeedback.skin:306 <- net.magister.liberanimalium.render.gpu.ModelFeedback.drawNow:190 <- net.magister.liberanimalium.render.gpu.ModelFeedback.flushDeferred:177)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 2 -> 0 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.releaseProgram:220)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 0 -> 2 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.useProgram:215)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 2 -> 0 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.releaseProgram:220)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 0 -> 2 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.useProgram:215)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 2 -> 0 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.releaseProgram:220)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 0 -> 2 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.useProgram:215)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] useProgram[GL]: 2 -> 0 (caller=net.magister.liberanimalium.render.gpu.SkinnedFeedback.releaseProgram:220)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=3 metal=3 fbo=0 boundRtFbo=0 mode=0 first=0 count=4 inst=1 idxType=0 ibo=0(0) attribs=0 tf=true tfFlag=2 sep=0 discard=true tfBuf0=0 tfStride0=28 tex=(0,0,0,0) tbo=(59,0,0,0)
+[18:21:19] [Render thread/INFO]: [MetalMC-GL] prog=3 diag: vp=(0,0,1152x720) sc=(0,0,192,1152x384) cull=BACK ccw=true depth=true/false/3 blend=true[4:1->4:1] mask=0xf | attribs=[] | tbo=[0:Records(u=3)->b59(96B,c=4,k=0)] | uniforms=[Offset(vec3)=(0.000,0.000,0.000), Billboard(mat3)=[0.834,0.415,-0.364,0.000], PartialTick(float)=0.520]
+[18:21:27] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 5709ms or 114 ticks behind
+[18:21:39] [Server thread/WARN]: Night Fury (vehicle of chris8427) moved wrongly! 0.5916261227284281
+[18:21:46] [Render thread/INFO]: Loaded 97 advancements
+[18:21:46] [Render thread/INFO]: Loaded 100 advancements
+[18:21:58] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 16138ms or 322 ticks behind
+[18:22:03] [Server thread/INFO]: [chris8427: Summoned new Deadly Nadder]
+[18:22:03] [Render thread/INFO]: [System] [CHAT] Summoned new Deadly Nadder
+[18:22:10] [Render thread/INFO]: Loaded 100 advancements
+[18:22:20] [Render thread/INFO]: [MetalMC-GL] Linked prog=1073742043 metal=5 hasFrag=true compute=false attrs=1 uniforms=21 tex=4 tbo=4 tf=0(0B)
+[18:22:20] [Render thread/INFO]: [MetalMC-GL] draw OK: prog=1073742043 metal=5 fbo=0 boundRtFbo=0 mode=4 first=0 count=8676 inst=1 idxType=0 ibo=0(0) attribs=1 tf=false tfFlag=0 sep=0 discard=false tfBuf0=0 tfStride0=0 tex=(2,3,55,536871134) tbo=(55,56,57,58)
+[18:22:20] [Render thread/INFO]: [MetalMC-GL] prog=5 diag: vp=(0,0,1152x720) sc=(0,0,192,1152x384) cull=OFF ccw=true depth=true/true/3 blend=false[4:5->1:0] mask=0xf | attribs=[0:b0(0B)/4x1406/f0/s0/o0/d0] | tbo=[0:CornerTable(u=4)->b55(30752B,c=4,k=0), 1:CubeTable(u=5)->b56(29456B,c=4,k=0), 2:FaceTable(u=6)->b57(75744B,c=4,k=0), 3:ProfileTable(u=7)->b58(704B,c=4,k=0)] | uniforms=[ProjMat(mat4)=[0.738,-0.004,0.000,0.000], IViewRotMat(mat3)=[-0.181,0.000,0.983,0.000], FogShape(int)=1, HeaderBase(int)=153, Range(int)=0, CubeBase(int)=0, RangeVertices(int)=8676, Light0_Direction(vec3)=(-0.586,0.810,-0.024), Light1_Direction(vec3)=(0.586,0.806,0.089), ColorModulator(vec4)=(1.000,1.000,1.000,1.000), FogStart(float)=115.200, FogEnd(float)=128.000, ...]
+[18:22:20] [Render thread/INFO]: [MetalMC-GL] prog=5 MSL preview:
+#include <metal_stdlib>
+using namespace metal;
+
+struct GlTfMeta {
+    uint outOffsetFloats[4];
+    uint maxVerts[4];
+    uint strideFloats[4];
+    uint baseVertex;
+    uint bufCount;
+    uint _pad0;
+    uint useOrigVid;
+};
+
+static inline float gl_mod(float x, float y) { return x - y * floor(x / y); }
+static inline float2 gl_mod(float2 x, float2 y) { return x - y * floor(x / y); }
+static inline float2 gl_mod(float2 x, float y) { return x - y * floor(x / y); }
+static inline float3 gl_mod(float3 x, float3 y) { return x - y * floor(x / y); }
+static inline float3 gl_mod(float3 x, float y) { return x - y * floor(x / y); }
+static inline float4 gl_mod(float4 x, float4 y) { return x - y * floor(x / y); }
+static inline float4 gl_mod(float4 x, float y) { return x - y * floor(x / y); }
+static inline float2x2 gl_mat2_diag(float d) { return float2x2(float2(d,0), float2(0,d)); }
+static inline float3x3 gl_mat3_diag(float d) { return float3x3(float3(d,0,0), float3(0,d,0), float3(0,0,d)); }
+static inline float4x4 gl_mat4_diag(float d) { return float4x4(float4(d,0,0,0), float4(0,d,0,0), float4(0,0,d,0), float4(0,0,0,d)); }
+static inline float3x3 gl_mat3_from_mat4(float4x4 m) { return float3x3(m[0].xyz, m[1].xyz, m[2].xyz); }
+static inline float4x4 gl_mat4_from_mat3(float3x3 m) { return float4x4(float4(m[0],0), float4(m[1],0), float4(m[2],0), float4(0,0,0,1)); }
+static inline float2x2 gl_mat2_c(float d) { return gl_mat2_diag(d); }
+static inline float2x2 gl_mat2_c(float2x2 m) { return m; }
+static inline float2x2 gl_mat2_c(float3x3 m) { return float2x2(m[0].xy, m[1].xy); }
+static inline float2x2 gl_mat2_c(float4x4 m) { return float2x2(m[0].xy, m[1].xy); }
+static inline float3x3 gl_mat3_c(float d) { return gl_mat3_diag(d); }
+static inline float3x3 gl_mat3_c(float3x3 m) { return m; }
+static inline float3x3 gl_mat3_c(float4x4 m) { return gl_mat3_from_mat4(m); }
+static inline float4x4 gl_mat4_c(float d) { return gl_mat4_diag(d); }
+static inline float4x4 gl_mat4_c(float4x4 m) { return m; }
+static inline float4x4 gl_mat4_c(float3x3 m) { return gl_mat4_from_mat3(m); }
+static inline int gl_floatBitsToInt(float v) { return as_type<int>(v); }
+static inline int2 gl_floatBitsToInt(float2 v) { return as_type<int2>(v); }
+static inline int3 gl_floatBitsToInt(float3 v) { return as_type<int3>(v); }
+static inline int4 gl_floatBitsToInt(float4 v) { return as_type<int4>(v); }
+static inline uint gl_floatBitsToUint(float v) { return as_type<uint>(v); }
+static inline uint2 gl_floatBitsToUint(float2 v) { return as_type<uint2>(v); }
+static inline uint3 gl_floatBitsToUint(float3 v) { return as_type<uint3>(v); }
+static inline uint4 gl_floatBitsToUint(float4 v) { return as_type<uint4>(v); }
+static inline float gl_intBitsToFloat(int v) { return as_type<float>(v); }
+static inline float2 gl_intBitsToFloat(int2 v) { return as_type<float2>(v); }
+static inline float3 gl_intBitsToFloat(int3 v) { return as_type<float3>(v); }
+static inline float4 gl_intBitsToFloat(int4 v) { return as_type<float4>(v); }
+static inline float gl_uintBitsToFloat(uint v) { return as_type<float>(v); }
+static inline float2 gl_uintBitsToFloat(uint2 v) { return as_type<float2>(v); }
+static inline float3 gl_uintBitsToFloat(uint3 v) { return as_type<float3>(v); }
+static inline float4 gl_uintBitsToFloat(uint4 v) { return as_type<float4>(v); }
+static inline float2x2 gl_inverse(float2x2 m) { float d = m[0][0]*m[1][1] - m[1][0]*m[0][1]; float inv = (d != 0.0f) ? (1.0f/d) : 0.0f; return float2x2(float2(m[1][1]*inv, -m[0][1]*inv...(truncated)
+[18:22:29] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 16802ms or 336 ticks behind
+[18:22:37] [Server thread/INFO]: Saving and pausing game...
+[18:22:37] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[18:22:37] [Render thread/INFO]: Xaero hud session finalized.
+[18:22:37] [Render thread/INFO]: Stopping JEI
+[18:22:37] [Render thread/INFO]: Sending Runtime Unavailable...
+[18:22:37] [Render thread/INFO]: Stopping JEI GUI
+[18:22:37] [Render thread/INFO]: Sending Runtime Unavailable took 4.165 milliseconds
+[18:22:38] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[18:22:38] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[18:22:38] [Server thread/INFO]: chris8427 lost connection: Disconnected
+[18:22:38] [Server thread/INFO]: chris8427 left the game
+[18:22:38] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[18:22:38] [Server thread/INFO]: Stopping server
+[18:22:38] [Server thread/INFO]: Saving players
+[18:22:38] [Server thread/INFO]: Saving worlds
+[18:22:41] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[18:22:42] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[18:22:42] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[18:22:42] [Server thread/INFO]: ThreadedAnvilChunkStorage (test): All chunks are saved
+[18:22:42] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[18:22:42] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[18:22:42] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[18:22:45] [Render thread/INFO]: Stopping!

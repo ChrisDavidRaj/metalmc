@@ -2465,9 +2465,14 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_flushUploads(
     if (!ptr) return;
     @autoreleasepool {
         auto *ctx = reinterpret_cast<MetalContext *>(ptr);
-        if (ctx->commandBuffer != nil && ctx->activeEncoder == nil) {
-            flushPendingBlits(ctx);
-            endActiveBlitEncoder(ctx);
+        if (ctx->commandBuffer != nil) {
+            if (!ctx->deferredBlits.empty() && ctx->activeEncoder != nil) {
+                endActiveEncoder(ctx);
+            }
+            if (ctx->activeEncoder == nil) {
+                flushPendingBlits(ctx);
+                endActiveBlitEncoder(ctx);
+            }
         }
     }
 }

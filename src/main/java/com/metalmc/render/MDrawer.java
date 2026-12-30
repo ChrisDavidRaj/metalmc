@@ -33,6 +33,8 @@ public final class MDrawer {
     private static int quadIndex32Capacity = 0;
     private static ByteBuffer fanIndexU16 = null;
     private static int fanIndexCapacity = 0;
+    private static ByteBuffer fanIndexU32 = null;
+    private static int fanIndex32Capacity = 0;
     private static int sharedQuadIboU16 = 0;
     private static int sharedQuadIboU16Capacity = 0;
     private static int sharedQuadIboU32 = 0;
@@ -150,6 +152,26 @@ public final class MDrawer {
         return fanIndexU16;
     }
 
+    public static ByteBuffer ensureFanIndicesU32(int vertexCount) {
+        int triCount = Math.max(0, vertexCount - 2);
+        int idxCount = triCount * 3;
+        if (fanIndexU32 == null || fanIndex32Capacity < idxCount) {
+            int cap = Math.max(256, idxCount);
+            ByteBuffer buf = ByteBuffer.allocateDirect(cap * 4).order(ByteOrder.nativeOrder());
+            for (int t = 0; t < cap / 3; t++) {
+                buf.putInt(0);
+                buf.putInt(t + 1);
+                buf.putInt(t + 2);
+            }
+            buf.flip();
+            fanIndexU32 = buf;
+            fanIndex32Capacity = cap;
+        }
+        fanIndexU32.clear();
+        fanIndexU32.limit(idxCount * 4);
+        return fanIndexU32;
+    }
+
     public static int getOrCreateSharedQuadIbo(long ctx, int indexCount) {
         if (ctx == 0L) return 0;
         if (indexCount > 98304) {
@@ -256,11 +278,14 @@ public final class MDrawer {
                 MRenderSystem.syncDrawState(null, null, shader, pipeline, false, MRenderSystem.getScaledWidth(), MRenderSystem.getScaledHeight());
                 drawOverflow(ctx, vBuf, vBytes, rendered, ds, indexCount, shaderKind, formatId);
             }
-        } else if (ds.sequentialIndex() && ds.mode() == VertexFormat.Mode.TRIANGLE_FAN) {
-            int fanIdxCount = Math.max(0, (ds.vertexCount() - 2) * 3);
+        } else if (ds.mode() == VertexFormat.Mode.TRIANGLE_FAN
+                && (ds.sequentialIndex() || rendered.indexBuffer() == null || rendered.indexBuffer().remaining() == 0)) {
+            int vCount = ds.vertexCount();
+            int fanIdxCount = Math.max(0, (vCount - 2) * 3);
             if (fanIdxCount > 0) {
-                ByteBuffer idx = ensureFanIndicesU16(ds.vertexCount());
-                int iBytes = fanIdxCount * 2;
+                boolean useU32 = vCount > 65535;
+                ByteBuffer idx = useU32 ? ensureFanIndicesU32(vCount) : ensureFanIndicesU16(vCount);
+                int iBytes = fanIdxCount * (useU32 ? 4 : 2);
                 int iOffset = RING.allocate(slot, iBytes, 4);
                 if (iOffset < 0) {
                     MCommandEncoder.flush(ctx);
@@ -269,9 +294,12 @@ public final class MDrawer {
                     return;
                 }
                 MemoryUtil.memCopy(MemoryUtil.memAddress(idx), dstAddr + iOffset, iBytes);
-                MCommandEncoder.recordDrawRing(ctx, slot, vOffset, iOffset, 0, fanIdxCount, MIndexType.UINT16, MPrimitiveMode.TRIANGLES, shaderKind, formatId);
+                MCommandEncoder.recordDrawRing(
+                    ctx, slot, vOffset, iOffset, 0, fanIdxCount,
+                    useU32 ? MIndexType.UINT32 : MIndexType.UINT16, MPrimitiveMode.TRIANGLES, shaderKind, formatId
+                );
             }
-        } else if (!ds.sequentialIndex()) {
+        } else if (!ds.sequentialIndex() && rendered.indexBuffer() != null && rendered.indexBuffer().remaining() > 0) {
             ByteBuffer iBuf = rendered.indexBuffer().slice();
             int iBytes = iBuf.remaining();
             int iOffset = RING.allocate(slot, iBytes, 4);
@@ -284,7 +312,8 @@ public final class MDrawer {
             MemoryUtil.memCopy(MemoryUtil.memAddress(iBuf), dstAddr + iOffset, iBytes);
             MCommandEncoder.recordDrawRing(ctx, slot, vOffset, iOffset, 0, indexCount, MIndexType.fromMcIndexType(ds.indexType()), primMode, shaderKind, formatId);
         } else {
-            MCommandEncoder.recordDrawRing(ctx, slot, vOffset, -1, 0, indexCount, MIndexType.NONE, primMode, shaderKind, formatId);
+            int drawVerts = ds.vertexCount() > 0 ? ds.vertexCount() : indexCount;
+            MCommandEncoder.recordDrawRing(ctx, slot, vOffset, -1, 0, drawVerts, MIndexType.NONE, primMode, shaderKind, formatId);
         }
     }
 
@@ -304,20 +333,25 @@ public final class MDrawer {
         if (ds.sequentialIndex() && (ds.mode() == VertexFormat.Mode.QUADS || ds.mode() == VertexFormat.Mode.LINES)) {
             ibo = getOrCreateSharedQuadIbo(ctx, indexCount);
             idxType = (indexCount > 98304) ? MIndexType.UINT32 : MIndexType.UINT16;
-        } else if (ds.sequentialIndex() && ds.mode() == VertexFormat.Mode.TRIANGLE_FAN) {
-            drawCount = Math.max(0, (ds.vertexCount() - 2) * 3);
+        } else if (ds.mode() == VertexFormat.Mode.TRIANGLE_FAN
+                && (ds.sequentialIndex() || rendered.indexBuffer() == null || rendered.indexBuffer().remaining() == 0)) {
+            int vCount = ds.vertexCount();
+            drawCount = Math.max(0, (vCount - 2) * 3);
             if (drawCount > 0) {
+                boolean useU32 = vCount > 65535;
                 tmpIbo = new MBuffer(0, 0);
-                tmpIbo.upload(ctx, ensureFanIndicesU16(ds.vertexCount()));
+                tmpIbo.upload(ctx, useU32 ? ensureFanIndicesU32(vCount) : ensureFanIndicesU16(vCount));
                 ibo = tmpIbo.handle();
-                idxType = MIndexType.UINT16;
+                idxType = useU32 ? MIndexType.UINT32 : MIndexType.UINT16;
                 mode = MPrimitiveMode.TRIANGLES;
             }
-        } else if (!ds.sequentialIndex()) {
+        } else if (!ds.sequentialIndex() && rendered.indexBuffer() != null && rendered.indexBuffer().remaining() > 0) {
             tmpIbo = new MBuffer(0, 0);
             tmpIbo.upload(ctx, rendered.indexBuffer().slice());
             ibo = tmpIbo.handle();
             idxType = MIndexType.fromMcIndexType(ds.indexType());
+        } else {
+            drawCount = ds.vertexCount() > 0 ? ds.vertexCount() : indexCount;
         }
 
         if (tmpVbo.handle() > 0 && drawCount > 0) {

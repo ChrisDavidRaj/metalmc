@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import org.joml.Matrix4f;
 
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 
 /**
  * Clean Metal VBO wrapper backing non-terrain Blaze3D VertexBuffer instances (sky, stars, clouds, world border, entities).
@@ -19,6 +20,7 @@ public final class MVBO {
     private VertexFormat.Mode mode;
     private VertexFormat.IndexType indexType;
     private int indexCount = 0;
+    private int vertexCount = 0;
     private boolean sequentialQuadOrLine = false;
     private boolean closed = false;
 
@@ -46,6 +48,7 @@ public final class MVBO {
         this.format = ds.format();
         this.mode = ds.mode();
         this.indexCount = ds.indexCount();
+        this.vertexCount = ds.vertexCount();
         this.indexType = ds.indexType();
 
         if (!ds.indexOnly()) {
@@ -55,6 +58,9 @@ public final class MVBO {
             }
         }
 
+        ByteBuffer rawIdx = rendered.indexBuffer();
+        boolean hasCustomIdx = !ds.sequentialIndex() && rawIdx != null && rawIdx.remaining() > 0;
+
         if (ds.sequentialIndex() && (this.mode == VertexFormat.Mode.QUADS || this.mode == VertexFormat.Mode.LINES)) {
             this.sequentialQuadOrLine = true;
             if (this.iboHandle > 0) {
@@ -62,12 +68,61 @@ public final class MVBO {
                 this.iboHandle = 0;
             }
             this.indexType = VertexFormat.IndexType.INT;
-        } else if (!ds.sequentialIndex()) {
+        } else if (this.mode == VertexFormat.Mode.TRIANGLE_FAN) {
             this.sequentialQuadOrLine = false;
-            ByteBuffer iBuf = rendered.indexBuffer().slice();
-            if (iBuf.remaining() > 0) {
-                this.iboHandle = MetalNative.createOrUpdateBuffer(ctx, this.iboHandle, iBuf, iBuf.remaining());
+            if (!hasCustomIdx) {
+                int fanIdxCount = Math.max(0, (this.vertexCount - 2) * 3);
+                if (fanIdxCount > 0) {
+                    boolean useU32 = this.vertexCount > 65535;
+                    ByteBuffer fanBuf = useU32
+                        ? MDrawer.ensureFanIndicesU32(this.vertexCount)
+                        : MDrawer.ensureFanIndicesU16(this.vertexCount);
+                    this.iboHandle = MetalNative.createOrUpdateBuffer(ctx, this.iboHandle, fanBuf, fanBuf.remaining());
+                    this.indexCount = fanIdxCount;
+                    this.indexType = useU32 ? VertexFormat.IndexType.INT : VertexFormat.IndexType.SHORT;
+                } else {
+                    if (this.iboHandle > 0) {
+                        MetalNative.queueBufferDelete(ctx, this.iboHandle);
+                        this.iboHandle = 0;
+                    }
+                    this.indexCount = 0;
+                }
+            } else {
+                ByteBuffer iBuf = rawIdx.slice().order(ByteOrder.nativeOrder());
+                int elemBytes = (this.indexType == VertexFormat.IndexType.INT) ? 4 : 2;
+                int rawCount = iBuf.remaining() / elemBytes;
+                int expectedTriIdx = Math.max(0, (this.vertexCount - 2) * 3);
+                if (rawCount >= expectedTriIdx && expectedTriIdx > 0) {
+                    this.iboHandle = MetalNative.createOrUpdateBuffer(ctx, this.iboHandle, iBuf, iBuf.remaining());
+                    this.indexCount = expectedTriIdx;
+                } else if (rawCount >= 3) {
+                    int triCount = rawCount - 2;
+                    int fanIdxCount = triCount * 3;
+                    ByteBuffer expanded = ByteBuffer.allocateDirect(fanIdxCount * 4).order(ByteOrder.nativeOrder());
+                    int root = (elemBytes == 4) ? iBuf.getInt(0) : (iBuf.getShort(0) & 0xFFFF);
+                    for (int t = 0; t < triCount; t++) {
+                        int i1 = (elemBytes == 4) ? iBuf.getInt((t + 1) * 4) : (iBuf.getShort((t + 1) * 2) & 0xFFFF);
+                        int i2 = (elemBytes == 4) ? iBuf.getInt((t + 2) * 4) : (iBuf.getShort((t + 2) * 2) & 0xFFFF);
+                        expanded.putInt(root);
+                        expanded.putInt(i1);
+                        expanded.putInt(i2);
+                    }
+                    expanded.flip();
+                    this.iboHandle = MetalNative.createOrUpdateBuffer(ctx, this.iboHandle, expanded, expanded.remaining());
+                    this.indexCount = fanIdxCount;
+                    this.indexType = VertexFormat.IndexType.INT;
+                } else {
+                    if (this.iboHandle > 0) {
+                        MetalNative.queueBufferDelete(ctx, this.iboHandle);
+                        this.iboHandle = 0;
+                    }
+                    this.indexCount = 0;
+                }
             }
+        } else if (hasCustomIdx) {
+            this.sequentialQuadOrLine = false;
+            ByteBuffer iBuf = rawIdx.slice();
+            this.iboHandle = MetalNative.createOrUpdateBuffer(ctx, this.iboHandle, iBuf, iBuf.remaining());
         } else {
             this.sequentialQuadOrLine = false;
             if (this.iboHandle > 0) {
@@ -108,9 +163,10 @@ public final class MVBO {
         int useShared = useSharedFlag ? 1 : 0;
         int ibo = useSharedFlag ? 0 : (this.sequentialQuadOrLine ? MDrawer.getOrCreateSharedQuadIbo(ctx, this.indexCount) : this.iboHandle);
         int idxType = this.sequentialQuadOrLine ? MIndexType.UINT32 : MIndexType.fromMcIndexType(this.indexType);
+        int drawCount = (useShared == 0 && ibo <= 0 && this.vertexCount > 0) ? this.vertexCount : this.indexCount;
         int primMode = MPrimitiveMode.fromMcMode(this.mode);
         MCommandEncoder.recordDrawIndexed(
-            ctx, this.vboHandle, ibo, useShared, this.indexCount, idxType, primMode, shaderKind, formatId
+            ctx, this.vboHandle, ibo, useShared, drawCount, idxType, primMode, shaderKind, formatId
         );
     }
 
@@ -125,5 +181,6 @@ public final class MVBO {
         this.vboHandle = 0;
         this.iboHandle = 0;
         this.indexCount = 0;
+        this.vertexCount = 0;
     }
 }
