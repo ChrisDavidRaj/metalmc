@@ -257,6 +257,7 @@ struct MetalContext {
         bool mipmapped = false;
         bool isInteger = false;
         bool gpuDirty = false;
+        bool everUsed = false;
     };
     struct GlBufferEntry {
         id<MTLBuffer> buffer = nil;
@@ -3888,6 +3889,75 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glDeleteBuffer(
     }
 }
 
+static void glUploadTextureRegionBlit(
+    MetalContext *ctx, id<MTLTexture> tex, MTLPixelFormat pf,
+    int level, NSUInteger slice,
+    int x, int y, int z, int w, int h, int d,
+    const uint8_t *srcBytes, size_t srcBpr, size_t srcBpi
+) {
+    if (!ctx || tex == nil || !srcBytes || w <= 0 || h <= 0 || d <= 0) return;
+    size_t rowAlign = 16;
+    if ([ctx->device respondsToSelector:@selector(minimumLinearTextureAlignmentForPixelFormat:)]) {
+        NSUInteger minAlign = [ctx->device minimumLinearTextureAlignmentForPixelFormat:pf];
+        if (minAlign > rowAlign) rowAlign = static_cast<size_t>(minAlign);
+    }
+    size_t alignedBpr = (srcBpr + rowAlign - 1) & ~(rowAlign - 1);
+    size_t alignedBpi = alignedBpr * static_cast<size_t>(h);
+    size_t totalBytes = alignedBpi * static_cast<size_t>(d);
+
+    NSUInteger stagingOff = 0;
+    id<MTLBuffer> staging = allocStagingRaw(ctx, totalBytes, rowAlign, &stagingOff);
+    if (staging == nil) return;
+    uint8_t *dst = static_cast<uint8_t *>([staging contents]) + stagingOff;
+    if (alignedBpr == srcBpr && alignedBpi == srcBpi) {
+        std::memcpy(dst, srcBytes, totalBytes);
+    } else {
+        for (int iz = 0; iz < d; ++iz) {
+            const uint8_t *srcSlice = srcBytes + static_cast<size_t>(iz) * srcBpi;
+            uint8_t *dstSlice = dst + static_cast<size_t>(iz) * alignedBpi;
+            for (int iy = 0; iy < h; ++iy) {
+                std::memcpy(dstSlice + static_cast<size_t>(iy) * alignedBpr,
+                            srcSlice + static_cast<size_t>(iy) * srcBpr,
+                            srcBpr);
+            }
+        }
+    }
+
+    if (ctx->commandBuffer != nil) {
+        if (ctx->activeEncoder != nil) {
+            endActiveEncoder(ctx);
+        }
+        flushPendingBlits(ctx);
+        id<MTLBlitCommandEncoder> blit = ensureBlitEncoder(ctx);
+        if (blit != nil) {
+            [blit copyFromBuffer:staging
+                    sourceOffset:stagingOff
+               sourceBytesPerRow:alignedBpr
+             sourceBytesPerImage:alignedBpi
+                      sourceSize:MTLSizeMake(static_cast<NSUInteger>(w), static_cast<NSUInteger>(h), static_cast<NSUInteger>(d))
+                       toTexture:tex
+                destinationSlice:slice
+                destinationLevel:static_cast<NSUInteger>(level)
+               destinationOrigin:MTLOriginMake(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), static_cast<NSUInteger>(z))];
+        }
+    } else {
+        id<MTLCommandBuffer> cb = [ctx->commandQueue commandBuffer];
+        id<MTLBlitCommandEncoder> blit = [cb blitCommandEncoder];
+        [blit copyFromBuffer:staging
+                sourceOffset:stagingOff
+           sourceBytesPerRow:alignedBpr
+         sourceBytesPerImage:alignedBpi
+                  sourceSize:MTLSizeMake(static_cast<NSUInteger>(w), static_cast<NSUInteger>(h), static_cast<NSUInteger>(d))
+                   toTexture:tex
+            destinationSlice:slice
+            destinationLevel:static_cast<NSUInteger>(level)
+           destinationOrigin:MTLOriginMake(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), static_cast<NSUInteger>(z))];
+        [blit endEncoding];
+        [cb commit];
+        [cb waitUntilCompleted];
+    }
+}
+
 JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture2D(
     JNIEnv *, jclass, jlong ptr, jint texId, jint target, jint level,
     jint x, jint y, jint w, jint h,
@@ -3908,6 +3978,7 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture
         int allocW = std::max(1, fullAlloc != 0 ? fullW : (entry.width > 0 ? entry.width : w));
         int allocH = std::max(1, fullAlloc != 0 ? fullH : (entry.height > 0 ? entry.height : h));
 
+        bool newlyAllocated = false;
         if (entry.texture == nil || (fullAlloc != 0 && level == 0 && (entry.width != allocW || entry.height != allocH || entry.pixelFormat != pf || entry.type != ttype))) {
             if (entry.texture != nil) {
                 int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
@@ -3932,6 +4003,8 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture
             entry.mipLevels = static_cast<int>(mips);
             entry.isInteger = glIsIntegerPixelFormat(pf);
             entry.gpuDirty = false;
+            entry.everUsed = false;
+            newlyAllocated = true;
         }
         if (entry.texture == nil || pixelsPtr == 0) return;
         if (glIsDepthFormat(entry.pixelFormat) || glIsStencilFormat(entry.pixelFormat)) return;
@@ -3947,12 +4020,21 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture
         glConvertPixels(reinterpret_cast<const uint8_t *>(pixelsPtr), static_cast<size_t>(cw) * static_cast<size_t>(ch), glFmt, glType, entry.pixelFormat, converted);
         size_t bpp = glPixelFormatBytesPerPixel(entry.pixelFormat);
         size_t bpr = static_cast<size_t>(cw) * bpp;
-        [entry.texture replaceRegion:MTLRegionMake2D(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), static_cast<NSUInteger>(cw), static_cast<NSUInteger>(ch))
-                         mipmapLevel:static_cast<NSUInteger>(level)
-                               slice:slice
-                           withBytes:converted.data()
-                         bytesPerRow:bpr
-                       bytesPerImage:bpr * static_cast<size_t>(ch)];
+        if (ctx->commandBuffer != nil || (!newlyAllocated && entry.everUsed)) {
+            glUploadTextureRegionBlit(
+                ctx, entry.texture, entry.pixelFormat, level, slice,
+                x, y, 0, cw, ch, 1,
+                converted.data(), bpr, bpr * static_cast<size_t>(ch)
+            );
+            entry.gpuDirty = true;
+        } else {
+            [entry.texture replaceRegion:MTLRegionMake2D(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), static_cast<NSUInteger>(cw), static_cast<NSUInteger>(ch))
+                             mipmapLevel:static_cast<NSUInteger>(level)
+                                   slice:slice
+                               withBytes:converted.data()
+                             bytesPerRow:bpr
+                           bytesPerImage:bpr * static_cast<size_t>(ch)];
+        }
     }
 }
 
@@ -3975,6 +4057,7 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture
         int allocH = std::max(1, fullAlloc != 0 ? fullH : (entry.height > 0 ? entry.height : h));
         int allocD = std::max(1, fullAlloc != 0 ? fullD : (entry.depth > 0 ? entry.depth : d));
 
+        bool newlyAllocated = false;
         if (entry.texture == nil || (fullAlloc != 0 && level == 0 && (entry.width != allocW || entry.height != allocH || entry.depth != allocD || entry.pixelFormat != pf || entry.type != ttype))) {
             if (entry.texture != nil) {
                 int slot = static_cast<int>(ctx->frameIndex % kMaxFramesInFlight);
@@ -4000,8 +4083,20 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture
             entry.depth = allocD;
             entry.mipLevels = static_cast<int>(mips);
             entry.isInteger = glIsIntegerPixelFormat(pf);
+            entry.gpuDirty = false;
+            entry.everUsed = false;
+            newlyAllocated = true;
         }
         if (entry.texture == nil || pixelsPtr == 0 || level >= entry.mipLevels) return;
+        int lw = std::max(1, entry.width >> level);
+        int lh = std::max(1, entry.height >> level);
+        int ld = isArray ? entry.depth : std::max(1, entry.depth >> level);
+        if (x < 0 || y < 0 || z < 0 || x >= lw || y >= lh || z >= ld) return;
+        int cw = std::min(w, lw - x);
+        int ch = std::min(h, lh - y);
+        int cd = std::min(d, ld - z);
+        if (cw <= 0 || ch <= 0 || cd <= 0) return;
+
         size_t bpp = glPixelFormatBytesPerPixel(entry.pixelFormat);
         size_t slicePixels = static_cast<size_t>(w) * static_cast<size_t>(h);
         size_t bpr = static_cast<size_t>(w) * bpp;
@@ -4010,11 +4105,28 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture
         std::vector<uint8_t> converted;
         glConvertPixels(reinterpret_cast<const uint8_t *>(pixelsPtr), slicePixels * static_cast<size_t>(d), glFmt, glType, entry.pixelFormat, converted);
 
-        if (isArray) {
-            for (int iz = 0; iz < d; ++iz) {
+        if (ctx->commandBuffer != nil || (!newlyAllocated && entry.everUsed)) {
+            if (isArray) {
+                for (int iz = 0; iz < cd; ++iz) {
+                    int dstSlice = z + iz;
+                    glUploadTextureRegionBlit(
+                        ctx, entry.texture, entry.pixelFormat, level, static_cast<NSUInteger>(dstSlice),
+                        x, y, 0, cw, ch, 1,
+                        converted.data() + static_cast<size_t>(iz) * bpi, bpr, bpi
+                    );
+                }
+            } else {
+                glUploadTextureRegionBlit(
+                    ctx, entry.texture, entry.pixelFormat, level, 0,
+                    x, y, z, cw, ch, cd,
+                    converted.data(), bpr, bpi
+                );
+            }
+            entry.gpuDirty = true;
+        } else if (isArray) {
+            for (int iz = 0; iz < cd; ++iz) {
                 int dstSlice = z + iz;
-                if (dstSlice < 0 || dstSlice >= entry.depth) continue;
-                [entry.texture replaceRegion:MTLRegionMake2D(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), static_cast<NSUInteger>(w), static_cast<NSUInteger>(h))
+                [entry.texture replaceRegion:MTLRegionMake2D(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), static_cast<NSUInteger>(cw), static_cast<NSUInteger>(ch))
                                  mipmapLevel:static_cast<NSUInteger>(level)
                                        slice:static_cast<NSUInteger>(dstSlice)
                                    withBytes:converted.data() + static_cast<size_t>(iz) * bpi
@@ -4022,7 +4134,7 @@ JNIEXPORT void JNICALL Java_com_metalmc_nativebridge_MetalNative_glUploadTexture
                                bytesPerImage:bpi];
             }
         } else {
-            [entry.texture replaceRegion:MTLRegionMake3D(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), static_cast<NSUInteger>(z), static_cast<NSUInteger>(w), static_cast<NSUInteger>(h), static_cast<NSUInteger>(d))
+            [entry.texture replaceRegion:MTLRegionMake3D(static_cast<NSUInteger>(x), static_cast<NSUInteger>(y), static_cast<NSUInteger>(z), static_cast<NSUInteger>(cw), static_cast<NSUInteger>(ch), static_cast<NSUInteger>(cd))
                              mipmapLevel:static_cast<NSUInteger>(level)
                                    slice:0
                                withBytes:converted.data()
@@ -4900,6 +5012,7 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
                 rpd.colorAttachments[i].clearColor = MTLClearColorMake(gfbo.clearColor[0], gfbo.clearColor[1], gfbo.clearColor[2], gfbo.clearColor[3]);
                 gfbo.colorCleared[slot] = true;
                 centry.gpuDirty = true;
+                centry.everUsed = true;
                 hasAnyColor = true;
             }
             id<MTLTexture> dTex = (gfbo.depthTexId > 0 && ctx->glTextures.count(gfbo.depthTexId)) ? ctx->glTextures[gfbo.depthTexId].texture : nil;
@@ -5267,6 +5380,7 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDrawGener
             id<MTLSamplerState> samp = ctx->samplers[0];
             auto tit = ctx->glTextures.find(texIds[u]);
             if (tit != ctx->glTextures.end()) {
+                tit->second.everUsed = true;
                 bool allowLinear = tit->second.linear && !tit->second.isInteger;
                 samp = glGetOrCreateSampler(ctx, allowLinear, tit->second.clampS, tit->second.clampT, tit->second.clampR, tit->second.mipmapped);
             } else if (texIds[u] > 0) {
@@ -5514,6 +5628,8 @@ JNIEXPORT jboolean JNICALL Java_com_metalmc_nativebridge_MetalNative_glDispatchC
         if (texIdsArr) env->GetIntArrayRegion(texIdsArr, 0, std::min<jsize>(16, env->GetArrayLength(texIdsArr)), texIds);
         if (texTypesArr) env->GetIntArrayRegion(texTypesArr, 0, std::min<jsize>(16, env->GetArrayLength(texTypesArr)), texTypes);
         for (int u = 0; u < 16; ++u) {
+            auto tit = ctx->glTextures.find(texIds[u]);
+            if (tit != ctx->glTextures.end()) tit->second.everUsed = true;
             [ce setTexture:glResolveTextureForUnit(ctx, texIds[u], texTypes[u]) atIndex:static_cast<NSUInteger>(u)];
         }
         jint tboIds[12] = {0}; jlong tboOffs[12] = {0};
