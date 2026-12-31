@@ -2,6 +2,7 @@ package com.metalmc.mixin;
 
 import com.metalmc.MetalMCMod;
 import com.metalmc.render.MVBO;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexBuffer;
@@ -12,7 +13,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -34,24 +34,6 @@ public abstract class VertexBufferMixin {
         }
     }
 
-    @Redirect(
-        method = "<init>",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glGenBuffers()I"),
-        require = 0
-    )
-    private int metalmc$skipGlBufferIds() {
-        return 0;
-    }
-
-    @Redirect(
-        method = "<init>",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/GlStateManager;_glGenVertexArrays()I"),
-        require = 0
-    )
-    private int metalmc$skipGlVertexArrayId() {
-        return 0;
-    }
-
     @Inject(method = "upload", at = @At("HEAD"), cancellable = true)
     private void metalmc$upload(BufferBuilder.RenderedBuffer rendered, CallbackInfo ci) {
         if (!MetalMCMod.isMacOS()) return;
@@ -65,16 +47,6 @@ public abstract class VertexBufferMixin {
             }
             ci.cancel();
         }
-    }
-
-    @Inject(method = "bind", at = @At("HEAD"), cancellable = true)
-    private void metalmc$bind(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) ci.cancel();
-    }
-
-    @Inject(method = "unbind", at = @At("HEAD"), cancellable = true)
-    private static void metalmc$unbind(CallbackInfo ci) {
-        if (MetalMCMod.isMacOS()) ci.cancel();
     }
 
     @Inject(method = "draw", at = @At("HEAD"), cancellable = true)
@@ -101,6 +73,9 @@ public abstract class VertexBufferMixin {
         if (this.metalmc$vbo != null) {
             this.metalmc$vbo.close();
         }
+        if (this.vertexBufferId > 0) GlStateManager._glDeleteBuffers(this.vertexBufferId);
+        if (this.indexBufferId > 0) GlStateManager._glDeleteBuffers(this.indexBufferId);
+        if (this.arrayObjectId > 0) GlStateManager._glDeleteVertexArrays(this.arrayObjectId);
         this.vertexBufferId = -1;
         this.indexBufferId = -1;
         this.arrayObjectId = -1;
